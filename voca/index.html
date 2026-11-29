@@ -2952,6 +2952,18 @@ window.takeActiveMission = async (mid) => {
   startQuizWithPool(m.words, m.id);
 };
 
+function getMissionDateStr(m) {
+  if (m && m.date) return m.date;
+  if (m && m.createdAt) {
+    const d = new Date(m.createdAt);
+    const y = d.getFullYear();
+    const mo = String(d.getMonth() + 1).padStart(2, '0');
+    const da = String(d.getDate()).padStart(2, '0');
+    return `${y}-${mo}-${da}`;
+  }
+  return todayStr();
+}
+
 async function loadFriendBoard() {
   const mBox = document.getElementById('activeMissionBox');
   const box = document.getElementById('friendBoardBox');
@@ -2963,14 +2975,18 @@ async function loadFriendBoard() {
   try {
     const res = await fetch(`${FB_URL}/voca_rooms/${encodeURIComponent(state.room)}.json`);
     const data = await res.json() || {};
+    const today = todayStr();
     latestMission = data.mission || null;
     const missionsObj = Object.assign({}, data.missions || {});
     if (latestMission && latestMission.id && latestMission.words && latestMission.words.length && !missionsObj[latestMission.id]) {
       missionsObj[latestMission.id] = latestMission;
     }
-    const activeMissions = Object.values(missionsObj)
+    const allMissions = Object.values(missionsObj)
       .filter(m => m && m.id && m.words && m.words.length)
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const activeMissions = allMissions.filter(m => getMissionDateStr(m) === today);
+    const expiredMissions = allMissions.filter(m => getMissionDateStr(m) !== today);
 
     window._activeMissionsMap = {};
     activeMissions.forEach(m => { window._activeMissionsMap[m.id] = m; });
@@ -3029,20 +3045,41 @@ async function loadFriendBoard() {
     if (waitingMembers.length) {
       htmlOut += waitingMembers.map(name => {
         const m = members[name] || {};
-        return `<div style="background:#FFF;border:1.5px solid var(--ink);border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
-          <span><strong>${name}</strong> (Lv.${m.lv || 1})</span>
-          <span style="color:var(--muted);font-size:11px;">대기중</span>
+        const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const nudgeBtn = (state.nick && name !== state.nick)
+          ? `<button type="button" class="px-mini-btn" onclick="nudgeFriendMission('${safeName}', this)" style="background:var(--butter);padding:4px 8px;font-size:11px;white-space:nowrap;">📣 미션 걸어줘~!</button>`
+          : `<span style="color:var(--muted);font-size:11px;">대기중</span>`;
+        return `<div style="background:#FFF;border:1.5px solid var(--ink);border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span><strong>${name}</strong> (Lv.${m.lv || 1}) ${state.nick && name !== state.nick ? '<span style="color:var(--muted);font-size:11px;">· 대기중</span>' : ''}</span>
+          ${nudgeBtn}
         </div>`;
       }).join('');
     }
 
-    const historyObj = data.mission_history || {};
+    const historyObj = Object.assign({}, data.mission_history || {});
+    expiredMissions.forEach(m => {
+      const mDate = getMissionDateStr(m);
+      const prev = historyObj[m.id] || {};
+      historyObj[m.id] = {
+        id: m.id,
+        title: m.title || prev.title,
+        dueTime: m.dueTime || prev.dueTime,
+        by: m.by || prev.by,
+        date: mDate,
+        createdAt: m.createdAt || prev.createdAt || 0,
+        order: m.order || prev.order,
+        total: (m.words && m.words.length) || m.total || prev.total,
+        results: Object.assign({}, prev.results || {}, m.results || {})
+      };
+    });
     const allHist = Object.values(historyObj)
       .filter(h => h && h.id && !activeIds.has(h.id))
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-    if (!window._friendHistDate) window._friendHistDate = todayStr();
-    const histList = allHist.filter(h => (h.date || todayStr()) === window._friendHistDate);
+    if (!window._friendHistDate) {
+      window._friendHistDate = (allHist[0] && getMissionDateStr(allHist[0])) || todayStr();
+    }
+    const histList = allHist.filter(h => getMissionDateStr(h) === window._friendHistDate);
 
     if (allHist.length) {
       htmlOut += `<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;">
@@ -3063,7 +3100,7 @@ async function loadFriendBoard() {
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold;margin-bottom:3px;gap:6px;">
               <span>📝 ${h.title} (${h.total || '?'}문제)</span>
               <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:11px;color:var(--muted);">${h.date || ''}</span>
+                <span style="font-size:11px;color:var(--muted);">${getMissionDateStr(h)}</span>
                 ${h.by === state.nick ? `<button type="button" class="px-mini-btn" onclick="deleteMissionHistory('${h.id}')" style="color:#C92A2A;border-color:#C92A2A;padding:1px 6px;font-size:11px;">✕</button>` : ''}
               </div>
             </div>
@@ -3071,7 +3108,7 @@ async function loadFriendBoard() {
           </div>`;
         }).join('');
       } else {
-        htmlOut += `<div style="font-size:11px;color:var(--muted);padding:8px 0;">${window._friendHistDate}에 끝난 미션 기록이 없어요!</div>`;
+        htmlOut += `<div style="font-size:11px;color:var(--muted);padding:8px 0;">${window._friendHistDate}에 끝난 미션 기록이 없어요! (◀ ▶로 날짜 이동)</div>`;
       }
     }
 
@@ -3263,6 +3300,23 @@ async function handleSendFriendChat() {
   }
 }
 document.getElementById('sendFriendChatBtn').onclick = handleSendFriendChat;
+
+window.nudgeFriendMission = async (targetName, btnEl) => {
+  if (!state.room || !state.nick) return alert('먼저 닉네임과 방 코드를 연결해 주세요!');
+  if (window._lastNudgeAt && Date.now() - window._lastNudgeAt < 3000) return;
+  window._lastNudgeAt = Date.now();
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = '전송 중...'; }
+  try {
+    await fetch(`${FB_URL}/voca_rooms/${encodeURIComponent(state.room)}/chats.json`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nick: state.nick, msg: `${targetName}님 오늘 미션 걸어줘~! 🎯`, ts: Date.now() })
+    });
+    await loadFriendChats();
+    if (btnEl) { btnEl.textContent = '전송 완료 ✅'; }
+  } catch (e) {
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📣 미션 걸어줘~!'; }
+  }
+};
 
 function updateRoomBadge() {
   const b = document.getElementById('roomStatusBadge');
