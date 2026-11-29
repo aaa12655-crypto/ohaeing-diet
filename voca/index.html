@@ -2867,11 +2867,14 @@ function renderMissionCardRows(names, members, mResults, hasWords, missionMeta) 
     const r = mResults[name];
     const crown = winnerName === name ? ' 👑' : '';
     if (hasWords && (!r || !r.completed)) {
-      const dueStr = (missionMeta && missionMeta.dueTime) ? `${missionMeta.dueTime} ` : '';
+      const dueStr = (missionMeta && missionMeta.dueTime) ? `~${missionMeta.dueTime} ` : '';
+      const statusTxt = (missionMeta && missionMeta._isHist)
+        ? '아직 응시 전 (도전 대기 중!)'
+        : `${dueStr}응시전`;
       return `<div style="padding:7px 0;border-bottom:1px dotted #ccc;font-size:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span><strong>${name}</strong> (Lv.${m.lv || 1})</span>
-          <span style="color:var(--muted);font-size:11px;">${dueStr}미션전</span>
+          <span style="color:var(--muted);font-size:11px;">${statusTxt}</span>
         </div>
       </div>`;
     }
