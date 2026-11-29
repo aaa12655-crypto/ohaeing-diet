@@ -795,7 +795,7 @@ html, body {
       </div>
 
       <div class="px-card">
-        <div class="sec-title"><span>💬 서로 한마디</span></div>
+        <div class="sec-title"><span>💬 서로 한마디</span><button type="button" class="px-mini-btn" id="nudgeMissionQuickBtn" onclick="nudgeFriendMission('', this)" style="background:var(--butter);padding:4px 8px;font-size:11px;white-space:nowrap;">📣 미션 걸어줘~!</button></div>
         <div id="friendChatList" style="max-height:160px;overflow-y:auto;margin-bottom:8px;"></div>
         <div style="display:flex;gap:6px;">
           <input type="text" class="px-input" id="friendChatInput" placeholder="친구에게 응원이나 자극 한마디!" style="flex:1;" />
@@ -2852,7 +2852,12 @@ window.shiftFriendHistDate = (delta) => {
 window.deleteMissionHistory = async (mid) => {
   if (!state.room || !mid) return;
   if (!confirm('이 지난 미션 기록을 삭제할까요?')) return;
-  await fetch(`${FB_URL}/voca_rooms/${encodeURIComponent(state.room)}/mission_history/${encodeURIComponent(mid)}.json`, { method: 'DELETE' });
+  const rEnc = encodeURIComponent(state.room);
+  const mEnc = encodeURIComponent(mid);
+  await Promise.all([
+    fetch(`${FB_URL}/voca_rooms/${rEnc}/mission_history/${mEnc}.json`, { method: 'DELETE' }),
+    fetch(`${FB_URL}/voca_rooms/${rEnc}/missions/${mEnc}.json`, { method: 'DELETE' })
+  ]);
   loadFriendBoard();
 };
 function renderMissionCardRows(names, members, mResults, hasWords, missionMeta) {
@@ -3045,17 +3050,14 @@ async function loadFriendBoard() {
       </div>`;
     });
 
+    window._curFriendNudgeTarget = Object.keys(members).find(n => !state.nick || n !== state.nick) || '';
     const waitingMembers = Object.keys(members).filter(n => !activeOwners.has(n));
     if (waitingMembers.length) {
       htmlOut += waitingMembers.map(name => {
         const m = members[name] || {};
-        const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const nudgeBtn = (state.nick && name !== state.nick)
-          ? `<button type="button" class="px-mini-btn" onclick="nudgeFriendMission('${safeName}', this)" style="background:var(--butter);padding:4px 8px;font-size:11px;white-space:nowrap;">📣 미션 걸어줘~!</button>`
-          : `<span style="color:var(--muted);font-size:11px;">대기중</span>`;
         return `<div style="background:#FFF;border:1.5px solid var(--ink);border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span><strong>${name}</strong> (Lv.${m.lv || 1}) ${state.nick && name !== state.nick ? '<span style="color:var(--muted);font-size:11px;">· 대기중</span>' : ''}</span>
-          ${nudgeBtn}
+          <span><strong>${name}</strong> (Lv.${m.lv || 1})</span>
+          <span style="color:var(--muted);font-size:11px;">미션을 아직 걸지 않았어요!</span>
         </div>`;
       }).join('');
     }
@@ -3309,14 +3311,19 @@ window.nudgeFriendMission = async (targetName, btnEl) => {
   if (!state.room || !state.nick) return alert('먼저 닉네임과 방 코드를 연결해 주세요!');
   if (window._lastNudgeAt && Date.now() - window._lastNudgeAt < 3000) return;
   window._lastNudgeAt = Date.now();
+  const t = targetName || window._curFriendNudgeTarget || '';
+  const msgText = t ? `${t}님 오늘 미션 걸어줘~! 🎯` : '오늘 미션 걸어줘~! 🎯';
   if (btnEl) { btnEl.disabled = true; btnEl.textContent = '전송 중...'; }
   try {
     await fetch(`${FB_URL}/voca_rooms/${encodeURIComponent(state.room)}/chats.json`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nick: state.nick, msg: `${targetName}님 오늘 미션 걸어줘~! 🎯`, ts: Date.now() })
+      body: JSON.stringify({ nick: state.nick, msg: msgText, ts: Date.now() })
     });
     await loadFriendChats();
-    if (btnEl) { btnEl.textContent = '전송 완료 ✅'; }
+    if (btnEl) {
+      btnEl.textContent = '전송 완료 ✅';
+      setTimeout(() => { btnEl.disabled = false; btnEl.textContent = '📣 미션 걸어줘~!'; }, 2000);
+    }
   } catch (e) {
     if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📣 미션 걸어줘~!'; }
   }
