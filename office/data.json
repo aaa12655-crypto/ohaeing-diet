@@ -6,12 +6,16 @@
     "high": 15,
     "sky": "맑음",
     "dust": "미세먼지 좋음",
-    "line": "오늘 케이알·아로셀 답방 32명 완료, 규카츠정 글 발행까지 끝났어요!"
+    "blogLine": "좋아요! 꾸준함이 힘이에요!",
+    "todoLine": "오늘도 화이팅!",
+    "tip": "임시저장 11건 · 12월 올영세일 먼저!",
+    "appTip": "필요한 도구로 더 스마트하게!"
   },
   "blog": {
     "visitors": 229,
     "views": 253,
     "visitDate": "11/29",
+    "weekGoal": { "done": 3, "target": 5 },
     "reply": [
       { "name": "도노", "count": 21 },
       { "name": "감자꽃", "count": 14 },
@@ -24,26 +28,22 @@
   "ideas": [
     {
       "keyword": "12월 올영세일",
-      "period": "11/29~12/05",
       "note": "임시저장본 바로 발행 타이밍",
       "hot": true
     },
     {
-      "keyword": "동탄2 신상: 인생아구찜 · 수경수제만두 · 탕치LAB",
-      "period": "",
-      "note": "신상 맛집 선점 키워드",
+      "keyword": "동탄2 신상 맛집",
+      "note": "인생아구찜 · 수경수제만두 · 탕치LAB",
       "hot": true
     },
     {
-      "keyword": "동탄2 카페: 헤이키커피 · 카페인중독",
-      "period": "",
-      "note": "카페 후기 조합",
+      "keyword": "동탄2 카페",
+      "note": "헤이키커피 · 카페인중독",
       "hot": false
     },
     {
-      "keyword": "12월 시즈널: 다이소 겨울 신상 · 크리스마스 케이크 예약",
-      "period": "",
-      "note": "검색 수요 올라오는 중",
+      "keyword": "다이소 겨울 신상",
+      "note": "크리스마스 케이크 예약",
       "hot": false
     }
   ],
@@ -54,9 +54,9 @@
     "도노·감자꽃·규카츠정 댓글 답방"
   ],
   "apps": [
-    { "name": "다이어트 기록장", "href": "../", "color": "#6BAE5E" },
-    { "name": "픽셀 가계부", "href": "../budget/", "color": "#E8A93C" },
-    { "name": "픽셀 영단어장", "href": "../voca/", "color": "#5BA4CF" },
-    { "name": "썸네일 메이커", "href": "../thumb/", "color": "#FF7E67" }
+    { "name": "다이어트 기록장", "href": "../", "hint": "식단·체중", "icon": "diet" },
+    { "name": "픽셀 가계부", "href": "../budget/", "hint": "지출·고정비", "icon": "budget" },
+    { "name": "픽셀 영단어장", "href": "../voca/", "hint": "영단어 암기", "icon": "voca" },
+    { "name": "썸네일 메이커", "href": "../thumb/", "hint": "블로그 썸네일", "icon": "thumb" }
   ]
 }
