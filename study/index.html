@@ -107,13 +107,13 @@ input,textarea,button{font-family:inherit;color:inherit}
 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card{
   background:var(--card);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);
-  padding:6px 6px 5px;display:flex;flex-direction:column;min-width:0;position:relative;
+  padding:6px 6px 5px;display:flex;flex-direction:column;min-width:0;min-height:164px;position:relative;
   border-top:5px solid var(--hc,var(--lemon));
 }
 .card.is-today{background:#FFFDF1}
 .c-top{display:flex;align-items:center;justify-content:space-between;gap:3px;min-height:17px}
 .c-date{display:inline-flex;align-items:baseline;gap:2px}
-.c-wd{font-size:9px;color:var(--ink2);margin-left:2px}
+.c-wd{font-size:10px;color:var(--ink2);margin-left:2px}
 .dchip{
   font-size:8px;border:1.5px solid var(--line);background:#fff;padding:1px 3px;white-space:nowrap;
   box-shadow:1.5px 1.5px 0 var(--line)
@@ -133,7 +133,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 .todos{list-style:none;margin:5px 0 0;padding:0;flex:1 1 auto}
 .todo{display:flex;align-items:center;gap:3px;padding:0;margin:0 0 2px}
 .cbox{
-  width:11px;height:11px;flex:0 0 auto;padding:0;background:#fff;border:1.5px solid var(--line);
+  width:12px;height:12px;flex:0 0 auto;padding:0;background:#fff;border:1.5px solid var(--line);
   position:relative
 }
 .cbox.on{background:var(--hcb,var(--lemon))}
@@ -142,8 +142,8 @@ input,textarea,button{font-family:inherit;color:inherit}
   border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(40deg)
 }
 .todo-in{
-  width:100%;min-width:0;border:none;background:transparent;font-size:10.5px;padding:1px 2px 2px;
-  outline:none;line-height:1.3
+  width:100%;min-width:0;border:none;background:transparent;font-size:11px;padding:1px 2px 2px;
+  outline:none;line-height:1.45
 }
 .todo-in::placeholder{color:rgba(45,35,26,.24)}
 .todo.done .todo-in{
@@ -257,18 +257,18 @@ input,textarea,button{font-family:inherit;color:inherit}
 .stk-row{
   position:absolute;left:17px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;
   background:rgba(255,253,247,.94);border:1.6px solid var(--line);box-shadow:1.6px 1.6px 0 var(--line);
-  padding:0 4px 0 1px;pointer-events:none;z-index:3
+  padding:0 3px 0 1px;pointer-events:none;z-index:3
 }
-.stk-row img{width:15px;height:15px;object-fit:contain}
-.stk-row span{font-size:7.5px;line-height:1.5}
+.stk-row img{width:13px;height:13px;object-fit:contain}
+.stk-row span{font-size:7px;line-height:1.5}
 .tt-hint{margin-top:4px;font-size:7.5px;color:var(--ink2);line-height:1.5}
 .tt-hint b{font-weight:400;color:var(--ink)}
 
 /* 툴바 */
 .toolbar{margin-top:8px;background:var(--card);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);padding:6px 8px}
-.tb-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tb-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .tb-row + .tb-row{margin-top:6px;padding-top:6px;border-top:1.5px dashed rgba(45,35,26,.22)}
-.tb-lbl{font-size:8px;color:var(--ink2);min-width:44px}
+.tb-lbl{font-size:8px;color:var(--ink2);min-width:42px}
 .sw{width:23px;height:23px;border:2px solid var(--line);box-shadow:1.8px 1.8px 0 var(--line);padding:0;flex:0 0 auto}
 .sw.sel{outline:2px solid var(--ink);outline-offset:2px;transform:translateY(-1px)}
 .sw.eraser{background:#fff;display:flex;align-items:center;justify-content:center}
@@ -278,7 +278,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 }
 .stkmode img{width:18px;height:18px;object-fit:contain}
 .stkmode.sel{background:var(--mint-s);outline:2px solid var(--ink);outline-offset:1px}
-.stk{width:32px;height:32px;padding:1px;background:#fff;border:1.6px solid rgba(45,35,26,.35);flex:0 0 auto}
+.stk{width:30px;height:30px;padding:1px;background:#fff;border:1.6px solid rgba(45,35,26,.35);flex:0 0 auto}
 .stk img{width:100%;height:100%;object-fit:contain}
 .stk.sel{border:2px solid var(--ink);background:var(--lemon-s);box-shadow:1.6px 1.6px 0 var(--line)}
 
@@ -596,7 +596,7 @@ function paintCount(k,side){
   return n;
 }
 function fmtMin(min){ var h=Math.floor(min/60), m=min%60; return h+'H '+pad(m)+'M'; }
-function hlName(c){ if(c&&HL.indexOf(c)>=0) return c; var h=(S.hl==='eraser')?'lemon':S.hl; return HL.indexOf(h)>=0?h:'lemon'; }
+function hlNow(c){ if(c&&HL.indexOf(c)>=0) return c; var h=(S.hl==='eraser')?'lemon':S.hl; return HL.indexOf(h)>=0?h:'lemon'; }
 
 function renderDetail(k){
   var o=day(k), d=fromKey(k);
@@ -624,7 +624,7 @@ function renderDetail(k){
   var tasks='';
   o.plans.forEach(function(p,i){
     var st=p.st||'';
-    tasks+='<div class="trow'+(st==='ok'?' ok':'')+'" style="--hlbox:var(--'+hlName(p.c)+'-s)">'
+    tasks+='<div class="trow'+(st==='ok'?' ok':'')+'"'+(st==='ok'?' style="--hlbox:var(--'+hlNow(p.c)+'-s)"':'')+'>'
       +'<input class="tsub" data-tsub="'+i+'" value="'+esc(p.s)+'" placeholder="과목" maxlength="8">'
       +'<input class="ttask" data-ttask="'+i+'" value="'+esc(p.p)+'" placeholder="할 일" maxlength="24">'
       +'<button class="tstate '+st+'" data-tstate="'+i+'" aria-label="상태">'+(STLABEL[st]||'○')+'</button>'
@@ -720,8 +720,6 @@ function bindDetail(k){
     b.onclick=function(){
       S.hl=b.getAttribute('data-hl'); save(true);
       document.querySelectorAll('[data-hl].sw').forEach(function(x){x.classList.toggle('sel',x===b);});
-      var t=$('ttHint');
-      if(t) t.innerHTML=(S.hl==='eraser'?'지우개 모드 · 칠한 칸을 지워요':'형광펜 '+HLLABEL[S.hl])+'<br>계획 <b>'+paintCount(k,'p')*10+'분</b> · 실제 <b>'+paintCount(k,'r')*10+'분</b>';
     };
   });
 
@@ -762,7 +760,7 @@ function bindDetail(k){
       p.st=next; p.d=(next==='ok');
       if(next==='ok'&&!p.c) p.c=(S.hl==='eraser'?null:S.hl);
       b.textContent=STLABEL[next]; b.className='tstate '+next;
-      b.parentNode.style.setProperty('--hlbox','var(--'+hlName(p.c)+'-s)');
+      if(next==='ok') b.parentNode.style.setProperty('--hlbox','var(--'+hlNow(p.c)+'-s)'); else b.parentNode.style.removeProperty('--hlbox');
       save();
     };
   });
@@ -792,7 +790,7 @@ function bindDetail(k){
       p.st=next; p.d=(next==='ok');
       if(next==='ok'&&!p.c) p.c=(S.hl==='eraser'?null:S.hl);
       b.textContent=STLABEL[next]; b.className='tstate '+next;
-      row.style.setProperty('--hlbox','var(--'+hlName(p.c)+'-s)');
+      if(next==='ok') row.style.setProperty('--hlbox','var(--'+hlNow(p.c)+'-s)'); else row.style.removeProperty('--hlbox');
       save();
     };
     row.querySelector('.tsub').focus();
