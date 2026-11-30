@@ -1,0 +1,62 @@
+{
+  "updated": "2026-11-30 20:00",
+  "briefing": {
+    "place": "동탄2 목동",
+    "low": 4,
+    "high": 15,
+    "sky": "맑음",
+    "dust": "미세먼지 좋음",
+    "line": "오늘 케이알·아로셀 답방 32명 완료, 규카츠정 글 발행까지 끝났어요!"
+  },
+  "blog": {
+    "visitors": 229,
+    "views": 253,
+    "visitDate": "11/29",
+    "reply": [
+      { "name": "도노", "count": 21 },
+      { "name": "감자꽃", "count": 14 },
+      { "name": "규카츠정", "count": 4 }
+    ],
+    "buddyWaiting": 29,
+    "drafts": 11,
+    "draftTop": "12월 올영세일"
+  },
+  "ideas": [
+    {
+      "keyword": "12월 올영세일",
+      "period": "11/29~12/05",
+      "note": "임시저장본 바로 발행 타이밍",
+      "hot": true
+    },
+    {
+      "keyword": "동탄2 신상: 인생아구찜 · 수경수제만두 · 탕치LAB",
+      "period": "",
+      "note": "신상 맛집 선점 키워드",
+      "hot": true
+    },
+    {
+      "keyword": "동탄2 카페: 헤이키커피 · 카페인중독",
+      "period": "",
+      "note": "카페 후기 조합",
+      "hot": false
+    },
+    {
+      "keyword": "12월 시즈널: 다이소 겨울 신상 · 크리스마스 케이크 예약",
+      "period": "",
+      "note": "검색 수요 올라오는 중",
+      "hot": false
+    }
+  ],
+  "todos": [
+    "서이추 신청 29건 수락",
+    "12월 올영세일 임시저장 확인·발행",
+    "12월 100만원 이하 여행 패키지 고르기",
+    "도노·감자꽃·규카츠정 댓글 답방"
+  ],
+  "apps": [
+    { "name": "다이어트 기록장", "href": "../", "color": "#6BAE5E" },
+    { "name": "픽셀 가계부", "href": "../budget/", "color": "#E8A93C" },
+    { "name": "픽셀 영단어장", "href": "../voca/", "color": "#5BA4CF" },
+    { "name": "썸네일 메이커", "href": "../thumb/", "color": "#FF7E67" }
+  ]
+}
