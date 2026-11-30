@@ -114,7 +114,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card{
   position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:13px 10px 14px 11px;
-  padding:7px 8px 6px;min-width:0;display:flex;flex-direction:column;gap:4px;
+  padding:7px 8px 6px;min-width:0;min-height:168px;display:flex;flex-direction:column;gap:4px;
   box-shadow:2.5px 2.5px 0 rgba(30,30,30,.9);
 }
 .card.is-today{background:#FFFDF4}
@@ -122,6 +122,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
 .card-date{display:flex;align-items:flex-end;gap:2px;min-width:0;flex:0 0 auto}
 .card-wd{font-size:9px;font-weight:800;padding-bottom:1px;margin-left:1px;line-height:1.1}
 .card .dd{display:flex;align-items:center;gap:1px;flex:0 0 auto;margin-left:auto}
+.dchip{flex:0 0 auto;border:1.6px solid var(--ink);border-radius:6px 7px 5px 8px;font-family:var(--hand);font-size:10px;line-height:1;padding:2px 4px;background:#FFFDF6;letter-spacing:.3px}
 .card .dd .dday-pre{font-size:11px;padding-bottom:0}
 .detail-btn{
   border:2px solid var(--ink);border-radius:7px 8px 6px 9px;font-size:8.5px;font-weight:800;
@@ -161,7 +162,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
   align-self:flex-start;margin-top:1px;border:2px dashed #B8B2A4;border-radius:6px;width:20px;height:17px;
   font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;color:#7A7468
 }
-.sticker-badge{position:absolute;right:-5px;top:22px;width:27px;height:27px;transform:rotate(9deg);filter:drop-shadow(1px 1.5px 0 rgba(30,30,30,.18));pointer-events:none}
+.sticker-badge{position:absolute;right:-7px;top:-9px;width:29px;height:29px;transform:rotate(12deg);filter:drop-shadow(1px 1.5px 0 rgba(30,30,30,.18));pointer-events:none;z-index:2}
 .sticker-badge svg{width:100%;height:100%}
 .card.drawover .todos{opacity:.6}
 
@@ -604,11 +605,11 @@ function renderCards(){
     });
     html+='<article class="card'+(isToday?' is-today':'')+'" style="--hlbox:var(--'+col+')" data-key="'+k+'">'
       + '<div class="card-top">'
-      +   '<button class="card-date" data-open="'+k+'"><span class="segline">'+segText(mmdd(d),18)+'</span><span class="card-wd">'+WDNAMES[d.getDay()]+'</span></button>'
-      +   (dd?'<span class="dd"><span class="dday-pre" style="font-size:10px">'+dd.replace(/[0-9]/g,'')+'</span><span class="segline">'+segText(dd.replace(/[^0-9]/g,''),15)+'</span></span>':'')
+      +   '<button class="card-date" data-open="'+k+'"><span class="segline">'+segText(mmdd(d),19)+'</span><span class="card-wd">'+WDNAMES[d.getDay()]+'</span></button>'
       +   '<button class="detail-btn" data-open="'+k+'">상세</button>'
       + '</div>'
-      + '<div class="card-line"><input class="memo-in" data-memo="'+k+'" value="'+esc(o.memo)+'" placeholder="한 줄 메모"></div>'
+      + '<div class="card-line"><input class="memo-in" data-memo="'+k+'" value="'+esc(o.memo)+'" placeholder="한 줄 메모">'
+      +   (dd?'<span class="dchip">'+dd+'</span>':'')+'</div>'
       + '<div class="card-line">'+BED_SVG+'<input class="sleep-in" data-sleep="'+k+'" value="'+esc(o.sleep)+'" placeholder="2:20" aria-label="취침시간"></div>'
       + '<ul class="todos">'+todos+'</ul>'
       + '<button class="addtodo" data-add="'+k+'" aria-label="할 일 추가">＋</button>'
