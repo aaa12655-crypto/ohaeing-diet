@@ -69,7 +69,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
 }
 .datestrip:active{background:#FFFDF6}
 .segline{display:flex;align-items:flex-end;transform:skewX(-5deg);transform-origin:left bottom}
-.seg path{fill:none;stroke:var(--ghost);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.seg path{fill:none;stroke:var(--ghost);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:block;flex:0 0 auto;margin-right:2px}
 .seg path.on{stroke:var(--ink)}
 .seg circle{fill:var(--ghost)}
@@ -515,7 +515,7 @@ function segChar(ch,h){
   let p='';
   for(let i=0;i<7;i++){
     const s='abcdefg'.charAt(i);
-    p+='<path class="'+(on.indexOf(s)>=0?'on':'')+'" d="'+SEGPATH[s]+'"/>';
+    if(on.indexOf(s)>=0) p+='<path class="on" d="'+SEGPATH[s]+'"/>';
   }
   return '<svg class="seg" viewBox="0 0 66 112" width="'+w+'" height="'+h+'">'+p+'</svg>';
 }
