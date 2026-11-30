@@ -88,7 +88,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 }
 .dday:active{transform:translate(1.5px,1.5px);box-shadow:0 0 0 var(--line)}
 .dd-pre{font-size:10px;color:var(--ink2);letter-spacing:0}
-.dd-goal{font-size:8.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px}
+.dd-goal{font-size:8px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:84px}
 .bgm{display:flex;align-items:center;gap:6px;margin-top:7px;border-top:2px dashed rgba(45,35,26,.22);padding-top:7px}
 .bgm-ico{width:26px;height:26px;flex:0 0 auto}
 .bgm-body{flex:1 1 auto;min-width:0}
@@ -558,7 +558,7 @@ function renderCards(){
     });
     html+='<article class="card'+(isToday?' is-today':'')+'" style="--hc:var(--'+col+');--hcb:var(--'+col+'-s)" data-key="'+k+'">'
       +'<div class="c-top">'
-        +'<span class="c-date"><span class="segline">'+segText(mmdd(d),17)+'</span><span class="c-wd">'+WDNAMES[d.getDay()]+'</span></span>'
+        +'<span class="c-date"><span class="segline">'+segText(mmdd(d),19)+'</span><span class="c-wd">'+WDNAMES[d.getDay()]+'</span></span>'
         +(dd?'<span class="dchip">'+dd+'</span>':'')
       +'</div>'
       +'<input class="c-memo" data-memo="'+k+'" value="'+esc(o.memo)+'" placeholder="한 줄 메모" maxlength="40">'
