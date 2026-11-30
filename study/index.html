@@ -703,7 +703,7 @@ function renderDetail(k){
     +'</div>'
     +'<div class="d-head">'
       +'<div class="dd-box"><div class="dd-cap">DATE</div><div class="ddate"><span class="segline">'+segText(ymd(d),26)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div></div>'
-      +'<div class="dd-box" style="align-items:flex-end"><div class="dday-line"><span class="dday-pre" style="font-size:15px">'+(ddTxt?ddTxt.replace(/[0-9]/g,'').replace('-','-'):'')+'</span><span class="segline">'+segText(ddTxt?ddTxt.replace(/[^0-9]/g,''):'---',22)+'</span></div></div>'
+      +'<div class="dd-box" style="align-items:flex-end"><div class="dday-line"><span class="dday-pre" style="font-size:15px">'+(ddTxt?ddTxt.replace(/[0-9]/g,'').replace('-','-'):'')+'</span><span class="segline">'+segText(ddTxt?ddTxt.replace(/[^0-9]/g,''):'---',26)+'</span></div></div>'
     +'</div>'
 
     +'<section class="block"><div class="sec-title">오늘의 목표 <span style="font-size:9px;color:#8A8478;font-weight:600">3줄</span></div>'
