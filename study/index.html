@@ -482,7 +482,11 @@ function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDa
 function fromKey(k){const p=String(k).split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1);}
 function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
 function today(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
-function diffDays(a,b){return Math.round((fromKey(b)-fromKey(a))/86400000);}
+function asDay(v){
+  if(v instanceof Date) return new Date(v.getFullYear(),v.getMonth(),v.getDate());
+  return fromKey(v);
+}
+function diffDays(a,b){return Math.round((asDay(b)-asDay(a))/86400000);}
 function mmdd(d){return pad(d.getMonth()+1)+'.'+pad(d.getDate());}
 function ymd(d){return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());}
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;return addDays(x,-w);}
