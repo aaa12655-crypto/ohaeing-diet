@@ -164,7 +164,7 @@
   .idea.cold .no{background:#C9CB9A;color:var(--ink)}
   .idea .body{flex:1 1 auto;min-width:0}
   .idea .kw{font-size:9.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .idea .note{font-size:7.5px;color:var(--ink-soft);line-height:1.3;margin-top:1px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .idea .note{font-size:7.5px;color:var(--ink-soft);line-height:1.3;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .idea .fl{flex:0 0 auto;margin-top:2px}
   .idea .fl.off{opacity:.3}
   .tipbar{
@@ -173,7 +173,7 @@
     font-size:8px;line-height:1.3;
   }
   .tipbar .tip{flex:0 0 auto;font-size:7px;border:1.5px solid var(--ink);border-radius:3px;background:var(--butter);padding:0 3px}
-  .tipbar span:last-child{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .tipbar .txt{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tipbar .arw{margin-left:auto;flex:0 0 auto;color:var(--ink-soft);font-size:9px}
 
   /* ---------- 투두 ---------- */
@@ -286,7 +286,7 @@
   </header>
 
   <section class="room" aria-label="피클 사무실">
-    <img id="roomImg" src="./room.png" alt="피클이 나무 책상 앞에서 컴퓨터로 일하는 밝은 픽셀 사무실">
+    <img id="roomImg" src="./room.png?v=2" alt="피클이 나무 책상 앞에서 컴퓨터로 일하는 밝은 픽셀 사무실">
   </section>
 
   <div class="wbar" id="wbar">
@@ -353,7 +353,7 @@
         <div id="ideaList"></div>
         <div class="tipbar">
           <span class="tip">TIP</span>
-          <span id="ideaTip">임시저장 11건 · 12월 올영세일 먼저!</span>
+          <span class="txt" id="ideaTip">임시저장 11건 · 12월 올영세일 먼저!</span>
           <span class="arw">›</span>
         </div>
       </div>
@@ -403,7 +403,7 @@
       <div class="bd">
         <div class="tiles" id="appList"></div>
         <div class="tipbar" style="background:#FBE7DF">
-          <span id="appTip">필요한 도구로 더 스마트하게!</span>
+          <span class="txt" id="appTip">필요한 도구로 더 스마트하게!</span>
           <span class="arw">›</span>
         </div>
       </div>
