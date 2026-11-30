@@ -68,8 +68,8 @@ input,textarea{font-family:inherit;color:var(--ink)}
 }
 .datestrip:active{background:#FFFDF6}
 .segline{display:flex;align-items:flex-end;transform:skewX(-5deg);transform-origin:left bottom}
-.seg{display:block;flex:0 0 auto}
-.seg path{fill:none;stroke:var(--ghost);stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.seg path{fill:none;stroke:var(--ghost);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:block;flex:0 0 auto;margin-right:1px}
 .seg path.on{stroke:var(--ink)}
 .seg circle{fill:var(--ghost)}
 .seg circle.on{fill:var(--ink)}
@@ -114,7 +114,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card{
   position:relative;background:var(--card);border:2.5px solid var(--ink);border-radius:13px 10px 14px 11px;
-  padding:6px 7px 5px;min-width:0;display:flex;flex-direction:column;gap:3px;
+  padding:7px 8px 6px;min-width:0;display:flex;flex-direction:column;gap:4px;
   box-shadow:2.5px 2.5px 0 rgba(30,30,30,.9);
 }
 .card.is-today{background:#FFFDF4}
@@ -314,7 +314,7 @@ textarea.memobox::placeholder{color:#C0BAAE}
         <div class="brand-kr">하찮은 스터디 플래너</div>
       </div>
     </div>
-    <button class="iconbtn" id="refreshBtn" aria-label="새로고침" title="새로고침">🔄</button>
+    <button class="iconbtn" id="refreshBtn" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/></svg></button>
   </header>
 
   <button class="datestrip" id="ddayEdit" aria-label="D-day 목표 수정">
@@ -331,13 +331,13 @@ textarea.memobox::placeholder{color:#C0BAAE}
   <section class="week">
     <div class="sec-head">
       <div class="hand">weekly check</div>
-      <div class="sec-note" id="weekRange"></div>
+      <div style="display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(10deg)"><path d="M20 7 C26 1 34 5 32 12 C39 10 41 19 34 21 C41 24 37 32 30 29 C31 36 23 38 20 32 C17 38 9 36 10 29 C3 32 -1 24 6 21 C-1 19 1 10 8 12 C6 5 14 1 20 7 Z" fill="#A9DFB8" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M20 22 q1 8 -2 12" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/></svg><div class="sec-note" id="weekRange"></div></div>
     </div>
     <div class="week-grid" id="weekGrid"></div>
   </section>
 
   <section class="days">
-    <div class="sec-head" style="padding-bottom:3px">
+    <div class="sec-head" style="padding-bottom:6px">
       <div class="hand" style="font-size:18px">4일치 한눈에</div>
       <button class="navbtn hidden" id="todayBtn">오늘</button>
     </div>
@@ -423,7 +423,7 @@ const WDNAMES=['일','월','화','수','목','금','토'];
 function blankDay(){
   return {
     memo:'', sleep:'', sticker:'',
-    todos:[{text:'',done:false},{text:'',done:false}],
+    todos:[{text:'',done:false},{text:'',done:false},{text:'',done:false}],
     goals:[{t:'',d:false},{t:'',d:false},{t:'',d:false}],
     plans:[{s:'',p:'',d:false,c:null},{s:'',p:'',d:false,c:null},{s:'',p:'',d:false,c:null},
            {s:'',p:'',d:false,c:null},{s:'',p:'',d:false,c:null}],
@@ -481,27 +481,27 @@ function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
 /* ============ 3. 7세그먼트 ============ */
 const SEGMAP={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcfgd'};
 const SEGPATH={
-  a:'M11 9 H53', b:'M56 12 V50', c:'M56 62 V100', d:'M11 103 H53',
-  e:'M8 62 V100', f:'M8 12 V50', g:'M11 56 H53'
+  a:'M14 10 H64', b:'M68 14 V48', c:'M68 64 V98', d:'M14 102 H64',
+  e:'M10 64 V98', f:'M10 14 V48', g:'M14 56 H64'
 };
 function segChar(ch,h){
   if(ch==='.'||ch===','){
-    const w=Math.round(h*22/112);
-    return '<svg class="seg" viewBox="0 0 22 112" width="'+w+'" height="'+h+'"><circle class="on" cx="11" cy="101" r="5.5"/></svg>';
+    const w=Math.round(h*26/112);
+    return '<svg class="seg" viewBox="0 0 26 112" width="'+w+'" height="'+h+'"><circle class="on" cx="13" cy="101" r="6"/></svg>';
   }
   if(ch==='-'){
-    const w=Math.round(h*64/112);
-    return '<svg class="seg" viewBox="0 0 64 112" width="'+w+'" height="'+h+'"><path class="on" d="M11 56 H53"/></svg>';
+    const w=Math.round(h*78/112);
+    return '<svg class="seg" viewBox="0 0 78 112" width="'+w+'" height="'+h+'"><path class="on" d="M14 56 H64"/></svg>';
   }
   const on=SEGMAP[ch];
   if(on===undefined) return '';
-  const w=Math.round(h*64/112);
+  const w=Math.round(h*78/112);
   let p='';
   for(let i=0;i<7;i++){
     const s='abcdefg'.charAt(i);
     p+='<path class="'+(on.indexOf(s)>=0?'on':'')+'" d="'+SEGPATH[s]+'"/>';
   }
-  return '<svg class="seg" viewBox="0 0 64 112" width="'+w+'" height="'+h+'">'+p+'</svg>';
+  return '<svg class="seg" viewBox="0 0 78 112" width="'+w+'" height="'+h+'">'+p+'</svg>';
 }
 function segText(str,h){
   let out='';
@@ -512,7 +512,8 @@ function segText(str,h){
 /* ============ 4. D-day ============ */
 function ddayNumber(){
   if(!S.dday||!S.dday.date) return null;
-  return diffDays(today(),S.dday.date);
+  const n=diffDays(today(),S.dday.date);
+  return isNaN(n)?null:n;
 }
 function ddayLabel(n,padLen){
   if(n===null) return '---';
@@ -523,6 +524,7 @@ function ddayLabel(n,padLen){
 function ddayShort(k){
   if(!S.dday||!S.dday.date) return '';
   const n=diffDays(k,S.dday.date);
+  if(isNaN(n)) return '';
   if(n>0) return 'D-'+n;
   if(n===0) return 'D-day';
   return 'D+'+(-n);
@@ -535,14 +537,14 @@ const $=function(id){return document.getElementById(id);};
 
 /* ============ 6. 기본 화면 ============ */
 function renderTop(){
-  $('segToday').innerHTML=segText(ymd(today()),26);
+  $('segToday').innerHTML=segText(ymd(today()),30);
   const n=ddayNumber();
   if(n===null){
-    $('segDday').innerHTML=segText('---',22);
+    $('segDday').innerHTML=segText('---',24);
     $('ddPre').textContent='D-';
     $('ddayGoal').textContent='목표를 눌러 설정';
   }else{
-    $('segDday').innerHTML=segText(ddayLabel(n),22);
+    $('segDday').innerHTML=segText(ddayLabel(n),25);
     $('ddPre').textContent= n>0?'D-':(n===0?'D':'D+');
     $('ddayGoal').textContent=(S.dday.label||'목표')+' · '+S.dday.date.replace(/-/g,'.');
   }
@@ -588,8 +590,8 @@ function renderCards(){
     });
     html+='<article class="card'+(isToday?' is-today':'')+'" style="--hlbox:var(--'+col+')" data-key="'+k+'">'
       + '<div class="card-top">'
-      +   '<button class="card-date" data-open="'+k+'"><span class="segline">'+segText(mmdd(d),14)+'</span><span class="card-wd">'+WDNAMES[d.getDay()]+'</span></button>'
-      +   (dd?'<span class="dd"><span class="dday-pre" style="font-size:10px">'+dd.replace(/[0-9]/g,'')+'</span><span class="segline">'+segText(dd.replace(/[^0-9]/g,''),11)+'</span></span>':'')
+      +   '<button class="card-date" data-open="'+k+'"><span class="segline">'+segText(mmdd(d),18)+'</span><span class="card-wd">'+WDNAMES[d.getDay()]+'</span></button>'
+      +   (dd?'<span class="dd"><span class="dday-pre" style="font-size:10px">'+dd.replace(/[0-9]/g,'')+'</span><span class="segline">'+segText(dd.replace(/[^0-9]/g,''),15)+'</span></span>':'')
       +   '<button class="detail-btn" data-open="'+k+'">상세</button>'
       + '</div>'
       + '<div class="card-line"><input class="memo-in" data-memo="'+k+'" value="'+esc(o.memo)+'" placeholder="한 줄 메모"></div>'
@@ -644,7 +646,7 @@ function renderDetail(k){
   HL.forEach(function(c){
     hlSw+='<button class="sw'+(S.hl===c?' sel':'')+'" data-hl="'+c+'" style="background:var(--'+c+')" aria-label="'+HLLABEL[c]+' 형광펜"></button>';
   });
-  hlSw+='<button class="sw'+(S.hl==='eraser'?' sel':'')+'" data-hl="eraser" aria-label="지우개">🧽</button>';
+  hlSw+='<button class="sw'+(S.hl==='eraser'?' sel':'')+'" data-hl="eraser" aria-label="지우개"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#1E1E1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20h10"/><path d="M4.6 15.4 11 9a2 2 0 0 1 2.8 0l4.2 4.2a2 2 0 0 1 0 2.8L15.2 19H9.4z"/></svg></button>';
 
   let stSw='';
   STKNAMES.forEach(function(s){
@@ -684,11 +686,11 @@ function renderDetail(k){
     '<div class="d-top">'
       +'<button class="backbtn" id="backBtn">← 4일 보기</button>'
       +'<div class="spacer"></div>'
-      +'<button class="iconbtn" id="dRefresh" aria-label="새로고침" style="width:30px;height:30px;font-size:14px">🔄</button>'
+      +'<button class="iconbtn" id="dRefresh" aria-label="새로고침" style="width:30px;height:30px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/></svg></button>'
     +'</div>'
     +'<div class="d-head">'
-      +'<div class="dd-box"><div class="dd-cap">DATE</div><div class="ddate"><span class="segline">'+segText(ymd(d),24)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div></div>'
-      +'<div class="dd-box" style="align-items:flex-end"><div class="dday-line"><span class="dday-pre" style="font-size:15px">'+(ddTxt?ddTxt.replace(/[0-9]/g,'').replace('-','-'):'')+'</span><span class="segline">'+segText(ddTxt?ddTxt.replace(/[^0-9]/g,''):'---',20)+'</span></div></div>'
+      +'<div class="dd-box"><div class="dd-cap">DATE</div><div class="ddate"><span class="segline">'+segText(ymd(d),26)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div></div>'
+      +'<div class="dd-box" style="align-items:flex-end"><div class="dday-line"><span class="dday-pre" style="font-size:15px">'+(ddTxt?ddTxt.replace(/[0-9]/g,'').replace('-','-'):'')+'</span><span class="segline">'+segText(ddTxt?ddTxt.replace(/[^0-9]/g,''):'---',22)+'</span></div></div>'
     +'</div>'
 
     +'<section class="block"><div class="sec-title">오늘의 목표 <span style="font-size:9px;color:#8A8478;font-weight:600">3줄</span></div>'
