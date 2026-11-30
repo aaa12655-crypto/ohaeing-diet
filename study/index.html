@@ -184,9 +184,9 @@ input,textarea{font-family:inherit;color:var(--ink)}
   border:2.5px solid var(--ink);border-radius:12px 9px 13px 10px;background:var(--card);padding:8px 10px 7px;
   box-shadow:2.5px 2.5px 0 rgba(30,30,30,.9);display:flex;align-items:flex-end;justify-content:space-between;gap:6px
 }
-.d-head .wd{font-family:var(--hand);font-size:17px;line-height:1;padding-bottom:3px}
+.d-head .wd{font-family:var(--hand);font-size:17px;line-height:1;padding-bottom:3px;margin-left:6px}
 .block{margin-top:10px}
-.sec-title{display:flex;align-items:center;gap:5px;padding:0 2px 5px;font-size:11px;font-weight:900;letter-spacing:.4px}
+.sec-title{display:flex;align-items:center;gap:8px;padding:0 2px 5px;font-size:11px;font-weight:900;letter-spacing:.4px}
 .sec-title .hand{font-size:18px;font-weight:400}
 .paper{
   border:2.5px solid var(--ink);border-radius:11px 13px 10px 12px;background:var(--card);padding:7px 8px;
@@ -213,7 +213,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
 .toolbar{margin-top:10px;border:2.5px solid var(--ink);border-radius:11px 13px 10px 12px;background:var(--card);padding:6px 8px;box-shadow:2.5px 2.5px 0 rgba(30,30,30,.9)}
 .tb-row{display:flex;align-items:center;gap:6px}
 .tb-row + .tb-row{margin-top:6px;padding-top:6px;border-top:1.3px dashed var(--line)}
-.tb-lbl{font-size:9px;font-weight:900;letter-spacing:.6px;color:#6A655C;width:44px;flex:0 0 auto;line-height:1.15}
+.tb-lbl{font-size:8.5px;font-weight:900;letter-spacing:.4px;color:#6A655C;width:50px;flex:0 0 auto;line-height:1.2}
 .sw{
   width:27px;height:23px;border:2px solid var(--ink);border-radius:7px 8px 6px 9px;flex:0 0 auto;position:relative
 }
@@ -427,6 +427,7 @@ const HL=['mint','lemon','sky','pink','peach'];
 const HLLABEL={mint:'민트',lemon:'레몬',sky:'스카이',pink:'핑크',peach:'피치'};
 const CARDCOLOR=['mint','lemon','sky','peach'];
 const STKNAMES=['clover','star','heart','cat'];
+const STKHAN={clover:'네잎클로버',star:'별',heart:'하트',cat:'고양이'};
 const WDNAMES=['일','월','화','수','목','금','토'];
 
 function blankDay(){
@@ -663,7 +664,7 @@ function renderDetail(k){
 
   let stSw='';
   STKNAMES.forEach(function(s){
-    stSw+='<button class="stk'+(o.sticker===s?' sel':'')+'" data-stk="'+s+'" aria-label="'+s+' 스티커"><svg viewBox="0 0 40 40">'+STK[s]+'</svg></button>';
+    stSw+='<button class="stk'+(o.sticker===s?' sel':'')+'" data-stk="'+s+'" aria-label="'+STKHAN[s]+' 스티커"><svg viewBox="0 0 40 40">'+STK[s]+'</svg></button>';
   });
 
   let goals='';
@@ -676,7 +677,7 @@ function renderDetail(k){
   let plans='';
   o.plans.forEach(function(p,i){
     plans+='<div class="prow'+(p.d?' done':'')+'" style="--hline:var(--'+hlName(p.c)+')">'
-      +'<button class="cbox'+(p.d?' on':'')+'" data-plan="'+i+'"></button>'
+      +'<button class="cbox'+(p.d?' on':'')+'" data-plan="'+i+'" aria-label="계획 완료"></button>'
       +'<input class="p-sub" data-plan-sub="'+i+'" value="'+esc(p.s)+'" placeholder="과목">'
       +'<input class="p-plan" data-plan-txt="'+i+'" value="'+esc(p.p)+'" placeholder="공부 계획"></div>';
   });
@@ -817,7 +818,7 @@ function bindDetail(k){
     const i=o.plans.length-1;
     const row=document.createElement('div');
     row.className='prow';
-    row.innerHTML='<button class="cbox" data-plan="'+i+'"></button>'
+    row.innerHTML='<button class="cbox" data-plan="'+i+'" aria-label="계획 완료"></button>'
       +'<input class="p-sub" data-plan-sub="'+i+'" value="" placeholder="과목">'
       +'<input class="p-plan" data-plan-txt="'+i+'" value="" placeholder="공부 계획">';
     $('planRows').appendChild(row);
