@@ -865,11 +865,7 @@ function renderDetail(k){
   bindDetail(k);
   updateTotals(k);
   fitDetailColumns();
-  /* 웹폰트가 늦게 붙어 높이가 바뀌면 다시 맞춘다 */
-  if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
-    document.fonts.ready.then(function(){ if(detailKey===k) fitDetailColumns(); });
-  }
-  setTimeout(function(){ if(detailKey===k) fitDetailColumns(); },400);
+  watchDetailColumns();
 }
 
 /* 왼쪽 열(TASKS·MEMO)이 타임테이블 높이를 넘지 않게 맞춘다 */
@@ -879,6 +875,16 @@ function fitDetailColumns(){
   dl.style.maxHeight='';
   var h=tt.offsetHeight;
   if(h>120) dl.style.maxHeight=h+'px';
+}
+/* 타임테이블 높이가 바뀌면(폰트 로딩 등) 다시 맞춘다 */
+var dlRO=null;
+function watchDetailColumns(){
+  if(!window.ResizeObserver) return;
+  var tt=document.querySelector('#detail .ttbox');
+  if(!tt) return;
+  if(!dlRO) dlRO=new ResizeObserver(function(){ fitDetailColumns(); });
+  dlRO.disconnect();
+  dlRO.observe(tt);
 }
 
 function hintText(k){
