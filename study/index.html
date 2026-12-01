@@ -205,8 +205,12 @@ input,textarea,button{font-family:inherit;color:inherit}
 }
 .cmt-in::placeholder{color:rgba(var(--ink-rgb),.26)}
 
-/* 타임테이블 (전체 폭) */
-.ttbox{padding:5px 6px 6px;margin-bottom:6px}
+/* 상세 2단: 왼쪽(TASKS·MEMO) / 오른쪽(TIMETABLE) */
+.dgrid{display:grid;grid-template-columns:1fr 1.16fr;gap:5px;align-items:start;margin-bottom:6px}
+.dl{display:flex;flex-direction:column;gap:5px;min-width:0}
+
+/* 타임테이블 (오른쪽 열) */
+.ttbox{padding:5px 5px 6px;margin-bottom:0;min-width:0}
 .tt-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:3px}
 .tt-top b{font-size:10.5px;font-weight:400;letter-spacing:.2px}
 .tt-top .tt-legend{font-size:8px;color:var(--ink2);display:flex;gap:6px}
@@ -217,7 +221,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 .tt-r{display:grid;grid-template-columns:22px 1fr;align-items:stretch;border-bottom:1px solid rgba(var(--ink-rgb),.14);position:relative}
 .hcell{font-size:8px;color:var(--ink2);display:flex;align-items:center;justify-content:center;border-right:1.5px solid rgba(var(--ink-rgb),.3)}
 .cells{display:grid;grid-template-columns:repeat(12,1fr);position:relative}
-.cell{height:24px;border-right:1px solid rgba(var(--ink-rgb),.1);position:relative}
+.cell{height:26px;border-right:1px solid rgba(var(--ink-rgb),.1);position:relative}
 .cell:nth-child(6){border-right:2px solid rgba(var(--ink-rgb),.45)}
 .cell:last-child{border-right:none}
 .cell[data-c]{background:var(--cellc)}
@@ -257,9 +261,8 @@ input,textarea,button{font-family:inherit;color:inherit}
 .stkmode img{width:14px;height:14px;object-fit:contain}
 .stkmode.sel{background:var(--mint-s);outline:2px solid var(--ink);outline-offset:0;color:#2D231A}
 
-/* TASKS / MEMO */
-.dcols{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
-.col{background:var(--card);border:2px solid var(--line);padding:5px 5px 6px;min-width:0}
+/* TASKS / MEMO (왼쪽 열) */
+.col{background:var(--card);border:2px solid var(--line);padding:4px 5px 5px;min-width:0}
 .col-h{display:flex;align-items:baseline;gap:4px;margin-bottom:3px}
 .col-h b{font-size:10px;font-weight:400;letter-spacing:.2px}
 .col-h span{font-size:7.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -267,13 +270,13 @@ input,textarea,button{font-family:inherit;color:inherit}
 .col-sub b{font-size:10px;font-weight:400}
 .col-sub span{font-size:7.5px;color:var(--ink2)}
 .trow{
-  display:flex;align-items:center;gap:2px;padding:1px 2px;margin-bottom:2px;
+  display:flex;align-items:center;gap:1px;padding:1px 1px;margin-bottom:2px;
   background:linear-gradient(transparent 40%,var(--hlbox,transparent) 40%,var(--hlbox,transparent) 92%,transparent 92%)
 }
-.tsub{width:38px;flex:0 0 auto;border:none;border-bottom:1.2px solid rgba(var(--ink-rgb),.18);background:transparent;font-size:9.5px;padding:1px 1px 2px;outline:none}
-.ttask{flex:1 1 auto;width:100%;min-width:0;border:none;border-bottom:1.2px solid rgba(var(--ink-rgb),.18);background:transparent;font-size:9.5px;padding:1px 1px 2px;outline:none}
+.tsub{width:31px;flex:0 0 auto;border:none;border-bottom:1.2px solid rgba(var(--ink-rgb),.18);background:transparent;font-size:9px;padding:1px 0 2px;outline:none}
+.ttask{flex:1 1 auto;width:100%;min-width:0;border:none;border-bottom:1.2px solid rgba(var(--ink-rgb),.18);background:transparent;font-size:9.5px;padding:1px 0 2px;outline:none}
 .tsub::placeholder,.ttask::placeholder{color:rgba(var(--ink-rgb),.24)}
-.tstate{width:19px;height:19px;flex:0 0 auto;padding:0;background:var(--inbg);border:1.8px solid var(--line);font-size:9px;line-height:1}
+.tstate{width:18px;height:18px;flex:0 0 auto;padding:0;background:var(--inbg);border:1.8px solid var(--line);font-size:8.5px;line-height:1}
 .tstate.ok{background:var(--mint-s);color:#2D231A}
 .tstate.half{background:var(--lemon-s);color:#2D231A}
 .tstate.no{background:var(--coral-s);color:#2D231A}
@@ -778,26 +781,28 @@ function renderDetail(k){
       +'<div class="cmt-body"><span class="cmt-cap">COMMENT</span>'
         +'<input class="cmt-in" id="cmtIn" value="'+esc(o.comment)+'" maxlength="60" placeholder="오늘 한 마디"></div>'
     +'</div>'
-    +'<div class="ttbox pbox">'
-      +'<div class="tt-top"><b>TIMETABLE</b><span class="tt-legend"><i>10분 칸</i></span></div>'
-      +'<div class="tt-head"><div></div><div class="lbl"><span>계획</span><span>실제</span></div></div>'
-      +'<div class="tt-body" id="ttBody">'+ttHTML(o)+'</div>'
-      +'<div class="tt-hint" id="ttHint"></div>'
+    +'<div class="dgrid">'
+      +'<div class="dl">'
+        +'<div class="col">'
+          +'<div class="col-h"><b>TASKS</b><span>과목 · 할 일</span></div>'
+          +'<div id="taskRows">'+tasks+'</div>'
+          +'<button class="addbtn" id="addPlan">＋ 추가</button>'
+        +'</div>'
+        +'<div class="col">'
+          +'<div class="col-h"><b>MEMO</b><span>자유 메모</span></div>'
+          +'<textarea class="memobox" id="memoBox" placeholder="오늘 공부한 걸 적어보세요">'+esc(o.memoDetail)+'</textarea>'
+        +'</div>'
+      +'</div>'
+      +'<div class="ttbox pbox">'
+        +'<div class="tt-top"><b>TIMETABLE</b><span class="tt-legend"><i>10분 칸</i></span></div>'
+        +'<div class="tt-head"><div></div><div class="lbl"><span>계획</span><span>실제</span></div></div>'
+        +'<div class="tt-body" id="ttBody">'+ttHTML(o)+'</div>'
+        +'<div class="tt-hint" id="ttHint"></div>'
+      +'</div>'
     +'</div>'
     +'<div class="toolbar">'
       +'<div class="tb-row"><span class="tb-lbl">형광펜</span>'+hlSw+'</div>'
       +'<div class="tb-row"><span class="tb-lbl">스티커</span>'+modeSw+'</div>'
-    +'</div>'
-    +'<div class="dcols">'
-      +'<div class="col">'
-        +'<div class="col-h"><b>TASKS</b><span>과목 · 할 일</span></div>'
-        +'<div id="taskRows">'+tasks+'</div>'
-        +'<button class="addbtn" id="addPlan">＋ 추가</button>'
-      +'</div>'
-      +'<div class="col">'
-        +'<div class="col-h"><b>MEMO</b><span>자유 메모</span></div>'
-        +'<textarea class="memobox" id="memoBox" placeholder="오늘 공부한 걸 적어보세요">'+esc(o.memoDetail)+'</textarea>'
-      +'</div>'
     +'</div>';
 
   $('app').classList.add('hidden');
