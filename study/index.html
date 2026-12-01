@@ -172,7 +172,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 }
 .todo-in::placeholder{color:rgba(var(--ink-rgb),.38)}
 .todo.done .todo-in,.todo.hl .todo-in{
-  background:linear-gradient(transparent 42%,var(--tc,var(--hcb,var(--lemon))) 42%,var(--tc,var(--hcb,var(--lemon))) 92%,transparent 92%);
+  background:linear-gradient(transparent 38%,var(--tc,var(--hcb,var(--lemon))) 38%,var(--tc,var(--hcb,var(--lemon))) 94%,transparent 94%);
   text-decoration:none;color:#2D231A
 }
 .trow.ok .tsub,.trow.ok .ttask{color:#2D231A}
@@ -201,15 +201,8 @@ input,textarea,button{font-family:inherit;color:inherit}
 .dtot{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
 .dtot-l{font-size:7.5px;color:var(--ink2);letter-spacing:.2px}
 .dtot-v{
-  font-family:'D2Coding','Roboto Mono',ui-monospace,'Courier New',monospace;
-  font-size:12px;font-weight:700;letter-spacing:.6px;font-variant-numeric:tabular-nums slashed-zero;
-  font-feature-settings:'zero' 1
-}
-/* 숫자 0을 알파벳 O와 구분하기 위해 가운데 점을 찍는다 */
-.dtot-v i.z{font-style:normal;position:relative;display:inline-block}
-.dtot-v i.z::after{
-  content:'';position:absolute;left:50%;top:53%;width:2px;height:2px;border-radius:50%;background:currentColor;
-  transform:translate(-50%,-50%)
+  font-family:var(--font);
+  font-size:12.5px;font-weight:400;letter-spacing:.2px
 }
 
 .comment{display:flex;align-items:center;gap:7px;padding:5px 8px;margin-bottom:5px;flex:0 0 auto}
@@ -281,7 +274,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 .col{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:6px 7px 7px;min-width:0}
 .col.tasks{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .col.memo{flex:0 0 auto;display:flex;flex-direction:column}
-.col-h{display:flex;align-items:baseline;gap:4px;margin-bottom:4px}
+.col-h{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .col-h b{font-size:10px;font-weight:400;letter-spacing:.2px}
 .col-h span{font-size:7px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col-sub{display:flex;align-items:baseline;gap:4px;margin:6px 0 3px;padding-top:4px;border-top:1.5px dashed rgba(var(--ink-rgb),.2)}
@@ -297,15 +290,19 @@ input,textarea,button{font-family:inherit;color:inherit}
 .tsub{flex:1 1 auto;width:auto;min-width:0;border:none;border-bottom:1.6px solid rgba(var(--ink-rgb),.3);background:transparent;font-size:9.5px;padding:1px 1px 2px;outline:none}
 .tg-list{margin:4px 0 0;padding-left:9px;border-left:1.8px solid rgba(var(--ink-rgb),.2)}
 .trow{
-  display:flex;align-items:center;gap:2px;padding:1px;margin-bottom:3px;position:relative;
-  background:linear-gradient(transparent 12%,var(--tc,transparent) 12%,var(--tc,transparent) 96%,transparent 96%)
+  display:flex;align-items:center;gap:2px;padding:1px;margin-bottom:3px;position:relative
 }
-.tarrow{
-  flex:0 0 auto;width:17px;height:17px;padding:0;display:flex;align-items:center;justify-content:center;
-  font-size:8px;line-height:1;color:var(--ink2);background:transparent;
-  border:1px dashed rgba(var(--ink-rgb),.32);border-radius:5px
+/* 할 일 앞 형광펜 탭 : 색이 없을 때만 아주 작은 점 하나 */
+.thl{
+  flex:0 0 auto;width:14px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;
+  border:none;background:transparent
 }
-.tarrow.on{background:var(--tc,transparent);border-style:solid;border-color:rgba(var(--ink-rgb),.5);color:#2D231A}
+.thl i{width:3px;height:3px;border-radius:50%;background:rgba(var(--ink-rgb),.26);display:block}
+.thl.on i{display:none}
+/* 칠한 줄은 점·테두리 없이 글자 줄에만 형광펜 */
+.trow.hl .ttask{
+  background:linear-gradient(transparent 38%,var(--tc) 38%,var(--tc) 94%,transparent 94%)
+}
 .tdel{
   flex:0 0 auto;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;
   font-size:8px;line-height:1;color:var(--ink2);background:transparent;
@@ -322,6 +319,16 @@ input,textarea,button{font-family:inherit;color:inherit}
 .tg-add:active{background:var(--lemon-s);color:#2D231A}
 .addbtn{width:100%;margin-top:6px;border:1.6px dashed rgba(var(--ink-rgb),.38);border-radius:7px;background:transparent;font-size:9.5px;padding:4px 0;color:var(--ink2);flex:0 0 auto}
 .addbtn:active{background:var(--lemon-s);color:#2D231A}
+/* 평상시(관리 모드 아님)에는 추가·삭제 버튼을 모두 감춘다 */
+.col.tasks:not([data-edit="1"]) .tdel,
+.col.tasks:not([data-edit="1"]) .tg-add,
+.col.tasks:not([data-edit="1"]) .addbtn,
+.col.tasks:not([data-edit="1"]) .ehint{display:none}
+.edtgl{
+  flex:0 0 auto;width:19px;height:19px;padding:0;margin-left:auto;display:flex;align-items:center;justify-content:center;
+  font-size:9px;line-height:1;background:transparent;border:1.2px solid rgba(var(--ink-rgb),.22);border-radius:5px;opacity:.65
+}
+.edtgl.on{background:var(--lemon);border-color:var(--line);opacity:1}
 .memobox{
   width:100%;height:64px;resize:none;border:none;outline:none;font-size:9.5px;line-height:1.75;
   background:transparent;
@@ -710,7 +717,11 @@ function ddayShort(k){
 }
 
 /* ====== 공통 ====== */
-var cursor=today(), detailKey=null, wkMonday=mondayOf(today());
+/* 4일 묶음은 2026-12-01부터 4일 단위 블록으로 고정 — 자정이 지나도 카드가 밀리지 않는다 */
+var BASE_D=fromKey('2026-12-01');
+function blockStart(d){ var n=diffDays(BASE_D,d); return addDays(BASE_D, Math.floor(n/4)*4); }
+var cursor=blockStart(today()), detailKey=null, wkMonday=mondayOf(today());
+var EDIT=false;
 function $(id){return document.getElementById(id);}
 function hardReload(){
   try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
@@ -800,11 +811,6 @@ function paintCount(k,side){
   return n;
 }
 function fmtMin(min){ var h=Math.floor(min/60), m=min%60; return h+'H '+pad(m)+'M'; }
-function fmtMinHTML(min){
-  var h=Math.floor(min/60), m=min%60;
-  var z=function(s){ return String(s).replace(/0/g,'<i class="z">0</i>'); };
-  return z(h)+'H '+z(pad(m))+'M';
-}
 function hlNow(c){ if(c&&HL.indexOf(c)>=0) return c; var h=(S.hl==='eraser')?'lemon':S.hl; return HL.indexOf(h)>=0?h:'lemon'; }
 
 function ttHTML(o){
@@ -843,8 +849,8 @@ function tasksHTML(o){
     g.tasks.forEach(function(t,ti){
       var st=t.st||'';
       var cc=(t.c&&HL.indexOf(t.c)>=0)?t.c:'';
-      rows+='<div class="trow'+(st==='ok'?' ok':'')+'"'+(cc?' style="--tc:var(--'+cc+'-s)"':'')+'>'
-        +'<button class="tarrow'+(cc?' on':'')+'" data-ttap="'+gi+','+ti+'" aria-label="형광펜 칠하기" title="지금 고른 형광펜으로 칠하기">색</button>'
+      rows+='<div class="trow'+(st==='ok'?' ok':'')+(cc?' hl':'')+'"'+(cc?' style="--tc:var(--'+cc+'-s)"':'')+'>'
+        +'<button class="thl'+(cc?' on':'')+'" data-ttap="'+gi+','+ti+'" aria-label="형광펜 칠하기" title="지금 고른 형광펜으로 칠하기"><i></i></button>'
         +'<input class="ttask" data-ttask="'+gi+','+ti+'" value="'+esc(t.p)+'" placeholder="할 일" maxlength="30">'
         +'<button class="tstate '+st+'" data-tstate="'+gi+','+ti+'" aria-label="상태">'+(STLABEL[st]||'○')+'</button>'
         +'<button class="tdel" data-deltask="'+gi+','+ti+'" aria-label="할 일 삭제" title="할 일 삭제">✕</button>'
@@ -891,7 +897,7 @@ function renderDetail(k){
       +'<div class="ddate"><span class="d-dt">'+ymd(d)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div>'
       +'<div class="d-right">'
         +(ddTxt?'<span class="dchip">'+ddTxt+'</span>':'')
-        +'<div class="dtot"><span class="dtot-l">TOTAL TIME</span><span class="dtot-v" id="totalVal">'+fmtMinHTML(realMin)+'</span></div>'
+        +'<div class="dtot"><span class="dtot-l">TOTAL TIME</span><span class="dtot-v" id="totalVal">'+fmtMin(realMin)+'</span></div>'
       +'</div>'
     +'</div>'
     +'<div class="comment pbox">'
@@ -900,8 +906,9 @@ function renderDetail(k){
     +'</div>'
     +'<div class="dgrid">'
       +'<div class="dl">'
-        +'<div class="col tasks">'
-          +'<div class="col-h"><b>TASKS</b><span>색 눌러 칠하기</span></div>'
+        +'<div class="col tasks" data-edit="'+(EDIT?'1':'0')+'">'
+          +'<div class="col-h"><b>TASKS</b><span class="ehint">앞 탭 = 형광펜</span>'
+            +'<button class="edtgl'+(EDIT?' on':'')+'" id="editTgl" aria-label="관리 모드" title="관리 모드">✏️</button></div>'
           +'<div id="taskGroups" class="tglist">'+tasks+'</div>'
           +'<button class="addbtn" id="addPlan">＋ 과목 추가</button>'
         +'</div>'
@@ -938,7 +945,7 @@ function hintText(k){
 }
 function updateTotals(k){
   var pm=paintCount(k,'p')*10, rm=paintCount(k,'r')*10;
-  var v=$('totalVal'); if(v) v.innerHTML=fmtMinHTML(rm);
+  var v=$('totalVal'); if(v) v.textContent=fmtMin(rm);
   var h=$('ttHint'); if(h) h.innerHTML=hintText(k);
 }
 
@@ -1052,6 +1059,13 @@ function bindDetail(k){
   }
 
   var addPlan=$('addPlan');
+  var tgl=$('editTgl');
+  if(tgl) tgl.onclick=function(){
+    EDIT=!EDIT;
+    var col=tgWrap&&tgWrap.closest('.col.tasks');
+    if(col) col.setAttribute('data-edit',EDIT?'1':'0');
+    tgl.classList.toggle('on',EDIT);
+  };
   if(addPlan) addPlan.onclick=function(){
     var gs=groupsOf(o);
     gs.push(newGroup('')); save(true);
@@ -1179,7 +1193,7 @@ function renderWeekly(){
   });
   list.innerHTML=html;
 }
-function openWeekly(){ wkMonday=mondayOf(cursor); renderWeekly(); $('weeklyModal').classList.remove('hidden'); }
+function openWeekly(){ wkMonday=mondayOf(today()); renderWeekly(); $('weeklyModal').classList.remove('hidden'); }
 function addGoal(){
   S.wk.goals.push({id:'g'+Date.now()+Math.floor(Math.random()*1000),text:'',days:{}});
   save(); renderWeekly();
