@@ -206,7 +206,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 .cmt-in::placeholder{color:rgba(var(--ink-rgb),.26)}
 
 /* 상세 2단: 왼쪽(TASKS·MEMO) / 오른쪽(TIMETABLE) */
-.dgrid{display:grid;grid-template-columns:1fr 1.16fr;gap:5px;align-items:start;margin-bottom:6px}
+.dgrid{display:grid;grid-template-columns:1fr 1.16fr;gap:5px;align-items:stretch;margin-bottom:6px}
 .dl{display:flex;flex-direction:column;gap:5px;min-width:0}
 
 /* 타임테이블 (오른쪽 열) */
@@ -263,6 +263,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 
 /* TASKS / MEMO (왼쪽 열) */
 .col{background:var(--card);border:2px solid var(--line);padding:4px 5px 5px;min-width:0}
+.col.memo{flex:1 1 auto;display:flex;flex-direction:column}
 .col-h{display:flex;align-items:baseline;gap:4px;margin-bottom:3px}
 .col-h b{font-size:10px;font-weight:400;letter-spacing:.2px}
 .col-h span{font-size:7.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -282,7 +283,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 .tstate.no{background:var(--coral-s);color:#2D231A}
 .addbtn{width:100%;margin-top:3px;border:1.8px dashed rgba(var(--ink-rgb),.4);background:transparent;font-size:9.5px;padding:3px 0;color:var(--ink2)}
 .memobox{
-  width:100%;min-height:74px;resize:none;border:none;outline:none;font-size:9.5px;line-height:1.75;
+  width:100%;flex:1 1 auto;min-height:74px;resize:none;border:none;outline:none;font-size:9.5px;line-height:1.75;
   background:transparent;
   background-image:repeating-linear-gradient(180deg,transparent 0 15px,rgba(var(--ink-rgb),.16) 15px 16px);
   padding:0 1px;letter-spacing:-.2px
@@ -788,7 +789,7 @@ function renderDetail(k){
           +'<div id="taskRows">'+tasks+'</div>'
           +'<button class="addbtn" id="addPlan">＋ 추가</button>'
         +'</div>'
-        +'<div class="col">'
+        +'<div class="col memo">'
           +'<div class="col-h"><b>MEMO</b><span>자유 메모</span></div>'
           +'<textarea class="memobox" id="memoBox" placeholder="오늘 공부한 걸 적어보세요">'+esc(o.memoDetail)+'</textarea>'
         +'</div>'
