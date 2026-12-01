@@ -93,10 +93,11 @@ input,textarea,button{font-family:inherit;color:inherit}
 }
 .chipbtn:active{background:var(--lemon)}
 
-/* 7세그먼트 */
-.segline{display:inline-flex;align-items:center;gap:2.5px;line-height:0}
-.seg line,.seg path,.seg circle{fill:none}
-.seg .on{fill:var(--ink);stroke:none}
+/* 날짜·D-day 텍스트 (비트비트체) */
+.today-date{font-family:var(--font);font-size:16.5px;line-height:1;letter-spacing:0;white-space:nowrap}
+.dd-num{font-family:var(--font);font-size:14px;line-height:1;letter-spacing:0;white-space:nowrap}
+.c-dt{font-family:var(--font);font-size:16px;line-height:1;letter-spacing:0;white-space:nowrap}
+.d-dt{font-family:var(--font);font-size:19px;line-height:1.1;letter-spacing:0;white-space:nowrap}
 
 /* ---------- 상단바 ---------- */
 .top{display:flex;align-items:center;gap:4px;padding:5px 6px;margin-bottom:6px}
@@ -370,10 +371,10 @@ input,textarea,button{font-family:inherit;color:inherit}
 
   <section class="info pbox">
     <div class="info-row">
-      <span class="segline" id="segToday"></span>
+      <span class="today-date" id="todayDate"></span>
       <button class="dday" id="ddayEdit">
         <span class="dd-pre" id="ddPre">D-</span>
-        <span class="segline" id="segDday"></span>
+        <span class="dd-num" id="ddNum"></span>
         <span class="dd-goal" id="ddayGoal">목표</span>
       </button>
     </div>
@@ -583,37 +584,6 @@ function ymd(d){return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate
 function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=(x.getDay()+6)%7;return addDays(x,-w);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
-/* ====== 7세그먼트 (길쭉한 1 · 넉넉한 간격) ====== */
-var SEGMAP={'0':'abcdef','1':'one','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcfgd'};
-var SEGPATH={
-  a:'M16 4 L48 4 L40 16 L24 16 Z',
-  b:'M56 8 L44 16 L44 48 L56 56 Z',
-  c:'M56 56 L44 62 L44 94 L56 102 Z',
-  d:'M16 96 L48 96 L40 108 L24 108 Z',
-  e:'M8 56 L20 62 L20 94 L8 102 Z',
-  f:'M8 8 L20 16 L20 48 L8 56 Z',
-  g:'M16 50 L48 50 L40 62 L24 62 Z'
-};
-var ONEPATH='M56 8 L44 16 L44 94 L56 102 Z M44 17 L26 26 L26 38 L44 29 Z';
-function segSVG(inner,vb,h){
-  var p=String(vb).split(' ');
-  var vw=+p[2]||60, vh=+p[3]||112;
-  var w=Math.round(h*vw/vh*10)/10;
-  return '<svg class="seg" viewBox="'+vb+'" width="'+w+'" height="'+h+'">'+inner+'</svg>';
-}
-function segChar(ch,h){
-  if(ch==='.'||ch===',') return segSVG('<rect class="on" x="14" y="92" width="16" height="16"/>','12 0 20 112',h);
-  if(ch==='-') return segSVG('<rect class="on" x="14" y="50" width="32" height="12"/>','0 0 60 112',h);
-  if(ch===' '||ch===':') return '';
-  var g=SEGMAP[ch];
-  if(g===undefined) return '';
-  if(g==='one') return segSVG('<path class="on" d="'+ONEPATH+'"/>','24 0 36 112',h);
-  var p='';
-  for(var i=0;i<7;i++){ var s='abcdefg'.charAt(i); if(g.indexOf(s)>=0) p+='<path class="on" d="'+SEGPATH[s]+'"/>'; }
-  return segSVG(p,'0 0 60 112',h);
-}
-function segText(str,h){ var out=''; for(var i=0;i<String(str).length;i++) out+=segChar(String(str).charAt(i),h); return out; }
-
 /* ====== D-day ====== */
 function ddayNumber(){ if(!S.dday||!S.dday.date) return null; var n=diffDays(today(),fromKey(S.dday.date)); return isNaN(n)?null:n; }
 function ddayLabel(n){ if(n===null) return '---'; if(n>0) return pad3(n); if(n===0) return '000'; return pad3(-n); }
@@ -634,15 +604,15 @@ function hardReload(){
 
 /* ====== 상단 ====== */
 function renderTop(){
-  $('segToday').innerHTML=segText(ymd(today()),21);
+  $('todayDate').textContent=ymd(today());
   var n=ddayNumber();
   if(n===null){
-    $('segDday').innerHTML=segText('---',19);
+    $('ddNum').textContent='--';
     $('ddPre').textContent='D-';
     $('ddayGoal').textContent='목표 설정';
   }else{
-    $('segDday').innerHTML=segText(ddayLabel(n),20);
-    $('ddPre').textContent= n>0?'D-':(n===0?'D':'D+');
+    $('ddNum').textContent= n===0?'':String(n<0?-n:n);
+    $('ddPre').textContent= n>0?'D-':(n===0?'D-day':'D+');
     $('ddayGoal').textContent=S.dday.label||((fromKey(S.dday.date).getMonth()+1)+'/'+fromKey(S.dday.date).getDate());
   }
 }
@@ -667,7 +637,7 @@ function renderCards(){
     });
     html+='<article class="card'+(isToday?' is-today':'')+'" style="--hc:var(--'+col+');--hcb:var(--'+col+'-s)" data-key="'+k+'">'
       +'<div class="c-top">'
-        +'<span class="c-date"><span class="segline">'+segText(mmdd(d),19)+'</span><span class="c-wd">'+WDNAMES[d.getDay()]+'</span></span>'
+        +'<span class="c-date"><span class="c-dt">'+mmdd(d)+'</span><span class="c-wd">'+WDNAMES[d.getDay()]+'</span></span>'
         +(dd?'<span class="dchip">'+dd+'</span>':'')
       +'</div>'
       +'<input class="c-memo" data-memo="'+k+'" value="'+esc(o.memo)+'" placeholder="한 줄 메모" maxlength="40">'
@@ -772,7 +742,7 @@ function renderDetail(k){
       +'</button>'
     +'</div>'
     +'<div class="d-head pbox">'
-      +'<div class="ddate"><span class="segline">'+segText(ymd(d),23)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div>'
+      +'<div class="ddate"><span class="d-dt">'+ymd(d)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div>'
       +'<div class="d-right">'
         +(ddTxt?'<span class="dchip">'+ddTxt+'</span>':'')
         +'<div class="dtot"><span class="dtot-l">TOTAL TIME</span><span class="dtot-v" id="totalVal">'+fmtMin(realMin)+'</span></div>'
