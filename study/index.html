@@ -205,6 +205,12 @@ input,textarea,button{font-family:inherit;color:inherit}
   font-size:12px;font-weight:700;letter-spacing:.6px;font-variant-numeric:tabular-nums slashed-zero;
   font-feature-settings:'zero' 1
 }
+/* 숫자 0을 알파벳 O와 구분하기 위해 사선을 그린다 */
+.dtot-v i.z{font-style:normal;position:relative;display:inline-block}
+.dtot-v i.z::after{
+  content:'';position:absolute;left:50%;top:52%;width:1.4px;height:70%;background:currentColor;
+  transform:translate(-50%,-50%) rotate(18deg)
+}
 
 .comment{display:flex;align-items:center;gap:7px;padding:5px 8px;margin-bottom:5px;flex:0 0 auto}
 .cmt-body{flex:1 1 auto;min-width:0}
@@ -292,16 +298,16 @@ input,textarea,button{font-family:inherit;color:inherit}
 .tg-list{margin:4px 0 0;padding-left:9px;border-left:1.8px solid rgba(var(--ink-rgb),.2)}
 .trow{
   display:flex;align-items:center;gap:2px;padding:1px;margin-bottom:3px;position:relative;
-  background:linear-gradient(transparent 40%,var(--tc,transparent) 40%,var(--tc,transparent) 92%,transparent 92%)
+  background:linear-gradient(transparent 12%,var(--tc,transparent) 12%,var(--tc,transparent) 96%,transparent 96%)
 }
 .tarrow{
-  flex:0 0 auto;width:15px;height:15px;padding:0;display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;width:17px;height:17px;padding:0;display:flex;align-items:center;justify-content:center;
   font-size:8px;line-height:1;color:var(--ink2);background:transparent;
   border:1px dashed rgba(var(--ink-rgb),.32);border-radius:5px
 }
 .tarrow.on{background:var(--tc,transparent);border-style:solid;border-color:rgba(var(--ink-rgb),.5);color:#2D231A}
 .tdel{
-  flex:0 0 auto;width:15px;height:15px;padding:0;display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;width:16px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;
   font-size:8px;line-height:1;color:var(--ink2);background:transparent;
   border:1px solid rgba(var(--ink-rgb),.32);border-radius:5px
 }
@@ -794,6 +800,11 @@ function paintCount(k,side){
   return n;
 }
 function fmtMin(min){ var h=Math.floor(min/60), m=min%60; return h+'H '+pad(m)+'M'; }
+function fmtMinHTML(min){
+  var h=Math.floor(min/60), m=min%60;
+  var z=function(s){ return String(s).replace(/0/g,'<i class="z">0</i>'); };
+  return z(h)+'H '+z(pad(m))+'M';
+}
 function hlNow(c){ if(c&&HL.indexOf(c)>=0) return c; var h=(S.hl==='eraser')?'lemon':S.hl; return HL.indexOf(h)>=0?h:'lemon'; }
 
 function ttHTML(o){
@@ -880,7 +891,7 @@ function renderDetail(k){
       +'<div class="ddate"><span class="d-dt">'+ymd(d)+'</span><span class="wd">'+WDNAMES[d.getDay()]+'</span></div>'
       +'<div class="d-right">'
         +(ddTxt?'<span class="dchip">'+ddTxt+'</span>':'')
-        +'<div class="dtot"><span class="dtot-l">TOTAL TIME</span><span class="dtot-v" id="totalVal">'+fmtMin(realMin)+'</span></div>'
+        +'<div class="dtot"><span class="dtot-l">TOTAL TIME</span><span class="dtot-v" id="totalVal">'+fmtMinHTML(realMin)+'</span></div>'
       +'</div>'
     +'</div>'
     +'<div class="comment pbox">'
@@ -927,7 +938,7 @@ function hintText(k){
 }
 function updateTotals(k){
   var pm=paintCount(k,'p')*10, rm=paintCount(k,'r')*10;
-  var v=$('totalVal'); if(v) v.textContent=fmtMin(rm);
+  var v=$('totalVal'); if(v) v.innerHTML=fmtMinHTML(rm);
   var h=$('ttHint'); if(h) h.innerHTML=hintText(k);
 }
 
