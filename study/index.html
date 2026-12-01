@@ -288,13 +288,13 @@ input,textarea,button{font-family:inherit;color:inherit}
 .col-sub b{font-size:10px;font-weight:400}
 .col-sub span{font-size:7.5px;color:var(--ink2)}
 /* 과목 그룹 + 들여쓰기 할 일 */
-.tglist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:1px;padding-bottom:2px}
+.tglist{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-right:1px;padding-bottom:2px}
 .tglist::-webkit-scrollbar{width:3px}
 .tglist::-webkit-scrollbar-thumb{background:rgba(var(--ink-rgb),.25)}
 .tgroup{padding:5px 0 3px;border-top:1.4px dashed rgba(var(--ink-rgb),.18)}
 .tgroup:first-child{border-top:none;padding-top:1px}
 .tg-head{display:flex;align-items:center;gap:3px}
-.tsub{flex:1 1 auto;width:100%;min-width:0;border:none;border-bottom:1.6px solid rgba(var(--ink-rgb),.3);background:transparent;font-size:9.5px;padding:1px 1px 2px;outline:none}
+.tsub{flex:1 1 auto;width:auto;min-width:0;border:none;border-bottom:1.6px solid rgba(var(--ink-rgb),.3);background:transparent;font-size:9.5px;padding:1px 1px 2px;outline:none}
 .tg-list{margin:4px 0 0;padding-left:9px;border-left:1.8px solid rgba(var(--ink-rgb),.2)}
 .trow{
   display:flex;align-items:center;gap:2px;padding:1px;margin-bottom:3px;position:relative;
@@ -312,7 +312,7 @@ input,textarea,button{font-family:inherit;color:inherit}
   border:1px solid rgba(var(--ink-rgb),.32);border-radius:5px
 }
 .tdel:active{background:var(--paper2);color:var(--ink)}
-.ttask{flex:1 1 auto;width:100%;min-width:0;border:none;border-bottom:1.2px solid rgba(var(--ink-rgb),.18);background:transparent;font-size:9.5px;padding:2px 1px 3px;outline:none}
+.ttask{flex:1 1 auto;width:auto;min-width:0;border:none;border-bottom:1.2px solid rgba(var(--ink-rgb),.18);background:transparent;font-size:9.5px;padding:2px 1px 3px;outline:none}
 .tsub::placeholder,.ttask::placeholder{color:rgba(var(--ink-rgb),.38)}
 .tstate{width:16px;height:16px;flex:0 0 auto;padding:0;background:var(--inbg);border:1.5px solid var(--line);border-radius:5px;font-size:8px;line-height:1}
 .tstate.ok{background:var(--mint-s);color:#2D231A}
@@ -342,7 +342,7 @@ input,textarea,button{font-family:inherit;color:inherit}
 .grow{border-top:1.6px dashed rgba(var(--ink-rgb),.24);padding:6px 0 6px}
 .grow:first-child{border-top:none}
 .gline{display:flex;align-items:center;gap:4px}
-.gtext{width:100%;min-width:0;border:none;border-bottom:1.5px dashed rgba(var(--ink-rgb),.28);background:transparent;font-size:10.5px;padding:2px 1px 3px;outline:none}
+.gtext{flex:1 1 auto;width:auto;min-width:0;border:none;border-bottom:1.5px dashed rgba(var(--ink-rgb),.28);background:transparent;font-size:10.5px;padding:2px 1px 3px;outline:none}
 .gtext::placeholder{color:rgba(var(--ink-rgb),.38)}
 .gdel{width:20px;height:20px;flex:0 0 auto;padding:0;border:1.5px solid var(--line);border-radius:6px;background:var(--inbg);font-size:9px;line-height:1}
 
@@ -844,7 +844,7 @@ function tasksHTML(o){
       var st=t.st||'';
       var cc=(t.c&&HL.indexOf(t.c)>=0)?t.c:'';
       rows+='<div class="trow'+(st==='ok'?' ok':'')+'"'+(cc?' style="--tc:var(--'+cc+'-s)"':'')+'>'
-        +'<button class="tarrow'+(cc?' on':'')+'" data-ttap="'+gi+','+ti+'" aria-label="형광펜 칠하기" title="지금 고른 형광펜으로 칠하기"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 1.6v4.6h5.6"/><path d="M6.6 3.9 8.8 6.2 6.6 8.5"/></svg></button>'
+        +'<button class="tarrow'+(cc?' on':'')+'" data-ttap="'+gi+','+ti+'" aria-label="형광펜 칠하기" title="지금 고른 형광펜으로 칠하기">색</button>'
         +'<input class="ttask" data-ttask="'+gi+','+ti+'" value="'+esc(t.p)+'" placeholder="할 일" maxlength="30">'
         +'<button class="tstate '+st+'" data-tstate="'+gi+','+ti+'" aria-label="상태">'+(STLABEL[st]||'○')+'</button>'
         +'<button class="tdel" data-deltask="'+gi+','+ti+'" aria-label="할 일 삭제" title="할 일 삭제">✕</button>'
@@ -901,7 +901,7 @@ function renderDetail(k){
     +'<div class="dgrid">'
       +'<div class="dl">'
         +'<div class="col tasks">'
-          +'<div class="col-h"><b>TASKS</b><span>화살표 눌러 색칠</span></div>'
+          +'<div class="col-h"><b>TASKS</b><span>색 눌러 칠하기</span></div>'
           +'<div id="taskGroups" class="tglist">'+tasks+'</div>'
           +'<button class="addbtn" id="addPlan">＋ 과목 추가</button>'
         +'</div>'
