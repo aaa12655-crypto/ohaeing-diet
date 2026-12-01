@@ -865,6 +865,11 @@ function renderDetail(k){
   bindDetail(k);
   updateTotals(k);
   fitDetailColumns();
+  /* 웹폰트가 늦게 붙어 높이가 바뀌면 다시 맞춘다 */
+  if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){
+    document.fonts.ready.then(function(){ if(detailKey===k) fitDetailColumns(); });
+  }
+  setTimeout(function(){ if(detailKey===k) fitDetailColumns(); },400);
 }
 
 /* 왼쪽 열(TASKS·MEMO)이 타임테이블 높이를 넘지 않게 맞춘다 */
