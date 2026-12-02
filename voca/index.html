@@ -43,6 +43,10 @@
   --sky: #6BB8FF;
   --sky-soft: #E5F3FF;
   --butter: #FFE066;
+  --butter-txt: #111111;
+  --sky-txt: #111111;
+  --matcha-txt: #111111;
+  --coral-txt: #FFFFFF;
   --fs-scale: 1;
   --app-font: 'DNFBitBitv2', monospace;
 }
@@ -138,7 +142,12 @@ body.wide-view .modal-card { max-width: 540px; }
   box-shadow: 2px 2px 0 var(--ink);
 }
 .px-mini-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
-.px-mini-btn.on { background: var(--butter); }
+.px-mini-btn.on { background: var(--butter); color: var(--butter-txt, #111); }
+.px-mini-btn.butter { background: var(--butter); color: var(--butter-txt, #111); }
+.px-mini-btn.sky { background: var(--sky); color: var(--sky-txt, #111); }
+.px-mini-btn.matcha { background: var(--matcha); color: var(--matcha-txt, #111); }
+.px-mini-btn.coral { background: var(--coral); color: var(--coral-txt, #fff); }
+#maskKoBtn.on { background: var(--matcha) !important; color: var(--matcha-txt, var(--ink)) !important; }
 
 .main-area { padding: 12px; flex: 1; }
 .panel { display: none; }
@@ -170,10 +179,10 @@ body.wide-view .modal-card { max-width: 540px; }
   box-shadow: 2px 2px 0 var(--ink);
 }
 .px-btn:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
-.px-btn.coral { background: var(--coral); color: #fff; }
-.px-btn.matcha { background: var(--matcha); color: #111; }
-.px-btn.sky { background: var(--sky); color: #111; }
-.px-btn.butter { background: var(--butter); color: #111; }
+.px-btn.coral { background: var(--coral); color: var(--coral-txt, #fff); }
+.px-btn.matcha { background: var(--matcha); color: var(--matcha-txt, #111); }
+.px-btn.sky { background: var(--sky); color: var(--sky-txt, #111); }
+.px-btn.butter { background: var(--butter); color: var(--butter-txt, #111); }
 .px-btn.dark { background: var(--ink); color: #fff; }
 
 .px-input, .px-textarea {
@@ -245,12 +254,22 @@ body.wide-view .modal-card { max-width: 540px; }
   align-items: center;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  padding: 10px 6px 7px 8px;
+  padding: 15px 6px 7px 8px;
   margin-bottom: 6px;
   background: var(--card);
 }
 .study-en { font-weight: bold; font-size: calc(14px * var(--fs-scale)); white-space: nowrap; overflow: hidden; }
-.study-idx { position: absolute; top: 2px; left: 6px; font-size: 8.5px; color: var(--muted); font-weight: normal; line-height: 1; letter-spacing: -0.3px; }
+.study-idx {
+  position: absolute; top: 2px; left: 6px;
+  font-size: 8.5px; font-weight: bold; line-height: 1;
+  padding: 1px 4px; border-radius: 4px;
+  border: 1px solid var(--ink);
+  letter-spacing: 0;
+}
+.study-idx.badge-sky { background: var(--sky); color: var(--sky-txt, var(--ink)); }
+.study-idx.badge-coral { background: var(--coral); color: var(--coral-txt, #fff); }
+.study-idx.badge-matcha { background: var(--matcha); color: var(--matcha-txt, var(--ink)); }
+.study-idx.badge-butter { background: var(--butter); color: var(--butter-txt, var(--ink)); }
 .study-ko { font-size: calc(13px * var(--fs-scale)); word-break: keep-all; transition: color .2s; line-height: 1.35; }
 .study-act-btn {
   padding: 2px 5px !important;
@@ -597,7 +616,7 @@ body.wide-view .modal-card { max-width: 540px; }
           <textarea class="px-textarea" id="bulkInput" placeholder="줄바꿈 없이 한 줄로 쭉 붙여넣어도 자동 분리!
 예: abandon 버리다 crucial - 중대한 implement : 실행하다"></textarea>
           <div style="display:flex;gap:6px;margin-top:8px;">
-            <button type="button" class="px-btn sky" id="parseAddBtn" style="flex:1;">+ 단어 추가하기</button>
+            <button type="button" class="px-btn dark" id="parseAddBtn" style="flex:1;">+ 단어 추가하기</button>
             <button type="button" class="px-btn" id="clearPasteBtn" style="padding:7px 12px;">지우기</button>
           </div>
           <div id="apiProgress" style="font-size:11px;color:var(--muted);margin-top:5px;">※ .txt 텍스트 파일만 열려요! (사진·PDF는 AI에게 보내 텍스트 추출 후 붙여넣기)</div>
@@ -641,8 +660,8 @@ body.wide-view .modal-card { max-width: 540px; }
             <span id="homeStatsTxt" style="color:var(--muted);font-size:11px;white-space:nowrap;"></span>
           </div>
           <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
-            <button type="button" class="px-mini-btn" id="playAllBtn">🔊 전체</button>
-            <button type="button" class="px-mini-btn" id="shuffleStudyBtn">섞기</button>
+            <button type="button" class="px-mini-btn sky" id="playAllBtn">🔊 전체</button>
+            <button type="button" class="px-mini-btn butter" id="shuffleStudyBtn">섞기</button>
             <button type="button" class="px-mini-btn" id="resetOrderBtn">원래대로</button>
             <button type="button" class="px-mini-btn" id="toggleEditModeBtn">✏️</button>
           </div>
@@ -1298,7 +1317,26 @@ function renderStatus() {
   document.documentElement.style.setProperty('--sky-soft', vt.card ? mixHex(vt.sky, '#FFFFFF', 0.8) : '#E5F3FF');
   document.documentElement.style.setProperty('--coral-soft', vt.card ? mixHex(vt.coral, '#FFFFFF', 0.84) : '#FFE5E5');
   document.documentElement.style.setProperty('--matcha-soft', vt.card ? mixHex(vt.matcha, '#FFFFFF', 0.84) : '#E8F8E5');
+  // 버튼 글자색 자동 가독성 (어두운 초코·네이비 버튼은 흰 글씨)
+  const inkTxt = vt.ink || '#111111';
+  document.documentElement.style.setProperty('--butter-txt', textOnTone(vt.butter, inkTxt));
+  document.documentElement.style.setProperty('--sky-txt', textOnTone(vt.sky, inkTxt));
+  document.documentElement.style.setProperty('--matcha-txt', textOnTone(vt.matcha, inkTxt));
+  document.documentElement.style.setProperty('--coral-txt', textOnTone(vt.coral, inkTxt));
   applyViewMode();
+}
+
+function relLum(hex) {
+  const p = h => { h = (h || '').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const [r, g, b] = p(hex);
+  if ([r, g, b].some(isNaN)) return NaN;
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function textOnTone(hex, inkTxt) {
+  const l = relLum(hex);
+  if (isNaN(l)) return inkTxt || '#111111';
+  return l < 0.18 ? '#FFFFFF' : (inkTxt || '#111111');
 }
 
 function mixHex(a, b, t) {
@@ -1318,11 +1356,11 @@ const VOCA_THEMES = [
   { name: '라벤더 밀크', bg: '#EAE2FF', butter: '#C9B3FF', sky: '#FFF0A8', matcha: '#ADE8C8', coral: '#F2B5F7' },
   { name: '피치 코랄', bg: '#FFE6DC', butter: '#FFAB8F', sky: '#AEE8E2', matcha: '#FFF0AA', coral: '#FF8E72' },
   { name: '모던 스톤', bg: '#DFE3EA', butter: '#B8C2D1', sky: '#D6CFC2', matcha: '#A9C4B5', coral: '#C7CDD6' },
-  { name: '콰이어트 사쿠라', bg: '#F2DDE0', bar: '#FBF0F2', card: '#FDF6F7', cardSoft: '#FFF9FA', ink: '#5D3B46', butter: '#E8BAC3', sky: '#C3B1D6', matcha: '#A7B09A', coral: '#B86B64' },
-  { name: '클라우디 모닝', bg: '#DCE5EC', bar: '#EFF4F8', card: '#F4F8FB', cardSoft: '#F8FBFD', ink: '#384759', butter: '#AAC0D4', sky: '#8FA5BD', matcha: '#A2B39E', coral: '#C3959D' },
-  { name: '코지 밀크티', bg: '#E5D7C8', bar: '#F6EDE3', card: '#FAF3EB', cardSoft: '#FCF8F3', ink: '#4E3B31', butter: '#D6B89C', sky: '#A6B5C6', matcha: '#9BAA95', coral: '#AF8173' },
-  { name: '민트 초코', bg: '#BFECE0', bar: '#EFE5DC', card: '#EFFAF6', cardSoft: '#F7FCFA', ink: '#4B2E1E', butter: '#7CD7BE', sky: '#60C7AA', matcha: '#95DEC3', coral: '#8D5B42' },
-  { name: '블루베리 팝', bg: '#E4DCF8', bar: '#F3EEFC', card: '#F6F3FD', cardSoft: '#FAF8FE', ink: '#3E355E', butter: '#B8C8FF', sky: '#7FA6F8', matcha: '#A5DFC7', coral: '#FF8DA1' }
+  { name: '콰이어트 사쿠라', bg: '#F5E5E3', bar: '#FAF0F1', card: '#FFFFFF', cardSoft: '#FDF6F7', ink: '#4A303A', butter: '#F2BAC5', sky: '#9E8EB8', matcha: '#7E9B79', coral: '#C25B64' },
+  { name: '클라우디 모닝', bg: '#DDE6ED', bar: '#EDF3F7', card: '#FFFFFF', cardSoft: '#F5F8FA', ink: '#2D3E52', butter: '#EACF94', sky: '#6B8EAE', matcha: '#82A380', coral: '#BE7884' },
+  { name: '코지 밀크티', bg: '#E6D8CA', bar: '#F5EDE4', card: '#FFFFFF', cardSoft: '#FAF4EE', ink: '#423126', butter: '#CE9F77', sky: '#849BB3', matcha: '#728F6E', coral: '#B8614B' },
+  { name: '민트 초코', bg: '#B8E8DD', bar: '#EFE4D8', card: '#F2FAF7', cardSoft: '#FAF4EE', ink: '#3D2214', butter: '#613A23', sky: '#40BA98', matcha: '#82DFC4', coral: '#4A2715' },
+  { name: '블루베리 팝', bg: '#E2D7F6', bar: '#F2EDFC', card: '#FFFFFF', cardSoft: '#F7F4FD', ink: '#352952', butter: '#FFD166', sky: '#638CFF', matcha: '#6EE7B7', coral: '#FF6B8B' }
 ];
 window.setLetterSp = function(v) { state.letterSp = v; save(); renderStatus(); renderFsLsButtons(); };
 window.setVocaTheme = function(i) { state.themeIdx = i; save(); renderStatus(); renderVocaThemeGrid(); };
@@ -1675,7 +1713,7 @@ function renderHome() {
   const list = state.words.filter(w => w.folderId === state.activeFolderId);
   const hards = list.filter(w => w.status === 'hard').length;
   document.getElementById('homeStatsTxt').textContent = `${list.length}단어 · 🔥${hards}`;
-  document.getElementById('toggleEditModeBtn').classList.toggle('on', editMode);
+  syncEditModeBtn();
   const inlineBox = document.getElementById('editAddInlineBox');
   if (inlineBox) inlineBox.style.display = editMode ? 'block' : 'none';
   renderStudy();
@@ -1758,6 +1796,13 @@ document.getElementById('inlineAddWordBtn').onclick = () => {
   enEl.value = ''; koEl.value = ''; posEl.value = '';
   enEl.focus();
 };
+function syncEditModeBtn() {
+  const eb = document.getElementById('toggleEditModeBtn');
+  if (!eb) return;
+  eb.classList.toggle('on', editMode);
+  eb.style.background = editMode ? 'var(--coral)' : '';
+  eb.style.color = editMode ? 'var(--coral-txt, #fff)' : '';
+}
 window.setWordStatus = function(id, st, btnEl) {
   const w = state.words.find(x => x.id === id);
   if (!w) return;
@@ -1766,6 +1811,8 @@ window.setWordStatus = function(id, st, btnEl) {
   const hardOnly = document.getElementById('onlyHardChk')?.checked;
   if (studyView === 'list' && !hardOnly && btnEl) {
     btnEl.classList.toggle('on', w.status === 'hard');
+    btnEl.style.background = w.status === 'hard' ? 'var(--coral)' : 'var(--card-soft)';
+    btnEl.style.color = w.status === 'hard' ? 'var(--coral-txt, #fff)' : '';
     renderAllFolderRows();
     const allInFolder = state.words.filter(x => x.folderId === state.activeFolderId);
     const hCnt = allInFolder.filter(x => x.status === 'hard').length;
@@ -1921,8 +1968,9 @@ function renderStudyInner() {
   const colFilm = document.getElementById('colCellophane');
 
   document.getElementById('cellophaneBar').style.display = studyView === 'list' ? 'flex' : 'none';
-  ['maskNoneBtn', 'maskKoBtn'].forEach(id => document.getElementById(id).classList.remove('on'));
-  document.getElementById(maskMode === 'ko' ? 'maskKoBtn' : 'maskNoneBtn').classList.add('on');
+  syncCellophaneBtns();
+  syncStudyModeButtons();
+  syncEditModeBtn();
 
   if (studyView === 'list') {
     wrap.style.display = 'block';
@@ -1962,12 +2010,12 @@ function renderStudyInner() {
             </div>
           </div>
         ` : ''}
-        ${editMode ? '' : `<span class="study-idx">${idx + 1}</span>`}
+        ${editMode ? '' : (() => { const badgeCls = ['sky', 'coral', 'matcha', 'butter'][idx % 4]; return `<span class="study-idx badge-${badgeCls}">${idx + 1}</span>`; })()}
         <div class="study-en">${formatStudyEn(w.en)}</div>
         <div class="study-ko">${formatStudyKo(w.ko)}</div>
         <div style="display:flex;gap:2px;z-index:20;background:var(--card);margin-left:-3px;">
           <button type="button" class="px-mini-btn study-act-btn" onclick="speakWord('${w.en.replace(/'/g, "\\'")}')">🔊</button>
-          <button type="button" class="px-mini-btn study-act-btn ${w.status==='hard'?'on':''}" onclick="setWordStatus('${w.id}','hard',this)">🔥</button>
+          <button type="button" class="px-mini-btn study-act-btn ${w.status==='hard'?'on':''}" style="${w.status==='hard'?'background:var(--coral);color:var(--coral-txt, #fff);':'background:var(--card-soft);'}" onclick="setWordStatus('${w.id}','hard',this)">🔥</button>
         </div>
       </div>
     `).join('');
@@ -2243,16 +2291,28 @@ function updateCellophaneMask() {
 const fcFilm = document.getElementById('fcCellophane');
 fcFilm.onclick = (e) => { e.stopPropagation(); fcFilm.style.display = 'none'; };
 
+function syncStudyModeButtons() {
+  const l = document.getElementById('modeListBtn'), c = document.getElementById('modeCardBtn');
+  if (!l || !c) return;
+  const isList = studyView === 'list';
+  l.classList.remove('butter'); c.classList.remove('butter');
+  l.style.background = isList ? 'var(--butter)' : 'var(--card)';
+  l.style.color = isList ? 'var(--butter-txt, var(--ink))' : 'var(--ink)';
+  l.style.boxShadow = isList ? '3px 3px 0 var(--ink)' : '2px 2px 0 var(--ink)';
+  c.style.background = isList ? 'var(--card)' : 'var(--sky)';
+  c.style.color = isList ? 'var(--ink)' : 'var(--sky-txt, var(--ink))';
+  c.style.boxShadow = isList ? '2px 2px 0 var(--ink)' : '3px 3px 0 var(--ink)';
+}
+function syncCellophaneBtns() {
+  ['maskNoneBtn', 'maskKoBtn'].forEach(id => document.getElementById(id).classList.remove('on'));
+  document.getElementById(maskMode === 'ko' ? 'maskKoBtn' : 'maskNoneBtn').classList.add('on');
+}
 document.getElementById('modeListBtn').onclick = () => {
   studyView = 'list';
-  document.getElementById('modeListBtn').classList.add('butter');
-  document.getElementById('modeCardBtn').classList.remove('butter');
   renderStudy();
 };
 document.getElementById('modeCardBtn').onclick = () => {
   studyView = 'card';
-  document.getElementById('modeCardBtn').classList.add('butter');
-  document.getElementById('modeListBtn').classList.remove('butter');
   renderStudy();
 };
 ['maskNoneBtn', 'maskKoBtn'].forEach(id => {
