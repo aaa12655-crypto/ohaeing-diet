@@ -909,6 +909,46 @@ html, body {
       </div>
 
       <div class="px-card">
+        <div class="sec-title">
+          <span>🎯 셀프 실전 모의고사</span>
+          <button type="button" class="px-mini-btn" id="toggleSoloMissionBtn">접기</button>
+        </div>
+        <div id="soloMissionBody">
+          <div style="display:flex;gap:5px;align-items:center;margin-bottom:6px;">
+            <select class="px-input" id="soloMissionBookSelect" style="flex:1;min-width:0;padding:6px 6px;font-size:12px;"></select>
+            <button type="button" class="px-mini-btn on" id="soloMissionAllDaysBtn" style="white-space:nowrap;">전체 Day</button>
+            <button type="button" class="px-mini-btn" id="soloMissionPickDaysBtn" style="white-space:nowrap;">Day 선택 ▾</button>
+          </div>
+          <div id="soloMissionSelectedSummary" style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45;">선택: Day 1</div>
+          <div id="soloMissionDayPickerBox" style="display:none;flex-wrap:wrap;gap:5px;margin-bottom:8px;max-height:112px;overflow-y:auto;"></div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <select class="px-input" id="soloMissionCntSelect" style="flex:1;min-width:0;padding:6px 6px;font-size:12px;">
+              <option value="all">문제 수: 전체</option>
+              <option value="20">20문제</option>
+              <option value="50">50문제</option>
+              <option value="100">100문제</option>
+            </select>
+            <select class="px-input" id="soloMissionTypeSelect" style="flex:1;min-width:0;padding:6px 6px;font-size:12px;">
+              <option value="blank">한글 뜻 쓰기</option>
+              <option value="mcq">4지선다</option>
+            </select>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45;">※ 등록해 두고 원할 때 [📝 응시하기]로 실전처럼 한 번에 풀 수 있어요!</div>
+          <button type="button" class="px-btn sky" id="postSoloMissionBtn" style="width:100%;">🎯 모의고사 등록</button>
+        </div>
+      </div>
+
+      <div class="px-card">
+        <div class="sec-title"><span>📝 진행 중 모의고사</span><span id="soloMissionCountBadge" style="font-size:11px;color:var(--muted);"></span></div>
+        <div id="soloMissionList"></div>
+      </div>
+
+      <div class="px-card">
+        <div class="sec-title"><span>📚 지난 모의고사 기록지</span><span id="soloHistoryCountBadge" style="font-size:11px;color:var(--muted);"></span></div>
+        <div id="soloHistoryList"></div>
+      </div>
+
+      <div class="px-card">
         <div class="sec-title"><span>📊 내 통계 & 취약 단어 TOP</span></div>
         <div id="soloStatsSummary" style="font-size:12px;margin-bottom:10px;line-height:1.55;"></div>
         <div id="soloWeakList" style="margin-bottom:8px;"></div>
@@ -2411,6 +2451,7 @@ document.getElementById('sheetQuitBtn').onclick = () => {
     document.getElementById('sheetSubmitBtn').click();
     return;
   }
+  soloExamId = null;
   document.getElementById('quizSheetBox').style.display = 'none';
   document.getElementById('quizSetupBox').style.display = 'block';
 };
@@ -2583,6 +2624,7 @@ function renderQuizSheet() {
 }
 
 document.getElementById('sheetSubmitBtn').onclick = () => {
+  if (soloExamId) { submitSoloExamSheet(); return; }
   const isFriendMission = !!(activeMissionId && activeMissionId !== 'yesterday');
   const answered = qList.map((w, idx) => ({ w, idx })).filter(({ idx }) => (qSheetAns[idx] || '').trim() !== '');
   if (!answered.length) {
@@ -3664,6 +3706,10 @@ function renderSoloTab() {
   const solved = (state.dailySolved && state.dailySolved[t]) || 0;
   const pct = Math.min(100, Math.round((solved / goal) * 100));
   if (typeof renderTaScopePicker === 'function') renderTaScopePicker();
+  if (typeof renderSoloMissionPicker === 'function') renderSoloMissionPicker();
+  if (typeof renderSoloMissions === 'function') renderSoloMissions();
+  if (typeof renderSoloHistory === 'function') renderSoloHistory();
+  if (typeof applySoloMissionFold === 'function') applySoloMissionFold();
   document.getElementById('soloGoalInput').value = goal;
   document.getElementById('soloGoalNoteInput').value = state.soloGoalNote || '';
   document.getElementById('soloGoalBar').style.width = pct + '%';
@@ -3849,6 +3895,320 @@ document.getElementById('startTaBtn').onclick = () => {
   }, 1000);
 };
 document.getElementById('quitTaBtn').onclick = () => stopTimeAttack(false);
+
+/* ===== 🎯 셀프 실전 모의고사 (혼자 공부 탭) ===== */
+var soloExamId = null;
+var soloExamType = 'blank';
+let soloMBookId = null, soloMAllDays = true, soloMSelectedFolderIds = [];
+
+function getSoloMScopeFolders() {
+  const bid = soloMBookId || state.curBookId || (state.books[0] || {}).id;
+  return state.folders.filter(f => f.bookId === bid);
+}
+function soloMScopeIds() {
+  return soloMAllDays ? getSoloMScopeFolders().map(f => f.id) : soloMSelectedFolderIds;
+}
+function soloMScopeLabel() {
+  const subs = getSoloMScopeFolders();
+  if (soloMAllDays) {
+    if (subs.length === 1) return subs[0].name;
+    return `전체 Day ${subs.length}개`;
+  }
+  const chosen = subs.filter(f => soloMSelectedFolderIds.includes(f.id));
+  if (!chosen.length) return 'Day를 골라 주세요';
+  return chosen.length <= 3 ? chosen.map(f => f.name).join(', ') : `${chosen[0].name} 외 ${chosen.length - 1}개`;
+}
+
+function renderSoloMissionPicker() {
+  ensureBookState();
+  const bSel = document.getElementById('soloMissionBookSelect');
+  const pBox = document.getElementById('soloMissionDayPickerBox');
+  const sum = document.getElementById('soloMissionSelectedSummary');
+  const allBtn = document.getElementById('soloMissionAllDaysBtn');
+  const pickBtn = document.getElementById('soloMissionPickDaysBtn');
+  if (!bSel || !pBox || !sum || !allBtn || !pickBtn) return;
+
+  if (!soloMBookId || !state.books.some(b => b.id === soloMBookId)) soloMBookId = state.curBookId || state.books[0].id;
+  bSel.innerHTML = state.books.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  bSel.value = soloMBookId;
+
+  const subs = getSoloMScopeFolders();
+  soloMSelectedFolderIds = soloMSelectedFolderIds.filter(id => subs.some(f => f.id === id));
+  if (!soloMAllDays && !soloMSelectedFolderIds.length && subs.length) {
+    const def = subs.find(f => f.id === state.activeFolderId) || subs[0];
+    soloMSelectedFolderIds = [def.id];
+  }
+  allBtn.classList.toggle('on', soloMAllDays);
+  pickBtn.classList.toggle('on', !soloMAllDays);
+
+  if (soloMAllDays) {
+    pBox.style.display = 'none';
+  } else {
+    pBox.innerHTML = subs.length
+      ? subs.map(f => {
+          const on = soloMSelectedFolderIds.includes(f.id);
+          return `<button type="button" class="folder-chip ${on ? 'active' : ''}" onclick="toggleSoloMDay('${f.id}')">${on ? '✓ ' : ''}${f.name}</button>`;
+        }).join('')
+      : '<span style="font-size:11px;color:var(--muted);">이 단어집에는 Day가 없어요!</span>';
+  }
+
+  const ids = soloMScopeIds();
+  const cnt = state.words.filter(w => ids.includes(w.folderId)).length;
+  sum.innerHTML = `선택: <b>${escHtml(soloMScopeLabel())}</b> · <b>${cnt}단어</b>`;
+}
+
+window.toggleSoloMDay = (fid) => {
+  soloMAllDays = false;
+  if (soloMSelectedFolderIds.includes(fid)) {
+    if (soloMSelectedFolderIds.length > 1) soloMSelectedFolderIds = soloMSelectedFolderIds.filter(x => x !== fid);
+  } else {
+    soloMSelectedFolderIds.push(fid);
+  }
+  renderSoloMissionPicker();
+};
+
+document.getElementById('soloMissionBookSelect').onchange = (e) => {
+  soloMBookId = e.target.value;
+  soloMSelectedFolderIds = [];
+  renderSoloMissionPicker();
+};
+document.getElementById('soloMissionAllDaysBtn').onclick = () => {
+  soloMAllDays = true;
+  renderSoloMissionPicker();
+};
+document.getElementById('soloMissionPickDaysBtn').onclick = () => {
+  soloMAllDays = false;
+  const pBox = document.getElementById('soloMissionDayPickerBox');
+  pBox.style.display = pBox.style.display === 'none' ? 'flex' : 'none';
+  renderSoloMissionPicker();
+};
+
+document.getElementById('postSoloMissionBtn').onclick = () => {
+  renderSoloMissionPicker();
+  const ids = soloMScopeIds();
+  if (!ids.length) return alert('먼저 Day를 골라 주세요!');
+  const poolCnt = state.words.filter(w => ids.includes(w.folderId)).length;
+  if (!poolCnt) return alert('선택한 범위에 단어가 없어요! 단어장에 단어를 먼저 넣어 주세요.');
+  const count = document.getElementById('soloMissionCntSelect').value;
+  const type = document.getElementById('soloMissionTypeSelect').value;
+  const title = soloMScopeLabel();
+  if (!state.soloMissions) state.soloMissions = [];
+  state.soloMissions.unshift({
+    id: 'sm_' + Date.now(), date: todayStr(), createdAt: Date.now(),
+    title, folderIds: ids.slice(), count, type, order: 'rand'
+  });
+  save();
+  renderSoloMissions(); renderSoloHistory();
+  alert(`🎯 [${title}] 모의고사가 등록됐어요!\n아래 진행 중 모의고사에서 [📝 응시하기]를 눌러 시작하세요.`);
+};
+
+function applySoloMissionFold() {
+  const body = document.getElementById('soloMissionBody');
+  const btn = document.getElementById('toggleSoloMissionBtn');
+  if (!body || !btn) return;
+  const folded = !!state.foldSoloMission;
+  body.style.display = folded ? 'none' : 'block';
+  btn.textContent = folded ? '펼치기' : '접기';
+}
+document.getElementById('toggleSoloMissionBtn').onclick = () => {
+  state.foldSoloMission = !state.foldSoloMission;
+  save();
+  applySoloMissionFold();
+};
+
+function renderSoloMissions() {
+  const box = document.getElementById('soloMissionList');
+  const badge = document.getElementById('soloMissionCountBadge');
+  if (!box) return;
+  const ms = state.soloMissions || [];
+  if (badge) badge.textContent = ms.length ? `${ms.length}개 대기중` : '';
+  if (!ms.length) {
+    box.innerHTML = '<div style="font-size:11px;color:var(--muted);">등록된 모의고사가 없어요. 위에서 범위와 방식을 골라 만들어 보세요!</div>';
+    return;
+  }
+  box.innerHTML = ms.map(m => {
+    const cnt = state.words.filter(w => (m.folderIds || []).includes(w.folderId)).length;
+    const cntTxt = m.count === 'all' ? '전체' : `${Math.min(Number(m.count) || 0, cnt)}문제`;
+    return `
+      <div style="background:#FFFDF6;border:2px solid var(--ink);border-radius:10px;padding:9px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="font-size:12px;font-weight:bold;min-width:0;">🎯 ${escHtml(m.title)} (${cntTxt}) · ${m.type === 'mcq' ? '4지선다' : '한글 뜻 쓰기'}</div>
+          <button type="button" class="px-mini-btn" onclick="deleteSoloMission('${m.id}')" style="color:#C92A2A;padding:3px 7px;font-size:11px;flex-shrink:0;">✕</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin:3px 0 7px;">등록 ${m.date} · ${cnt}단어 중 출제 · 순서 섞기</div>
+        <button type="button" class="px-btn coral" onclick="startSoloExam('${m.id}')" style="width:100%;padding:7px;font-size:12px;">📝 응시하기</button>
+      </div>`;
+  }).join('');
+}
+
+function renderSoloHistory() {
+  const box = document.getElementById('soloHistoryList');
+  const badge = document.getElementById('soloHistoryCountBadge');
+  if (!box) return;
+  const hs = state.soloHistory || [];
+  if (badge) badge.textContent = hs.length ? `${hs.length}회` : '';
+  if (!hs.length) {
+    box.innerHTML = '<div style="font-size:11px;color:var(--muted);">아직 본 모의고사 기록이 없어요!</div>';
+    return;
+  }
+  box.innerHTML = hs.map(h => `
+    <div style="background:#FFFDF9;border:2px solid var(--ink);border-radius:10px;padding:8px 9px;margin-bottom:6px;">
+      <div style="font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯 ${escHtml(h.title)} · ${h.type === 'mcq' ? '4지선다' : '한글 뜻 쓰기'}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
+        <span style="font-size:11px;color:var(--muted);">${h.date} ${h.time || ''} · ${h.correct}/${h.total}</span>
+        <span style="display:flex;align-items:center;gap:4px;">
+          <strong style="font-size:13px;color:${h.rate >= 80 ? '#2B8A3E' : '#E03131'};">${h.rate}점</strong>
+          <button type="button" class="px-mini-btn" onclick="openSoloSheetModal('${h.id}')" style="padding:2px 7px;font-size:11px;">📄 채점지</button>
+          <button type="button" class="px-mini-btn" onclick="deleteSoloHistory('${h.id}')" style="padding:2px 6px;font-size:11px;color:#C92A2A;">✕</button>
+        </span>
+      </div>
+    </div>`).join('');
+}
+
+function applyQuizTypeButtons() {
+  const mcq = document.getElementById('qTypeMcq');
+  const blank = document.getElementById('qTypeBlank');
+  if (mcq) mcq.classList.toggle('butter', qType === 'mcq');
+  if (blank) blank.classList.toggle('butter', qType === 'blank');
+}
+
+window.startSoloExam = (id) => {
+  const m = (state.soloMissions || []).find(x => x.id === id);
+  if (!m) return alert('이 모의고사를 찾을 수 없어요.');
+  let pool = state.words.filter(w => (m.folderIds || []).includes(w.folderId));
+  if (!pool.length) return alert('이 모의고사 범위에 단어가 없어요!');
+  if (!confirm(`🎯 [${m.title}] 모의고사를 시작할까요?\n제출하면 바로 채점되고, 응시는 1회만 가능해요.`)) return;
+  pool = [...pool].sort(() => Math.random() - 0.5);
+  if (m.count !== 'all') pool = pool.slice(0, Number(m.count));
+  if (!pool.length) return alert('출제할 단어가 없어요!');
+  soloExamId = m.id;
+  soloExamType = m.type === 'mcq' ? 'mcq' : 'blank';
+  qType = soloExamType;
+  qMode = 'sheet';
+  qList = pool;
+  qPos = 0; qCorrect = 0; qWrongs = []; qSheetAns = {}; qDetails = [];
+  activeMissionId = null;
+  window.quizStartTime = Date.now();
+  applyQuizTypeButtons();
+  switchTab('Quiz');
+  document.getElementById('quizSetupBox').style.display = 'none';
+  document.getElementById('quizPlayBox').style.display = 'none';
+  document.getElementById('quizSheetBox').style.display = 'block';
+  renderQuizSheet();
+};
+
+function submitSoloExamSheet() {
+  const m = (state.soloMissions || []).find(x => x.id === soloExamId);
+  const titleTxt = m ? m.title : '실전 모의고사';
+  const answered = qList.filter((w, idx) => (qSheetAns[idx] || '').trim() !== '');
+  if (!answered.length) return alert('먼저 문제를 1개 이상 풀어주세요!');
+  if (!confirm(`지금 제출하고 채점할까요?\n안 푼 문제는 틀린 것으로 채점되고, 응시는 1회만 가능해요.`)) return;
+
+  const t = todayStr();
+  const now = new Date();
+  const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  qCorrect = 0; qWrongs = []; qDetails = [];
+  qList.forEach((w, idx) => {
+    const raw = (qSheetAns[idx] || '').trim();
+    let ok = false, others = [], userAns = raw;
+    if (raw) {
+      if (soloExamType === 'blank') {
+        const g = gradeKoreanMeaning(raw, w.ko);
+        ok = g.ok; others = g.others || [];
+      } else {
+        ok = raw.toLowerCase() === String(w.en).toLowerCase();
+        const picked = state.words.find(x => String(x.en).toLowerCase() === raw.toLowerCase());
+        if (picked) userAns = picked.ko;
+      }
+    } else {
+      userAns = '(미입력)';
+    }
+    if (ok) qCorrect += 1;
+    else qWrongs.push({ en: w.en, ko: w.ko });
+    qDetails.push({ en: w.en, ko: w.ko, userAns: userAns || '(미입력)', ok, others });
+  });
+
+  const total = qList.length;
+  const rate = total ? Math.round((qCorrect / total) * 100) : 0;
+  if (!state.dailySolved) state.dailySolved = {};
+  state.dailySolved[t] = (state.dailySolved[t] || 0) + total;
+  if (!state.wrongCounts) state.wrongCounts = {};
+  qWrongs.forEach(w => { state.wrongCounts[w.en] = (state.wrongCounts[w.en] || 0) + 1; });
+  if (qWrongs.length) state.wrongLogs = qWrongs;
+  if (!state.wrongByDate) state.wrongByDate = {};
+  const prevMap = new Map((state.wrongByDate[t] || []).map(x => [x.en, x]));
+  qWrongs.forEach(w => prevMap.set(w.en, w));
+  state.wrongByDate[t] = Array.from(prevMap.values());
+  if (!state.quizLogs) state.quizLogs = [];
+  const qlogId = 'qlog_' + Date.now();
+  state.quizLogs.unshift({
+    id: qlogId, date: t, time: timeStr,
+    folderName: `[실전 모의고사] ${titleTxt}`,
+    correct: qCorrect, total, rate, items: qDetails.slice(0, 150)
+  });
+  if (state.quizLogs.length > 60) state.quizLogs = state.quizLogs.slice(0, 60);
+
+  const elapsedSec = window.quizStartTime ? Math.max(1, Math.round((Date.now() - window.quizStartTime) / 1000)) : 0;
+  if (!state.soloHistory) state.soloHistory = [];
+  const histId = 'sh_' + Date.now();
+  state.soloHistory.unshift({
+    id: histId, missionId: soloExamId, quizLogId: qlogId, date: t, time: timeStr, title: titleTxt,
+    type: soloExamType, correct: qCorrect, total, rate, elapsedSec,
+    items: qDetails.slice(0, 150)
+  });
+  if (state.soloHistory.length > 40) state.soloHistory = state.soloHistory.slice(0, 40);
+  state.soloMissions = (state.soloMissions || []).filter(x => x.id !== soloExamId);
+  gainExp(qCorrect);
+  soloExamId = null;
+  save();
+  renderStatus(); renderSoloTab(); renderQuizLogs(); renderWrong();
+  document.getElementById('quizSheetBox').style.display = 'none';
+  document.getElementById('quizSetupBox').style.display = 'block';
+  openSoloSheetModal(histId);
+}
+
+window.openSoloSheetModal = (histId) => {
+  const h = (state.soloHistory || []).find(x => x.id === histId);
+  if (!h) return alert('채점지를 찾을 수 없어요!');
+  const typeTxt = h.type === 'mcq' ? '4지선다' : '한글 뜻 쓰기';
+  const meta = `${h.date} ${h.time || ''} · ${h.rate}점 (${h.correct}/${h.total}) · ${typeTxt} · ${formatElapsed(h.elapsedSec)}`;
+  renderSheetResultModal(`📝 ${h.title} (${h.correct}/${h.total})`, meta, h.items || [], 'acceptSoloWrongAsCorrect', histId);
+};
+window.acceptSoloWrongAsCorrect = (histId, itemIdx) => {
+  const h = (state.soloHistory || []).find(x => x.id === histId);
+  if (!h || !h.items || !h.items[itemIdx] || h.items[itemIdx].ok) return;
+  const it = h.items[itemIdx];
+  it.ok = true;
+  h.correct = h.items.filter(x => x.ok).length;
+  h.rate = h.total ? Math.round((h.correct / h.total) * 100) : 0;
+  if (state.wrongCounts && state.wrongCounts[it.en]) {
+    state.wrongCounts[it.en] = Math.max(0, state.wrongCounts[it.en] - 1);
+    if (!state.wrongCounts[it.en]) delete state.wrongCounts[it.en];
+  }
+  if (state.wrongLogs) state.wrongLogs = state.wrongLogs.filter(w => w.en !== it.en);
+  if (state.wrongByDate && h.date && state.wrongByDate[h.date]) {
+    state.wrongByDate[h.date] = state.wrongByDate[h.date].filter(w => w.en !== it.en);
+  }
+  const lg = (state.quizLogs || []).find(l => l.id === h.quizLogId);
+  if (lg) {
+    lg.correct = h.correct;
+    lg.rate = h.rate;
+  }
+  save();
+  openSoloSheetModal(histId);
+  renderSoloHistory();
+  if (typeof renderQuizLogs === 'function') renderQuizLogs();
+};
+window.deleteSoloMission = (id) => {
+  if (!confirm('이 모의고사를 삭제할까요?')) return;
+  state.soloMissions = (state.soloMissions || []).filter(x => x.id !== id);
+  save(); renderSoloMissions();
+};
+window.deleteSoloHistory = (id) => {
+  if (!confirm('이 모의고사 기록지를 지울까요?')) return;
+  state.soloHistory = (state.soloHistory || []).filter(x => x.id !== id);
+  save(); renderSoloHistory();
+};
 
 document.getElementById('hardRefreshBtn').onclick = () => {
   if (state.syncCode) { clearTimeout(syncPushTimer); pushSyncToCloud(); }
@@ -4193,6 +4553,7 @@ document.addEventListener('visibilitychange', () => {
 
 updateStreak(); renderStatus(); renderHome(); renderStudy(); renderWrong();
 renderTaScopePicker();
+renderSoloMissionPicker(); renderSoloMissions(); renderSoloHistory(); applySoloMissionFold();
 initSyncOnLoad();
 </script>
 </body>
