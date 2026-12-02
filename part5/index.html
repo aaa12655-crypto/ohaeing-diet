@@ -67,6 +67,9 @@ h1,h2,h3,p{ margin:0; }
 .weak-rank{ width:20px; height:20px; flex:0 0 auto; display:grid; place-items:center; font-size:11px; border:2px solid var(--line); border-radius:3px; background:var(--coral-s); }
 .weak-name{ font-size:12px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .weak-acc{ font-size:11px; color:#D25050; }
+.weak-acc.mid{ color:#C0891E; }
+.weak-acc.ok{ color:#2F9E6E; }
+.weak-acc.none{ color:#9A9184; }
 
 /* segmented */
 .seg{ display:grid; grid-template-columns:repeat(3,1fr); gap:0; border:2px solid var(--line); border-radius:4px; overflow:hidden; background:var(--card); box-shadow:2px 2px 0 var(--line); }
@@ -474,31 +477,23 @@ body.in-quiz .tabbar{ display:none; }
     $('lvlFill').style.background = li.est === null ? 'var(--muted)' : (li.est >= 80 ? 'var(--matcha)' : li.est >= 60 ? 'var(--butter)' : 'var(--coral)');
     $('lvlMsg').textContent = levelMsg(li.est);
 
-    // weak top3
-    var weak = TYPES.map(function(t){ return {t: t, s: stats.byType[t.k] || {seen:0,correct:0,ms:0}, a: accOf(stats.byType[t.k])}; })
-      .filter(function(x){ return x.a !== null; })
-      .sort(function(x,y){ return x.a - y.a || y.s.seen - x.s.seen; })
-      .slice(0,3);
-    if(weak.length < 3){
-      TYPES.forEach(function(t){
-        if(weak.length >= 3) return;
-        if(weak.some(function(x){ return x.t.k === t.k; })) return;
-        weak.push({t: t, s: stats.byType[t.k] || {seen:0,correct:0,ms:0}, a: null});
-      });
-    }
+    // weak top3 — 100%는 뒤로, 미응시는 중간
+    var all = TYPES.map(function(t){ return {t: t, s: stats.byType[t.k] || {seen:0,correct:0,ms:0}, a: accOf(stats.byType[t.k])}; });
+    var below = all.filter(function(x){ return x.a !== null && x.a < 100; })
+      .sort(function(x,y){ return x.a - y.a || y.s.seen - x.s.seen; });
+    var untouched = all.filter(function(x){ return x.a === null; });
+    var perfect = all.filter(function(x){ return x.a === 100; }).sort(function(x,y){ return x.s.seen - y.s.seen; });
+    var weak = below.concat(untouched, perfect).slice(0,3);
     var wl = $('weakList');
     wl.innerHTML = '';
-    if(!weak.length){
-      wl.appendChild(el('p', 'hint', '아직 풀이 기록이 없어요. 진단 테스트 10문제를 풀면 약점 유형을 자동으로 짚어 드려요.'));
-    } else {
-      weak.forEach(function(x, i){
-        var row = el('div', 'weak-item');
-        row.appendChild(el('span', 'weak-rank', String(i+1)));
-        row.appendChild(el('span', 'weak-name', emojiOf(x.t.k) + ' ' + x.t.name));
-        row.appendChild(el('span', 'weak-acc', x.a === null ? '미응시' : (x.a + '% · ' + x.s.seen + '문제')));
-        wl.appendChild(row);
-      });
-    }
+    weak.forEach(function(x, i){
+      var row = el('div', 'weak-item');
+      var cls = x.a === null ? ' none' : x.a < 60 ? ' low' : x.a < 80 ? ' mid' : ' ok';
+      row.appendChild(el('span', 'weak-rank', String(i+1)));
+      row.appendChild(el('span', 'weak-name', emojiOf(x.t.k) + ' ' + x.t.name));
+      row.appendChild(el('span', 'weak-acc' + cls, x.a === null ? '미응시' : (x.a + '% · ' + x.s.seen + '문제')));
+      wl.appendChild(row);
+    });
 
     // filter seg
     document.querySelectorAll('#segHome button').forEach(function(b){ b.classList.toggle('on', b.dataset.f === filter); });
