@@ -581,9 +581,9 @@ body.wide-view .modal-card { max-width: 540px; }
 }
 .note-card:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,0.10); }
 .note-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.note-card-top strong { font-size: calc(13px * var(--fs-scale)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.note-card-top span { font-size: 10px; color: var(--muted); white-space: nowrap; }
-.note-card-prev { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.note-card-top strong { flex: 1 1 auto; min-width: 0; font-size: calc(13px * var(--fs-scale)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-card-top span { flex-shrink: 0; font-size: 10px; color: var(--muted); white-space: nowrap; }
+.note-card-prev { font-size: 11.5px; color: var(--muted); line-height: 1.9; margin-top: 2px; padding-bottom: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
 
 /* A4 인쇄 / 굿노트 PDF */
 .print-root { display: none; }
@@ -753,7 +753,10 @@ body.wide-view .modal-card { max-width: 540px; }
           <div class="px-card">
             <div class="sec-title" style="margin-bottom:6px;">
               <span id="noteFolderTitle">📝 기출 패턴 노트</span>
-              <span id="noteCountTxt" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
+              <span style="display:flex;align-items:center;gap:5px;">
+                <span id="noteCountTxt" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
+                <button type="button" class="px-mini-btn" id="noteToWordsBtn" style="white-space:nowrap;">📁 단어장</button>
+              </span>
             </div>
             <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:9px;">
               빈칸에 잘 어울리는 조합(동사+명사, 전치사+명사)을 자유롭게 정리해 보세요.<br>
@@ -4806,6 +4809,7 @@ window.printAllNotes = function () {
 (function initNoteUI() {
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   on('addNoteBtn', () => window.addNote());
+  on('noteToWordsBtn', () => { state.homeMode = 'words'; save(); renderHome(); });
   on('notePrintAllBtn', () => window.printAllNotes());
   on('noteBackBtn', () => { flushNoteEditor(); state.noteOpenId = null; save(); renderNoteScreen(); });
   on('notePrintBtn', () => window.printCurrentNote());
