@@ -70,6 +70,12 @@ html, body {
   padding-bottom: 84px;
 }
 
+/* PC·아이패드 와이드 모드 */
+.app-shell.wide-view { max-width: 760px; }
+.app-shell.wide-view .bottom-nav { max-width: 760px; }
+.app-shell.wide-view .modal-card { max-width: 540px; }
+body.wide-view .modal-card { max-width: 540px; }
+
 /* Top Game Status Bar — Clean, No Box Around Avatar */
 .status-bar {
   background: #FFFDF9;
@@ -1037,9 +1043,22 @@ html, body {
       <button type="button" class="px-mini-btn" id="closeSettingsModal">X</button>
     </div>
     <button type="button" class="px-btn butter" id="openNoticeBtn" style="width:100%;margin-bottom:12px;font-size:12px;padding:8px;">📢 업데이트 공지 <span id="noticeNewBadge" style="display:none;background:#E03131;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;margin-left:3px;">NEW</span></button>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:12px;margin-bottom:5px;">💻 화면 모드 (PC·아이패드)</div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="px-btn" id="viewModeMobileBtn" onclick="setViewMode('mobile')" style="flex:1;font-size:12px;padding:7px 4px;">📱 모바일 (480px)</button>
+        <button type="button" class="px-btn" id="viewModeWideBtn" onclick="setViewMode('wide')" style="flex:1;font-size:12px;padding:7px 4px;">💻 PC·아이패드 (760px)</button>
+      </div>
+    </div>
     <div style="margin-bottom:12px;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;background:#FFFDF6;">
-      <div style="font-size:12px;font-weight:bold;margin-bottom:6px;">📱 기기 연동 (폰 ↔ 아이패드)</div>
-      <div id="syncSectionBody"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="font-size:12px;font-weight:bold;display:flex;align-items:center;gap:5px;min-width:0;">
+          <span>📱 기기 연동 (폰 ↔ 아이패드)</span>
+          <span id="syncConnBadge" style="display:none;background:#2F9E44;color:#fff;border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:normal;white-space:nowrap;">연결됨</span>
+        </div>
+        <button type="button" class="px-mini-btn" id="toggleSyncBoxBtn" onclick="toggleSyncBox()" style="font-size:11px;padding:2px 7px;white-space:nowrap;">펼치기</button>
+      </div>
+      <div id="syncSectionBody" style="display:none;margin-top:8px;"></div>
     </div>
     <div style="margin-bottom:10px;">
       <div style="font-size:12px;margin-bottom:5px;">🧭 4번째 탭 화면 선택</div>
@@ -1067,7 +1086,7 @@ html, body {
         <button type="button" class="px-btn" data-ls="0px" onclick="setLetterSp('0px')" style="flex:1;">보통</button>
         <button type="button" class="px-btn" data-ls="1.2px" onclick="setLetterSp('1.2px')" style="flex:1;">넓게</button>
       </div>
-      <div style="font-size:12px;margin-bottom:5px;">🎨 귀여운 테마 색깔 (8종)</div>
+      <div style="font-size:12px;margin-bottom:5px;">🎨 귀여운 테마 색깔 (13종)</div>
       <div id="vocaThemeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
     </div>
     <div style="border-top:2px dashed var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
@@ -1122,6 +1141,7 @@ function todayStr() {
 function defaultState() {
   return {
     lv: 1, exp: 0, streak: 1, lastStudyDate: todayStr(), fsScale: 1, fontIdx: 0,
+    viewMode: 'mobile',
     nick: '', room: '',
     activeFolderId: 'f1',
     books: [{ id: 'b1', name: '관리를 눌러 단어장 이름 입력' }], curBookId: 'b1', folders: [{ id: 'f1', name: 'Day 1', bookId: 'b1' }],
@@ -1266,6 +1286,7 @@ function renderStatus() {
   document.documentElement.style.setProperty('--sky', vt.sky);
   document.documentElement.style.setProperty('--matcha', vt.matcha);
   document.documentElement.style.setProperty('--coral', vt.coral);
+  applyViewMode();
 }
 
 
@@ -1277,7 +1298,12 @@ const VOCA_THEMES = [
   { name: '버터 레몬', bg: '#FFF5CC', butter: '#FFE15D', sky: '#A5D8FF', matcha: '#C6F08A', coral: '#FFC08A' },
   { name: '라벤더 밀크', bg: '#EAE2FF', butter: '#C9B3FF', sky: '#FFF0A8', matcha: '#ADE8C8', coral: '#F2B5F7' },
   { name: '피치 코랄', bg: '#FFE6DC', butter: '#FFAB8F', sky: '#AEE8E2', matcha: '#FFF0AA', coral: '#FF8E72' },
-  { name: '모던 스톤', bg: '#DFE3EA', butter: '#B8C2D1', sky: '#D6CFC2', matcha: '#A9C4B5', coral: '#C7CDD6' }
+  { name: '모던 스톤', bg: '#DFE3EA', butter: '#B8C2D1', sky: '#D6CFC2', matcha: '#A9C4B5', coral: '#C7CDD6' },
+  { name: '콰이어트 사쿠라', bg: '#F4E7DC', butter: '#E8BAC3', sky: '#B5A3C6', matcha: '#A7B09A', coral: '#B86B64' },
+  { name: '클라우디 모닝', bg: '#EFF1ED', butter: '#EEDFB7', sky: '#8FA5BD', matcha: '#A2B39E', coral: '#C3959D' },
+  { name: '코지 페이지', bg: '#F2EBE3', butter: '#D9C3B1', sky: '#A6B5C6', matcha: '#9BAA95', coral: '#AF8173' },
+  { name: '민트 초코', bg: '#E6F5F0', butter: '#E0D1BF', sky: '#60C7AA', matcha: '#95DEC3', coral: '#764E38' },
+  { name: '블루베리 팝', bg: '#F4F0FA', butter: '#DED3F7', sky: '#7FA6F8', matcha: '#A5DFC7', coral: '#FF8DA1' }
 ];
 window.setLetterSp = function(v) { state.letterSp = v; save(); renderStatus(); renderFsLsButtons(); };
 window.setVocaTheme = function(i) { state.themeIdx = i; save(); renderStatus(); renderVocaThemeGrid(); };
@@ -4231,7 +4257,10 @@ const VOCA_NOTICES = [
       { icon: '🔍', name: '전체 검색', desc: '영어·한글 뜻으로 모든 단어 검색' },
       { icon: '📱', name: '기기 연동', desc: '폰 ↔ 아이패드 자동 실시간 동기화' },
       { icon: '⏱️', name: '타임어택', desc: '60초 타임어택 원하는 Day 골라 풀기' },
-      { icon: '🎯', name: '셀프 모의고사', desc: '혼자 미션 등록하고 채점지 확인' }
+      { icon: '🎯', name: '셀프 모의고사', desc: '혼자 미션 등록하고 채점지 확인' },
+      { icon: '🎨', name: '감성 테마 5종', desc: '사쿠라·클라우디·코지·민초·블루베리 추가' },
+      { icon: '💻', name: 'PC·아이패드 뷰', desc: '설정에서 시원한 760px 와이드 모드 지원' },
+      { icon: '📌', name: '스크롤 위치 기억', desc: '다른 메뉴 다녀와도 단어장 보던 자리 유지' }
     ]
   }
 ];
@@ -4272,7 +4301,7 @@ document.getElementById('hardRefreshBtn').onclick = () => {
   u.searchParams.set('v', Date.now());
   setTimeout(() => location.replace(u.toString()), 350);
 };
-document.getElementById('openSettingsBtn').onclick = () => { renderVocaFontGrid(); renderVocaThemeGrid(); renderFsLsButtons(); applyFourthTabMode(); renderSyncSection(); updateNoticeBadge(); document.getElementById('settingsModal').classList.add('open'); };
+document.getElementById('openSettingsBtn').onclick = () => { renderVocaFontGrid(); renderVocaThemeGrid(); renderFsLsButtons(); applyFourthTabMode(); applyViewMode(); renderViewModeBtns(); renderSyncSection(); updateNoticeBadge(); document.getElementById('settingsModal').classList.add('open'); };
 document.getElementById('closeSettingsModal').onclick = () => document.getElementById('settingsModal').classList.remove('open');
 document.getElementById('exportJsonBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -4290,7 +4319,32 @@ document.getElementById('importJsonInput').onchange = (e) => {
   r.readAsText(f, 'utf-8');
 };
 
+/* 💻 화면 모드 (모바일 480px / PC·아이패드 760px) */
+window.setViewMode = function(mode) {
+  state.viewMode = (mode === 'wide') ? 'wide' : 'mobile';
+  save();
+  applyViewMode();
+  renderViewModeBtns();
+};
+function applyViewMode() {
+  const wide = (state.viewMode || 'mobile') === 'wide';
+  document.querySelectorAll('.app-shell').forEach(el => el.classList.toggle('wide-view', wide));
+  document.body.classList.toggle('wide-view', wide);
+}
+function renderViewModeBtns() {
+  const wide = (state.viewMode || 'mobile') === 'wide';
+  const m = document.getElementById('viewModeMobileBtn');
+  const w = document.getElementById('viewModeWideBtn');
+  if (m) m.classList.toggle('butter', !wide);
+  if (w) w.classList.toggle('butter', wide);
+}
+
+/* 📌 탭별 스크롤 위치 기억 */
+var tabScrollPositions = {};
+var currentTabName = 'Home';
+
 function switchTab(name) {
+  tabScrollPositions[currentTabName] = window.scrollY || document.documentElement.scrollTop || 0;
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.getElementById('panel' + name).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -4298,6 +4352,9 @@ function switchTab(name) {
   if (name === 'Wrong') renderWrong();
   if (name === 'Friend') renderFriendTab();
   if (name === 'Solo') renderSoloTab();
+  currentTabName = name;
+  const target = tabScrollPositions[name] ?? 0;
+  requestAnimationFrame(() => window.scrollTo(0, target));
 }
 document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
@@ -4550,8 +4607,23 @@ async function connectSyncCodeFromInput() {
   showSyncChoice(code, cloud, cloudWords);
 }
 
+function updateSyncBadge() {
+  const b = document.getElementById('syncConnBadge');
+  if (!b) return;
+  b.style.display = state.syncCode ? 'inline-block' : 'none';
+}
+window.toggleSyncBox = function() {
+  const body = document.getElementById('syncSectionBody');
+  const btn = document.getElementById('toggleSyncBoxBtn');
+  if (!body) return;
+  const opening = body.style.display === 'none';
+  body.style.display = opening ? 'block' : 'none';
+  if (btn) btn.textContent = opening ? '접기' : '펼치기';
+};
+
 function renderSyncSection() {
   const box = document.getElementById('syncSectionBody');
+  updateSyncBadge();
   if (!box) return;
   if (!state.syncCode) {
     box.innerHTML = `
@@ -4611,6 +4683,7 @@ updateStreak(); renderStatus(); renderHome(); renderStudy(); renderWrong();
 renderTaScopePicker();
 renderSoloMissionPicker(); renderSoloMissions(); renderSoloHistory(); applySoloMissionFold();
 updateNoticeBadge();
+renderViewModeBtns();
 initSyncOnLoad();
 </script>
 </body>
