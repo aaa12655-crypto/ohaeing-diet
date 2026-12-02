@@ -1036,6 +1036,7 @@ html, body {
       <span>⚙️ 설정 및 백업</span>
       <button type="button" class="px-mini-btn" id="closeSettingsModal">X</button>
     </div>
+    <button type="button" class="px-btn butter" id="openNoticeBtn" style="width:100%;margin-bottom:12px;font-size:12px;padding:8px;">📢 업데이트 공지 <span id="noticeNewBadge" style="display:none;background:#E03131;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;margin-left:3px;">NEW</span></button>
     <div style="margin-bottom:12px;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;background:#FFFDF6;">
       <div style="font-size:12px;font-weight:bold;margin-bottom:6px;">📱 기기 연동 (폰 ↔ 아이패드)</div>
       <div id="syncSectionBody"></div>
@@ -1075,6 +1076,17 @@ html, body {
         📂 JSON 백업 불러오기<input type="file" id="importJsonInput" accept=".json" style="display:none;" />
       </label>
     </div>
+  </div>
+</div>
+
+<!-- 📢 업데이트 공지 모달 (읽기 전용 · 내용은 코드의 VOCA_NOTICES 에서만 관리) -->
+<div class="modal-bg" id="noticeModal">
+  <div class="modal-card" style="max-height:84vh;overflow-y:auto;">
+    <div class="modal-head">
+      <span>📢 업데이트 공지</span>
+      <button type="button" class="px-mini-btn" id="closeNoticeModal">✕</button>
+    </div>
+    <div id="noticeBody"></div>
   </div>
 </div>
 
@@ -4210,13 +4222,57 @@ window.deleteSoloHistory = (id) => {
   save(); renderSoloHistory();
 };
 
+/* 📢 업데이트 공지 (읽기 전용 · 내용은 이 코드에서만 관리) */
+const VOCA_NOTICES = [
+  {
+    date: '2026.12.02',
+    title: '대규모 업데이트',
+    items: [
+      { icon: '🔍', name: '전체 검색', desc: '영어·한글 뜻으로 모든 단어 검색' },
+      { icon: '📱', name: '기기 연동', desc: '폰 ↔ 아이패드 자동 실시간 동기화' },
+      { icon: '⏱️', name: '타임어택', desc: '60초 타임어택 원하는 Day 골라 풀기' },
+      { icon: '🎯', name: '셀프 모의고사', desc: '혼자 미션 등록하고 채점지 확인' }
+    ]
+  }
+];
+
+function renderNoticeModal() {
+  const body = document.getElementById('noticeBody');
+  if (!body) return;
+  body.innerHTML = VOCA_NOTICES.map(n => `
+    <div style="border:2px solid var(--ink);border-radius:12px;padding:10px;margin-bottom:10px;background:#FFFDF6;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:2px dashed #E5DFCF;padding-bottom:6px;margin-bottom:8px;">
+        <strong style="font-size:14px;line-height:1.3;">${n.title}</strong>
+        <span style="font-size:11px;color:var(--muted);white-space:nowrap;">${n.date}</span>
+      </div>
+      ${(n.items || []).map(it => `<div style="font-size:12px;line-height:1.65;margin-bottom:5px;">${it.icon} <b>${it.name}</b> : <span style="color:#444;">${it.desc}</span></div>`).join('')}
+    </div>`).join('')
+    + '<div style="font-size:10.5px;color:var(--muted);text-align:center;line-height:1.5;">공지는 앱이 업데이트될 때마다 자동으로 추가돼요!</div>';
+}
+
+function updateNoticeBadge() {
+  const b = document.getElementById('noticeNewBadge');
+  if (!b) return;
+  const latest = VOCA_NOTICES[0] && VOCA_NOTICES[0].date;
+  b.style.display = (latest && state.lastSeenNotice !== latest) ? 'inline-block' : 'none';
+}
+
+document.getElementById('openNoticeBtn').onclick = () => {
+  renderNoticeModal();
+  const latest = VOCA_NOTICES[0] && VOCA_NOTICES[0].date;
+  if (latest) { state.lastSeenNotice = latest; save(); }
+  updateNoticeBadge();
+  document.getElementById('noticeModal').classList.add('open');
+};
+document.getElementById('closeNoticeModal').onclick = () => document.getElementById('noticeModal').classList.remove('open');
+
 document.getElementById('hardRefreshBtn').onclick = () => {
   if (state.syncCode) { clearTimeout(syncPushTimer); pushSyncToCloud(); }
   const u = new URL(location.href);
   u.searchParams.set('v', Date.now());
   setTimeout(() => location.replace(u.toString()), 350);
 };
-document.getElementById('openSettingsBtn').onclick = () => { renderVocaFontGrid(); renderVocaThemeGrid(); renderFsLsButtons(); applyFourthTabMode(); renderSyncSection(); document.getElementById('settingsModal').classList.add('open'); };
+document.getElementById('openSettingsBtn').onclick = () => { renderVocaFontGrid(); renderVocaThemeGrid(); renderFsLsButtons(); applyFourthTabMode(); renderSyncSection(); updateNoticeBadge(); document.getElementById('settingsModal').classList.add('open'); };
 document.getElementById('closeSettingsModal').onclick = () => document.getElementById('settingsModal').classList.remove('open');
 document.getElementById('exportJsonBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -4554,6 +4610,7 @@ document.addEventListener('visibilitychange', () => {
 updateStreak(); renderStatus(); renderHome(); renderStudy(); renderWrong();
 renderTaScopePicker();
 renderSoloMissionPicker(); renderSoloMissions(); renderSoloHistory(); applySoloMissionFold();
+updateNoticeBadge();
 initSyncOnLoad();
 </script>
 </body>
