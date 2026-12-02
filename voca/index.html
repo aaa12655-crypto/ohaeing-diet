@@ -887,6 +887,13 @@ html, body {
         <div class="sec-title"><span>⏱️ 60초 타임어택</span><span id="taBestBadge" style="font-size:11px;font-weight:bold;">최고 기록: 0개</span></div>
         <div id="taReadyBox">
           <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">1분 동안 4지선다 단어를 최대한 많이 맞혀보세요!</div>
+          <div style="display:flex;gap:5px;align-items:center;margin-bottom:6px;">
+            <select class="px-input" id="taBookSelect" style="flex:1;min-width:0;padding:6px 6px;font-size:12px;"></select>
+            <button type="button" class="px-mini-btn on" id="taAllDaysBtn" style="white-space:nowrap;">전체 Day</button>
+            <button type="button" class="px-mini-btn" id="taPickDaysBtn" style="white-space:nowrap;">Day 선택 ▾</button>
+          </div>
+          <div id="taSelectedSummary" style="font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.45;">선택: Day 1</div>
+          <div id="taDayPickerBox" style="display:none;flex-wrap:wrap;gap:5px;margin-bottom:8px;max-height:112px;overflow-y:auto;"></div>
           <button type="button" class="px-btn butter" id="startTaBtn" style="width:100%;">⚡ 60초 타임어택 시작!</button>
         </div>
         <div id="taPlayBox" style="display:none;">
@@ -895,6 +902,7 @@ html, body {
             <span id="taScoreTxt">맞힘: 0개</span>
             <button type="button" class="px-mini-btn" id="quitTaBtn">그만두기</button>
           </div>
+          <div id="taScopeTxt" style="font-size:11px;color:var(--muted);margin-bottom:6px;text-align:center;"></div>
           <div id="taWordTxt" style="font-size:22px;font-weight:bold;text-align:center;padding:12px 6px;border:2px solid var(--ink);border-radius:10px;background:var(--sky);margin-bottom:8px;">word</div>
           <div id="taOptionsBox" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
         </div>
@@ -3655,6 +3663,7 @@ function renderSoloTab() {
   const goal = Math.max(5, Number(state.soloGoal || 50));
   const solved = (state.dailySolved && state.dailySolved[t]) || 0;
   const pct = Math.min(100, Math.round((solved / goal) * 100));
+  if (typeof renderTaScopePicker === 'function') renderTaScopePicker();
   document.getElementById('soloGoalInput').value = goal;
   document.getElementById('soloGoalNoteInput').value = state.soloGoalNote || '';
   document.getElementById('soloGoalBar').style.width = pct + '%';
@@ -3703,6 +3712,93 @@ document.getElementById('startWeakQuizBtn').onclick = () => {
 };
 
 let taTimer = null, taLeft = 60, taScore = 0;
+let taPool = [];
+let taBookId = null, taAllDaysMode = false, taSelectedFolderIds = [];
+
+function getTaScopeFolders() {
+  const bid = taBookId || state.curBookId || (state.books[0] || {}).id;
+  return state.folders.filter(f => f.bookId === bid);
+}
+
+function getTaPool() {
+  const ids = taAllDaysMode ? getTaScopeFolders().map(f => f.id) : taSelectedFolderIds;
+  return state.words.filter(w => ids.includes(w.folderId));
+}
+
+function taScopeLabelText() {
+  if (taAllDaysMode) {
+    const bk = state.books.find(b => b.id === taBookId);
+    return `${bk ? bk.name : '전체'} 전체`;
+  }
+  const chosen = getTaScopeFolders().filter(f => taSelectedFolderIds.includes(f.id));
+  if (!chosen.length) return 'Day를 골라 주세요';
+  return chosen.length <= 3 ? chosen.map(f => f.name).join(', ') : `${chosen[0].name} 외 ${chosen.length - 1}개`;
+}
+
+function renderTaScopePicker() {
+  ensureBookState();
+  const bSel = document.getElementById('taBookSelect');
+  const pBox = document.getElementById('taDayPickerBox');
+  const sum = document.getElementById('taSelectedSummary');
+  const allBtn = document.getElementById('taAllDaysBtn');
+  const pickBtn = document.getElementById('taPickDaysBtn');
+  if (!bSel || !pBox || !sum || !allBtn || !pickBtn) return;
+
+  if (!taBookId || !state.books.some(b => b.id === taBookId)) taBookId = state.curBookId || state.books[0].id;
+  bSel.innerHTML = state.books.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  bSel.value = taBookId;
+
+  const subFolders = getTaScopeFolders();
+  taSelectedFolderIds = taSelectedFolderIds.filter(id => subFolders.some(f => f.id === id));
+  if (!taSelectedFolderIds.length && subFolders.length) {
+    const def = subFolders.find(f => f.id === state.activeFolderId) || subFolders[0];
+    taSelectedFolderIds = [def.id];
+  }
+  allBtn.classList.toggle('on', taAllDaysMode);
+  pickBtn.classList.toggle('on', !taAllDaysMode);
+
+  if (taAllDaysMode) {
+    pBox.style.display = 'none';
+  } else {
+    pBox.innerHTML = subFolders.length
+      ? subFolders.map(f => {
+          const on = taSelectedFolderIds.includes(f.id);
+          return `<button type="button" class="folder-chip ${on ? 'active' : ''}" onclick="toggleTaDay('${f.id}')">${on ? '✓ ' : ''}${f.name}</button>`;
+        }).join('')
+      : '<span style="font-size:11px;color:var(--muted);">이 단어집에는 Day가 없어요!</span>';
+  }
+
+  const cnt = getTaPool().length;
+  sum.innerHTML = `선택: <b>${escHtml(taScopeLabelText())}</b> · <b>${cnt}단어</b>`
+    + (cnt < 4 ? ` <span style="color:#C92A2A;font-weight:bold;">(최소 4개 필요!)</span>` : '');
+}
+
+window.toggleTaDay = (fid) => {
+  taAllDaysMode = false;
+  if (taSelectedFolderIds.includes(fid)) {
+    if (taSelectedFolderIds.length > 1) taSelectedFolderIds = taSelectedFolderIds.filter(x => x !== fid);
+  } else {
+    taSelectedFolderIds.push(fid);
+  }
+  renderTaScopePicker();
+};
+
+document.getElementById('taBookSelect').onchange = (e) => {
+  taBookId = e.target.value;
+  taSelectedFolderIds = [];
+  renderTaScopePicker();
+};
+document.getElementById('taAllDaysBtn').onclick = () => {
+  taAllDaysMode = true;
+  renderTaScopePicker();
+};
+document.getElementById('taPickDaysBtn').onclick = () => {
+  taAllDaysMode = false;
+  const pBox = document.getElementById('taDayPickerBox');
+  pBox.style.display = pBox.style.display === 'none' ? 'flex' : 'none';
+  renderTaScopePicker();
+};
+
 function stopTimeAttack(showResult) {
   if (taTimer) { clearInterval(taTimer); taTimer = null; }
   document.getElementById('taPlayBox').style.display = 'none';
@@ -3716,9 +3812,9 @@ function stopTimeAttack(showResult) {
   }
 }
 function nextTaQuestion() {
-  if (state.words.length < 4) return;
-  const w = state.words[Math.floor(Math.random() * state.words.length)];
-  const opts = getMcqOptions(w, state.words);
+  if (taPool.length < 4) return;
+  const w = taPool[Math.floor(Math.random() * taPool.length)];
+  const opts = getMcqOptions(w, taPool);
   document.getElementById('taWordTxt').textContent = w.en;
   const box = document.getElementById('taOptionsBox');
   box.innerHTML = opts.map(o => `<button type="button" class="px-btn" style="font-size:12px;padding:10px 6px;">${o.ko}</button>`).join('');
@@ -3733,12 +3829,18 @@ function nextTaQuestion() {
   });
 }
 document.getElementById('startTaBtn').onclick = () => {
-  if (state.words.length < 4) return alert('타임어택을 하려면 단어가 최소 4개 필요해요!');
+  renderTaScopePicker();
+  const pool = getTaPool();
+  if (pool.length < 4) {
+    return alert(`선택한 Day의 단어가 ${pool.length}개예요!\n4지선다 보기를 만들려면 단어가 최소 4개 필요해요.\n다른 Day를 더 고르거나 [전체 Day]를 선택해 주세요.`);
+  }
+  taPool = pool;
   taLeft = 60; taScore = 0;
   document.getElementById('taReadyBox').style.display = 'none';
   document.getElementById('taPlayBox').style.display = 'block';
   document.getElementById('taTimerTxt').textContent = `⏱️ ${taLeft}초`;
   document.getElementById('taScoreTxt').textContent = `맞힘: 0개`;
+  document.getElementById('taScopeTxt').textContent = `출제 범위: ${taScopeLabelText()} · ${pool.length}단어`;
   nextTaQuestion();
   taTimer = setInterval(() => {
     taLeft--;
@@ -3779,6 +3881,7 @@ function switchTab(name) {
   if (name === 'Home') renderHome();
   if (name === 'Wrong') renderWrong();
   if (name === 'Friend') renderFriendTab();
+  if (name === 'Solo') renderSoloTab();
 }
 document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
@@ -3896,6 +3999,7 @@ function renderAfterRemote() {
   if (document.getElementById('panelFriend').classList.contains('active')) renderFriendTab();
   if (document.getElementById('panelSolo').classList.contains('active')) renderSoloTab();
   if (document.getElementById('stampModal').classList.contains('open')) renderStampModal();
+  renderTaScopePicker();
   renderSyncSection();
 }
 
@@ -4088,6 +4192,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 updateStreak(); renderStatus(); renderHome(); renderStudy(); renderWrong();
+renderTaScopePicker();
 initSyncOnLoad();
 </script>
 </body>
