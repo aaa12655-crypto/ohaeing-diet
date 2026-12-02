@@ -147,6 +147,7 @@ body.wide-view .modal-card { max-width: 540px; }
 .px-mini-btn.sky { background: var(--sky); color: var(--sky-txt, #111); }
 .px-mini-btn.matcha { background: var(--matcha); color: var(--matcha-txt, #111); }
 .px-mini-btn.coral { background: var(--coral); color: var(--coral-txt, #fff); }
+#maskNoneBtn.on { background: var(--sky) !important; color: var(--sky-txt, var(--ink)) !important; }
 #maskKoBtn.on { background: var(--matcha) !important; color: var(--matcha-txt, var(--ink)) !important; }
 
 .main-area { padding: 12px; flex: 1; }
@@ -210,7 +211,7 @@ body.wide-view .modal-card { max-width: 540px; }
   font-size: 12px;
   cursor: pointer;
 }
-.folder-chip.active { background: var(--butter); color: var(--butter-txt, var(--ink)); box-shadow: 2px 2px 0 var(--ink); }
+.folder-chip.active { background: var(--coral); color: var(--coral-txt, #fff); box-shadow: 2px 2px 0 var(--ink); }
 
 /* Slim Compact Word Item */
 .word-item {
@@ -254,22 +255,12 @@ body.wide-view .modal-card { max-width: 540px; }
   align-items: center;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  padding: 15px 6px 7px 8px;
+  padding: 10px 6px 7px 8px;
   margin-bottom: 6px;
   background: var(--card);
 }
 .study-en { font-weight: bold; font-size: calc(14px * var(--fs-scale)); white-space: nowrap; overflow: hidden; }
-.study-idx {
-  position: absolute; top: 2px; left: 6px;
-  font-size: 8.5px; font-weight: bold; line-height: 1;
-  padding: 1px 4px; border-radius: 4px;
-  border: 1px solid var(--ink);
-  letter-spacing: 0;
-}
-.study-idx.badge-sky { background: var(--sky); color: var(--sky-txt, var(--ink)); }
-.study-idx.badge-coral { background: var(--coral); color: var(--coral-txt, #fff); }
-.study-idx.badge-matcha { background: var(--matcha); color: var(--matcha-txt, var(--ink)); }
-.study-idx.badge-butter { background: var(--butter); color: var(--butter-txt, var(--ink)); }
+.study-idx { position: absolute; top: 2px; left: 6px; font-size: 8.5px; color: var(--muted); font-weight: normal; line-height: 1; letter-spacing: -0.3px; }
 .study-ko { font-size: calc(13px * var(--fs-scale)); word-break: keep-all; transition: color .2s; line-height: 1.35; }
 .study-act-btn {
   padding: 2px 5px !important;
@@ -1693,9 +1684,10 @@ function renderAllFolderRows() {
     titleEl.textContent = '📚 전체 단어집';
     bookRow.style.display = 'grid';
     folderRow.style.display = 'none';
-    bookRow.innerHTML = state.books.map(b => {
+    bookRow.innerHTML = state.books.map((b, idx) => {
       const cnt = state.folders.filter(f => f.bookId === b.id).length;
-      return `<button type="button" class="px-btn butter" style="padding:10px 8px;text-align:left;" onclick="enterBook('${b.id}')">${b.name}<div style="font-size:11px;color:var(--muted);margin-top:2px;">${cnt}개 Day</div></button>`;
+      const bCls = ['sky', 'coral', 'matcha'][idx % 3];
+      return `<button type="button" class="px-btn ${bCls}" style="padding:10px 8px;text-align:left;" onclick="enterBook('${b.id}')">${b.name}<div style="font-size:11px;opacity:0.82;margin-top:2px;">${cnt}개 Day</div></button>`;
     }).join('');
   } else {
     const curB = state.books.find(b => b.id === state.curBookId) || state.books[0];
@@ -2014,7 +2006,7 @@ function renderStudyInner() {
             </div>
           </div>
         ` : ''}
-        ${editMode ? '' : (() => { const badgeCls = ['sky', 'coral', 'matcha', 'butter'][idx % 4]; return `<span class="study-idx badge-${badgeCls}">${idx + 1}</span>`; })()}
+        ${editMode ? '' : `<span class="study-idx">${idx + 1}</span>`}
         <div class="study-en">${formatStudyEn(w.en)}</div>
         <div class="study-ko">${formatStudyKo(w.ko)}</div>
         <div style="display:flex;gap:2px;z-index:20;background:var(--card);margin-left:-3px;">
