@@ -485,6 +485,60 @@ html, body {
   font-weight: bold;
 }
 
+/* 🔍 전체 단어 검색 */
+.word-search-wrap { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.word-search-wrap .px-input { flex: 1; min-width: 0; }
+.search-result-card {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 8px 9px 7px;
+  margin-bottom: 6px;
+  background: #FFFFFF;
+}
+.search-result-en { font-weight: bold; font-size: calc(14px * var(--fs-scale, 1)); word-break: break-word; line-height: 1.25; }
+.search-result-ko { font-size: calc(12px * var(--fs-scale, 1)); color: #E03131; margin-top: 3px; line-height: 1.35; word-break: keep-all; }
+.search-badge {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 9px;
+  cursor: pointer;
+  max-width: 74%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.search-badge:active { transform: translate(1px, 1px); }
+.search-hit { animation: searchHitPulse 1.8s ease; }
+@keyframes searchHitPulse {
+  0%, 100% { background: #FFFFFF; }
+  12%, 62% { background: #FFF3B0; box-shadow: inset 0 0 0 3px #FFE066; }
+}
+.sync-code-chip {
+  border: 2px dashed var(--ink);
+  border-radius: 10px;
+  background: #FFF8E7;
+  padding: 9px 10px;
+  text-align: center;
+  font-size: calc(16px * var(--fs-scale, 1));
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 7px;
+  word-break: break-all;
+}
+.sync-choice-box {
+  border: 2px dashed #D92B2B;
+  border-radius: 10px;
+  background: #FFF6F6;
+  padding: 9px;
+  margin-top: 8px;
+}
+
 </style>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -551,10 +605,14 @@ html, body {
             <button type="button" class="px-mini-btn" id="openFolderMgrBtn" style="white-space:nowrap;">⚙️ 관리</button>
           </div>
         </div>
+        <div class="word-search-wrap">
+          <input type="text" class="px-input" id="wordSearchInput" placeholder="🔍 영어 또는 한글 뜻 검색..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" class="px-mini-btn" id="wordSearchClearBtn" style="display:none;padding:5px 9px;white-space:nowrap;">✕</button>
+        </div>
         <div id="bookListRow" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;"></div>
         <div class="folder-row" id="folderRow"></div>
 
-        <div class="switch-bar">
+        <div class="switch-bar" id="studySwitchBar">
           <button type="button" class="px-btn butter" id="modeListBtn">일직선 리스트</button>
           <button type="button" class="px-btn" id="modeCardBtn">플래시카드</button>
         </div>
@@ -568,7 +626,7 @@ html, body {
             <span class="color-dot" data-c="blue" style="background:#469BFF;"></span>
           </span>
         </div>
-        <div class="toolbar-row" style="justify-content:space-between;font-size:12px;">
+        <div class="toolbar-row" id="studyToolbarRow" style="justify-content:space-between;font-size:12px;">
           <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
             <label style="display:flex;align-items:center;gap:3px;cursor:pointer;"><input type="checkbox" id="onlyHardChk" /> 헷갈림만</label>
             <span id="homeStatsTxt" style="color:var(--muted);font-size:11px;white-space:nowrap;"></span>
@@ -590,6 +648,11 @@ html, body {
           <input type="number" id="inlineAddPos" class="px-input" placeholder="번호(끝)" min="1" style="width:68px;padding:6px 6px;font-size:12px;" />
           <button type="button" class="px-btn matcha" id="inlineAddWordBtn" style="padding:6px 11px;font-size:12px;">+ 추가</button>
         </div>
+      </div>
+
+      <div id="searchResultWrap" style="display:none;">
+        <div id="searchResultSummary" style="font-size:11px;color:var(--muted);margin:0 2px 7px;line-height:1.5;"></div>
+        <div id="searchResultList"></div>
       </div>
 
       <div class="study-list-wrap" id="studyListWrap">
@@ -925,6 +988,10 @@ html, body {
       <span>⚙️ 설정 및 백업</span>
       <button type="button" class="px-mini-btn" id="closeSettingsModal">X</button>
     </div>
+    <div style="margin-bottom:12px;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;background:#FFFDF6;">
+      <div style="font-size:12px;font-weight:bold;margin-bottom:6px;">📱 기기 연동 (폰 ↔ 아이패드)</div>
+      <div id="syncSectionBody"></div>
+    </div>
     <div style="margin-bottom:10px;">
       <div style="font-size:12px;margin-bottom:5px;">🧭 4번째 탭 화면 선택</div>
       <div style="display:flex;gap:6px;margin-bottom:10px;">
@@ -1016,7 +1083,11 @@ let state = (() => {
 })();
 let editMode = false;
 
-function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function save() {
+  if (state.syncCode && syncConnected && !syncApplyingRemote) state.syncUpdatedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  scheduleSyncPush();
+}
 
 function updateStreak() {
   const t = todayStr();
@@ -1512,6 +1583,7 @@ document.getElementById('togglePasteBoxBtn').onclick = () => {
   btn.textContent = open ? '펼치기' : '접기';
 };
 window.selectFolder = function(id) {
+  if (normSearch(searchQuery)) resetSearchUI();
   state.activeFolderId = id; fcIdx = 0;
   save(); renderHome(); renderStudy(); renderAllFolderRows();
 };
@@ -1735,7 +1807,7 @@ function fitStudyEnFonts() {
   });
 }
 
-function renderStudy() {
+function renderStudyInner() {
   renderAllFolderRows();
   const list = getStudyWords();
   const wrap = document.getElementById('studyListWrap');
@@ -1772,7 +1844,7 @@ function renderStudy() {
       return;
     }
     listView.innerHTML = list.map((w, idx) => `
-      <div class="study-row" style="position:relative;${editMode ? 'padding-top:32px;' : ''}">
+      <div class="study-row" data-word-id="${w.id}" style="position:relative;${editMode ? 'padding-top:32px;' : ''}">
         ${editMode ? `
           <div style="position:absolute;top:4px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:4px;">
             <span style="font-size:11px;font-weight:bold;color:var(--muted);">#${idx + 1}</span>
@@ -1824,6 +1896,176 @@ function renderStudy() {
     fcFilm.className = `fc-cellophane ${maskColor}`;
   }
 }
+
+/* 🔍 전체 폴더 · 전체 Day 단어 검색 */
+let searchQuery = '';
+let searchTimer = null;
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function normSearch(s) {
+  return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function getSearchResults(q) {
+  const nq = normSearch(q);
+  if (!nq) return [];
+  const fMap = new Map((state.folders || []).map(f => [f.id, f]));
+  const bMap = new Map((state.books || []).map(b => [b.id, b]));
+  const out = [];
+  (state.words || []).forEach(w => {
+    if (normSearch(w.en).includes(nq) || normSearch(w.ko).includes(nq)) {
+      const f = fMap.get(w.folderId);
+      const b = f ? bMap.get(f.bookId) : null;
+      out.push({ w, folderName: f ? f.name : '(삭제된 폴더)', bookName: b ? b.name : '' });
+    }
+  });
+  return out;
+}
+
+function renderSearchResults() {
+  const listEl = document.getElementById('searchResultList');
+  const sumEl = document.getElementById('searchResultSummary');
+  if (!listEl || !sumEl) return;
+  const q = normSearch(searchQuery);
+  if (!q) { listEl.innerHTML = ''; sumEl.innerHTML = ''; return; }
+  const res = getSearchResults(q);
+  if (!res.length) {
+    sumEl.innerHTML = `🔍 <b>${escHtml(searchQuery.trim())}</b> 검색 결과가 없어요. 철자를 조금만 넣어도 찾아드려요!`;
+    listEl.innerHTML = '';
+    return;
+  }
+  sumEl.innerHTML = `🔍 <b>${escHtml(searchQuery.trim())}</b> · 전체 폴더에서 <b>${res.length}개</b> 찾았어요! 배지를 누르면 그 폴더·Day로 이동해요.`;
+  listEl.innerHTML = res.map(r => {
+    const badge = [r.bookName, r.folderName].filter(Boolean).join(' › ');
+    return `
+      <div class="search-result-card" data-wid="${r.w.id}" data-fid="${r.w.folderId}">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+          <div style="min-width:0;flex:1;">
+            <div class="search-result-en">${formatStudyEn(r.w.en)}</div>
+            <div class="search-result-ko">${formatStudyKo(r.w.ko)}</div>
+          </div>
+          <div style="display:flex;gap:3px;flex-shrink:0;">
+            <button type="button" class="px-mini-btn study-act-btn" data-act="speak">🔊</button>
+            <button type="button" class="px-mini-btn study-act-btn ${r.w.status === 'hard' ? 'on' : ''}" data-act="hard">🔥</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;">
+          <button type="button" class="search-badge" data-act="jump" title="이 폴더·Day로 이동">📚 ${escHtml(badge)}</button>
+          <button type="button" class="px-mini-btn" data-act="jump" style="padding:3px 9px;font-size:11px;white-space:nowrap;">이동 ›</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function refreshSearchView() {
+  const resWrap = document.getElementById('searchResultWrap');
+  if (!resWrap) return;
+  const active = !!normSearch(searchQuery);
+  const swBar = document.getElementById('studySwitchBar');
+  const toolRow = document.getElementById('studyToolbarRow');
+  if (!active) {
+    resWrap.style.display = 'none';
+    document.getElementById('searchResultList').innerHTML = '';
+    if (swBar) swBar.style.display = '';
+    if (toolRow) toolRow.style.display = '';
+    return;
+  }
+  if (swBar) swBar.style.display = 'none';
+  if (toolRow) toolRow.style.display = 'none';
+  document.getElementById('cellophaneBar').style.display = 'none';
+  document.getElementById('studyListWrap').style.display = 'none';
+  document.getElementById('studyCardView').style.display = 'none';
+  const cf = document.getElementById('colCellophane');
+  if (cf) cf.style.display = 'none';
+  document.querySelectorAll('#studyListView .study-ko').forEach(el => { el.style.opacity = ''; el.style.clipPath = ''; el.style.color = ''; });
+  resWrap.style.display = 'block';
+  renderSearchResults();
+}
+
+function renderStudy() {
+  renderStudyInner();
+  refreshSearchView();
+}
+
+function resetSearchUI() {
+  searchQuery = '';
+  clearTimeout(searchTimer);
+  const inp = document.getElementById('wordSearchInput');
+  if (inp) inp.value = '';
+  const clr = document.getElementById('wordSearchClearBtn');
+  if (clr) clr.style.display = 'none';
+  const resWrap = document.getElementById('searchResultWrap');
+  if (resWrap) resWrap.style.display = 'none';
+}
+
+function clearWordSearch() {
+  resetSearchUI();
+  renderStudy();
+  const inp = document.getElementById('wordSearchInput');
+  if (inp) inp.focus();
+}
+
+function jumpToSearchWord(folderId, wordId) {
+  const f = (state.folders || []).find(x => x.id === folderId);
+  if (!f) return alert('이 폴더는 사라졌어요!');
+  state.curBookId = f.bookId || state.books[0].id;
+  state.activeFolderId = f.id;
+  fcIdx = 0;
+  resetSearchUI();
+  save();
+  renderHome();
+  renderAllFolderRows();
+  setTimeout(() => {
+    const row = document.querySelector(`#studyListView .study-row[data-word-id="${wordId}"]`);
+    if (!row) return;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.add('search-hit');
+    setTimeout(() => row.classList.remove('search-hit'), 1900);
+  }, 90);
+}
+
+(function initWordSearch() {
+  const inp = document.getElementById('wordSearchInput');
+  const clr = document.getElementById('wordSearchClearBtn');
+  if (!inp || !clr) return;
+  inp.addEventListener('input', () => {
+    searchQuery = inp.value;
+    clr.style.display = searchQuery.trim() ? 'block' : 'none';
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(refreshSearchView, 90);
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); clearWordSearch(); }
+  });
+  clr.onclick = clearWordSearch;
+  const listEl = document.getElementById('searchResultList');
+  if (listEl) listEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const card = btn.closest('.search-result-card');
+    if (!card) return;
+    const w = (state.words || []).find(x => x.id === card.dataset.wid);
+    if (!w) return;
+    const act = btn.dataset.act;
+    if (act === 'speak') { speakWord(w.en); return; }
+    if (act === 'hard') {
+      w.status = w.status === 'hard' ? 'none' : 'hard';
+      save();
+      btn.classList.toggle('on', w.status === 'hard');
+      if (w.folderId === state.activeFolderId) {
+        const inFolder = (state.words || []).filter(x => x.folderId === state.activeFolderId);
+        const statsEl = document.getElementById('homeStatsTxt');
+        if (statsEl) statsEl.textContent = `${inFolder.length}단어 · 🔥${inFolder.filter(x => x.status === 'hard').length}`;
+      }
+      return;
+    }
+    if (act === 'jump') jumpToSearchWord(card.dataset.fid, card.dataset.wid);
+  });
+})();
 
 /* Draggable Column Cellophane Sheet */
 const colFilm = document.getElementById('colCellophane');
@@ -3507,11 +3749,12 @@ document.getElementById('startTaBtn').onclick = () => {
 document.getElementById('quitTaBtn').onclick = () => stopTimeAttack(false);
 
 document.getElementById('hardRefreshBtn').onclick = () => {
+  if (state.syncCode) { clearTimeout(syncPushTimer); pushSyncToCloud(); }
   const u = new URL(location.href);
   u.searchParams.set('v', Date.now());
-  location.replace(u.toString());
+  setTimeout(() => location.replace(u.toString()), 350);
 };
-document.getElementById('openSettingsBtn').onclick = () => { renderVocaFontGrid(); renderVocaThemeGrid(); renderFsLsButtons(); applyFourthTabMode(); document.getElementById('settingsModal').classList.add('open'); };
+document.getElementById('openSettingsBtn').onclick = () => { renderVocaFontGrid(); renderVocaThemeGrid(); renderFsLsButtons(); applyFourthTabMode(); renderSyncSection(); document.getElementById('settingsModal').classList.add('open'); };
 document.getElementById('closeSettingsModal').onclick = () => document.getElementById('settingsModal').classList.remove('open');
 document.getElementById('exportJsonBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -3539,7 +3782,313 @@ function switchTab(name) {
 }
 document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchTab(btn.dataset.tab); });
 
+/* ===== 📱 기기 연동 (동기화 코드 + Firebase RTDB) ===== */
+var SYNC_ROOT = 'voca_sync';
+var syncConnected = false;      // 앱 로드 직후 클라우드 확인이 끝나야 true (그 전 저장은 밀어내지 않음)
+var syncApplyingRemote = false; // 클라우드 데이터를 적용하는 중에는 다시 올리지 않음
+var syncPushTimer = null;
+var syncBusy = false;
+var syncPendingPush = false;
+
+function syncUrl(code) {
+  return `${FB_URL}/${SYNC_ROOT}/${encodeURIComponent(String(code || state.syncCode || '').toUpperCase())}.json`;
+}
+
+function sanitizeSyncCode(raw) {
+  const s = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_\-]/g, '');
+  return (s.length >= 4 && s.length <= 20) ? s : '';
+}
+
+function makeSyncCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function fmtSyncTime(ts) {
+  if (!ts) return '아직 없음';
+  const d = new Date(Number(ts));
+  if (isNaN(d.getTime())) return '아직 없음';
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function syncDataPayload() {
+  const data = { ...state };
+  delete data.syncCode; delete data.syncLastSync; delete data.syncUpdatedAt;
+  return { updatedAt: state.syncUpdatedAt || Date.now(), data };
+}
+
+function isLocalDataEmpty() {
+  const demoIds = ['w1', 'w2', 'w3'];
+  const words = state.words || [];
+  const onlyDemo = words.length === 0 || (words.length <= 3 && words.every(w => demoIds.includes(w.id)));
+  const folders = state.folders || [];
+  const noExtraFolder = folders.length <= 1 && (!folders[0] || folders[0].name === 'Day 1');
+  const noLogs = !((state.quizLogs || []).length) && !((state.wrongLogs || []).length)
+    && !((state.stamps || []).length) && !Object.keys(state.wrongByDate || {}).length;
+  return onlyDemo && noExtraFolder && noLogs;
+}
+
+async function fetchCloudData(code) {
+  const res = await fetch(`${syncUrl(code)}?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const j = await res.json();
+  return (j && j.data) ? j : null;
+}
+
+async function pushSyncToCloud() {
+  if (!state.syncCode) return false;
+  try {
+    const payload = syncDataPayload();
+    const res = await fetch(syncUrl(), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    state.syncLastSync = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    renderSyncSection();
+    return true;
+  } catch (e) {
+    const t = document.getElementById('syncStatusTxt');
+    if (t) t.innerHTML = '⚠️ 클라우드 저장 실패 · 인터넷 연결을 확인해 주세요.';
+    return false;
+  }
+}
+
+function scheduleSyncPush() {
+  if (!state.syncCode || !syncConnected || syncApplyingRemote) return;
+  syncPendingPush = true;
+  clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(() => { syncPendingPush = false; pushSyncToCloud(); }, 800);
+}
+
+function applyCloudData(cloud) {
+  if (!cloud || !cloud.data) return false;
+  clearTimeout(syncPushTimer);
+  syncPendingPush = false;
+  const keepCode = state.syncCode;
+  syncApplyingRemote = true;
+  state = { ...defaultState(), ...cloud.data };
+  state.syncCode = keepCode;
+  state.syncLastSync = Date.now();
+  state.syncUpdatedAt = cloud.updatedAt || Date.now();
+  ensureBookState();
+  if (!state.activeFolderId || !(state.folders || []).some(f => f.id === state.activeFolderId)) {
+    state.activeFolderId = (state.folders[0] || {}).id || 'f1';
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  syncApplyingRemote = false;
+  renderAfterRemote();
+  return true;
+}
+
+function renderAfterRemote() {
+  ensureBookState();
+  renderStatus();
+  renderHome();
+  renderStudy();
+  renderWrong();
+  applyFourthTabMode();
+  if (document.getElementById('panelFriend').classList.contains('active')) renderFriendTab();
+  if (document.getElementById('panelSolo').classList.contains('active')) renderSoloTab();
+  if (document.getElementById('stampModal').classList.contains('open')) renderStampModal();
+  renderSyncSection();
+}
+
+async function checkCloudSync(opts) {
+  opts = opts || {};
+  if (!state.syncCode) return 'none';
+  if (syncBusy) return 'busy';
+  syncBusy = true;
+  let result = 'same';
+  try {
+    const cloud = await fetchCloudData(state.syncCode);
+    const cTs = (cloud && cloud.updatedAt) || 0;
+    const lTs = state.syncUpdatedAt || 0;
+    if (cloud && cTs > lTs + 800) {
+      applyCloudData(cloud);
+      result = 'pulled';
+    } else if (!cloud || lTs > cTs + 800 || syncPendingPush) {
+      const ok = await pushSyncToCloud();
+      result = ok ? 'pushed' : 'error';
+    }
+  } catch (e) {
+    result = 'error';
+  } finally {
+    syncBusy = false;
+    syncConnected = true;
+  }
+  if (opts.manual) {
+    const msg = result === 'pulled' ? '📥 다른 기기의 최신 데이터를 불러왔어요!'
+      : result === 'pushed' ? '📤 이 기기 데이터를 클라우드에 저장했어요!'
+      : result === 'error' ? '⚠️ 클라우드에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'
+      : '✅ 이미 최신 상태예요!';
+    alert(msg);
+  }
+  return result;
+}
+
+async function copySyncCode() {
+  const code = state.syncCode || '';
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+      alert(`📋 동기화 코드 [${code}] 복사했어요!\n다른 기기 설정 → 📱 기기 연동에 붙여넣어 주세요.`);
+    } else {
+      throw new Error('clipboard unavailable');
+    }
+  } catch (e) {
+    prompt('아래 코드를 복사해서 다른 기기의 📱 기기 연동에 입력해 주세요:', code);
+  }
+}
+
+function disconnectSync() {
+  if (!confirm('기기 연동을 해제할까요?\n이 기기의 단어장은 그대로 남고 자동 저장만 멈춰요.\n(클라우드에 저장된 데이터는 지우지 않아요)')) return;
+  clearTimeout(syncPushTimer);
+  syncPendingPush = false;
+  delete state.syncCode; delete state.syncLastSync; delete state.syncUpdatedAt;
+  save();
+  renderSyncSection();
+  alert('연결을 해제했어요. 같은 코드를 다시 넣으면 언제든 이어집니다.');
+}
+
+function showSyncChoice(code, cloud, cloudWords) {
+  const box = document.getElementById('syncChoiceBox');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="sync-choice-box">
+      <div style="font-size:12px;font-weight:bold;color:#C92A2A;margin-bottom:4px;">⚠️ 이 코드에는 이미 다른 기기 데이터가 있어요</div>
+      <div style="font-size:11px;color:#444;line-height:1.55;margin-bottom:8px;">
+        코드 <b>${escHtml(code)}</b> · 단어 <b>${cloudWords}개</b><br>
+        마지막 저장: ${fmtSyncTime(cloud.updatedAt)}<br>
+        지금 이 기기 단어: <b>${(state.words || []).length}개</b><br>
+        어느 쪽 데이터를 쓸지 골라 주세요.
+      </div>
+      <button type="button" class="px-btn sky" id="syncPullBtn" style="width:100%;font-size:12px;padding:8px;margin-bottom:6px;">📥 다른 기기(클라우드) 데이터 불러오기</button>
+      <button type="button" class="px-btn butter" id="syncOverwriteBtn" style="width:100%;font-size:12px;padding:8px;margin-bottom:6px;">📤 현재 기기 데이터로 덮어쓰기</button>
+      <button type="button" class="px-mini-btn" id="syncCancelChoiceBtn" style="width:100%;padding:6px;">취소</button>
+    </div>`;
+  document.getElementById('syncPullBtn').onclick = () => {
+    if (!confirm('다른 기기(클라우드) 데이터를 이 기기로 불러올까요?\n지금 이 기기의 단어장은 클라우드 내용으로 바뀌어요.\n필요하면 설정 맨 아래 💾 JSON 백업을 먼저 받아 두세요.')) return;
+    state.syncCode = code;
+    syncConnected = true;
+    applyCloudData(cloud);
+    box.innerHTML = '';
+    renderSyncSection();
+    alert('📥 다른 기기 데이터를 불러왔어요!');
+  };
+  document.getElementById('syncOverwriteBtn').onclick = async () => {
+    if (!confirm(`현재 기기 데이터(단어 ${(state.words || []).length}개)로 클라우드를 덮어쓸까요?\n다른 기기에 있던 데이터는 사라져요.`)) return;
+    state.syncCode = code;
+    state.syncUpdatedAt = Date.now();
+    syncConnected = true;
+    box.innerHTML = '';
+    await pushSyncToCloud();
+    renderSyncSection();
+    alert('📤 현재 기기 데이터로 저장했어요! 다른 기기에서 새로고침하면 그 데이터가 보여요.');
+  };
+  document.getElementById('syncCancelChoiceBtn').onclick = () => { box.innerHTML = ''; };
+}
+
+async function connectSyncCodeFromInput() {
+  const inp = document.getElementById('syncCodeInput');
+  if (!inp) return;
+  const code = sanitizeSyncCode(inp.value);
+  if (!code) return alert('동기화 코드는 영문·숫자 4~20자로 입력해 주세요!\n(예: YB2026 또는 ABCD1234)');
+  const btn = document.getElementById('syncConnectBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '확인 중...'; }
+  let cloud = null, err = null;
+  try { cloud = await fetchCloudData(code); } catch (e) { err = e; }
+  if (btn) { btn.disabled = false; btn.textContent = '연결'; }
+  if (err) return alert('클라우드에 연결하지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+
+  if (!cloud) {
+    if (!confirm(`새 동기화 코드 [${code}]로 연결할까요?\n지금 이 기기의 단어장이 클라우드에 올라가고,\n다른 기기에서 같은 코드를 넣으면 그대로 이어져요.`)) return;
+    state.syncCode = code;
+    state.syncUpdatedAt = Date.now();
+    syncConnected = true;
+    save();
+    const ok = await pushSyncToCloud();
+    renderSyncSection();
+    if (ok) alert(`✅ [${code}] 코드로 연결했어요!\n아이패드 설정 → 📱 기기 연동에 같은 코드를 넣어 주세요.`);
+    return;
+  }
+
+  const cloudWords = (cloud.data.words || []).length;
+  if (isLocalDataEmpty()) {
+    state.syncCode = code;
+    syncConnected = true;
+    applyCloudData(cloud);
+    renderSyncSection();
+    alert(`📥 이 기기가 비어 있어서 다른 기기 데이터(단어 ${cloudWords}개)를 그대로 불러왔어요!`);
+    return;
+  }
+  showSyncChoice(code, cloud, cloudWords);
+}
+
+function renderSyncSection() {
+  const box = document.getElementById('syncSectionBody');
+  if (!box) return;
+  if (!state.syncCode) {
+    box.innerHTML = `
+      <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:7px;">
+        폰과 아이패드에 <b>같은 코드</b>를 넣으면 단어장·오답노트·레벨·설정이 자동으로 맞춰져요.<br>
+        처음이면 🎲로 새 코드를 만들고, 다른 기기에서는 그 코드를 그대로 입력해 주세요.
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" class="px-input" id="syncCodeInput" placeholder="동기화 코드 (4~20자)" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px;" />
+        <button type="button" class="px-mini-btn" id="syncGenCodeBtn" style="padding:6px 9px;white-space:nowrap;">🎲 새 코드</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button type="button" class="px-btn sky" id="syncConnectBtn" style="flex:1;font-size:12px;padding:7px;">연결</button>
+      </div>
+      <div id="syncChoiceBox"></div>
+      <div id="syncStatusTxt" style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.45;"></div>`;
+    document.getElementById('syncGenCodeBtn').onclick = () => {
+      const el = document.getElementById('syncCodeInput');
+      el.value = makeSyncCode();
+      el.focus();
+    };
+    document.getElementById('syncConnectBtn').onclick = connectSyncCodeFromInput;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="sync-code-chip">SYNC CODE · ${escHtml(state.syncCode)}</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button type="button" class="px-mini-btn" id="syncCopyBtn" style="flex:1;padding:6px 4px;font-size:11px;">📋 코드 복사</button>
+      <button type="button" class="px-btn matcha" id="syncNowBtn" style="flex:1;padding:6px;font-size:11px;">🔄 지금 동기화</button>
+      <button type="button" class="px-mini-btn" id="syncDisconnectBtn" style="flex:1;padding:6px 4px;font-size:11px;color:#C92A2A;">연결 해제</button>
+    </div>
+    <div id="syncStatusTxt" style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.45;">
+      마지막 동기화: <b>${fmtSyncTime(state.syncLastSync)}</b><br>
+      이 코드를 아는 사람만 단어장을 열 수 있으니 아무에게나 알려주지 마세요.
+    </div>`;
+  document.getElementById('syncCopyBtn').onclick = copySyncCode;
+  document.getElementById('syncNowBtn').onclick = async () => {
+    const t = document.getElementById('syncStatusTxt');
+    if (t) t.textContent = '🔄 동기화 중...';
+    await checkCloudSync({ manual: true });
+    renderSyncSection();
+  };
+  document.getElementById('syncDisconnectBtn').onclick = disconnectSync;
+}
+
+function initSyncOnLoad() {
+  if (!state.syncCode) { syncConnected = true; return; }
+  checkCloudSync({ silent: true });
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.syncCode) checkCloudSync({ silent: true });
+});
+
 updateStreak(); renderStatus(); renderHome(); renderStudy(); renderWrong();
+initSyncOnLoad();
 </script>
 </body>
 </html>
