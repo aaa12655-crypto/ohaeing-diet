@@ -1336,7 +1336,11 @@ function relLum(hex) {
 function textOnTone(hex, inkTxt) {
   const l = relLum(hex);
   if (isNaN(l)) return inkTxt || '#111111';
-  return l < 0.18 ? '#FFFFFF' : (inkTxt || '#111111');
+  const ink = inkTxt || '#111111';
+  const inkL = relLum(ink);
+  const cWhite = 1.05 / (l + 0.05);
+  const cInk = isNaN(inkL) ? 21 : (Math.max(l, inkL) + 0.05) / (Math.min(l, inkL) + 0.05);
+  return cWhite > cInk ? '#FFFFFF' : ink;
 }
 
 function mixHex(a, b, t) {
