@@ -479,6 +479,13 @@ body.in-quiz .tabbar{ display:none; }
       .filter(function(x){ return x.a !== null; })
       .sort(function(x,y){ return x.a - y.a || y.s.seen - x.s.seen; })
       .slice(0,3);
+    if(weak.length < 3){
+      TYPES.forEach(function(t){
+        if(weak.length >= 3) return;
+        if(weak.some(function(x){ return x.t.k === t.k; })) return;
+        weak.push({t: t, s: stats.byType[t.k] || {seen:0,correct:0,ms:0}, a: null});
+      });
+    }
     var wl = $('weakList');
     wl.innerHTML = '';
     if(!weak.length){
@@ -488,7 +495,7 @@ body.in-quiz .tabbar{ display:none; }
         var row = el('div', 'weak-item');
         row.appendChild(el('span', 'weak-rank', String(i+1)));
         row.appendChild(el('span', 'weak-name', emojiOf(x.t.k) + ' ' + x.t.name));
-        row.appendChild(el('span', 'weak-acc', x.a + '% · ' + x.s.seen + '문제'));
+        row.appendChild(el('span', 'weak-acc', x.a === null ? '미응시' : (x.a + '% · ' + x.s.seen + '문제')));
         wl.appendChild(row);
       });
     }
