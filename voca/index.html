@@ -30,7 +30,10 @@
 
 :root {
   --bg: #FAF6EE;
+  --bar: #FFFDF9;
   --card: #FFFFFF;
+  --card-soft: #FFFDF9;
+  --bar-soft: #F4EFE4;
   --ink: #222222;
   --muted: #78716C;
   --coral: #FF7B7B;
@@ -78,7 +81,7 @@ body.wide-view .modal-card { max-width: 540px; }
 
 /* Top Game Status Bar — Clean, No Box Around Avatar */
 .status-bar {
-  background: #FFFDF9;
+  background: var(--bar);
   border-bottom: 3px solid var(--ink);
   padding: 10px 12px;
   position: sticky; top: 0; z-index: 30;
@@ -112,7 +115,7 @@ body.wide-view .modal-card { max-width: 540px; }
 .exp-wrap { display: flex; align-items: center; gap: 6px; }
 .exp-battery {
   flex: 1; height: 12px;
-  background: #F1ECE1;
+  background: var(--bar-soft);
   border: 2px solid var(--ink);
   border-radius: 5px;
   overflow: hidden;
@@ -180,7 +183,7 @@ body.wide-view .modal-card { max-width: 540px; }
   padding: 8px 10px;
   font-family: inherit;
   font-size: calc(13px * var(--fs-scale));
-  background: #FFFDF9;
+  background: var(--card-soft);
   color: var(--ink);
   outline: none;
 }
@@ -191,7 +194,7 @@ body.wide-view .modal-card { max-width: 540px; }
 .folder-chip {
   flex-shrink: 0;
   border: 2px solid var(--ink);
-  background: #F4EFE4;
+  background: var(--bar-soft);
   border-radius: 10px;
   padding: 5px 10px;
   font-family: inherit;
@@ -207,7 +210,7 @@ body.wide-view .modal-card { max-width: 540px; }
   border-radius: 10px;
   padding: 7px 10px;
   margin-bottom: 6px;
-  background: #FFFDF9;
+  background: var(--card);
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .word-en { font-size: calc(15px * var(--fs-scale)); font-weight: bold; }
@@ -244,7 +247,7 @@ body.wide-view .modal-card { max-width: 540px; }
   border-radius: 10px;
   padding: 10px 6px 7px 8px;
   margin-bottom: 6px;
-  background: #FFFFFF;
+  background: var(--card);
 }
 .study-en { font-weight: bold; font-size: calc(14px * var(--fs-scale)); white-space: nowrap; overflow: hidden; }
 .study-idx { position: absolute; top: 2px; left: 6px; font-size: 8.5px; color: var(--muted); font-weight: normal; line-height: 1; letter-spacing: -0.3px; }
@@ -271,7 +274,7 @@ body.wide-view .modal-card { max-width: 540px; }
   top: 0; height: 100%;
   width: 41%;
   border-radius: 10px;
-  border: 2px solid #222222;
+  border: 2px solid var(--ink);
   box-shadow: inset 2px 2px 0 rgba(255,255,255,0.35), 2px 2px 0 rgba(0,0,0,0.12);
   touch-action: none;
   cursor: grab;
@@ -284,11 +287,11 @@ body.wide-view .modal-card { max-width: 540px; }
 .col-cellophane::before {
   content: '↔ ↕ 밀어서 확인';
   background: rgba(255,255,255,0.95);
-  border: 1.5px solid #222222;
+  border: 1.5px solid var(--ink);
   border-radius: 8px;
   padding: 2px 7px;
   font-size: 10px;
-  color: #222222;
+  color: var(--ink);
   position: relative;
   z-index: 2;
 }
@@ -312,7 +315,7 @@ body.wide-view .modal-card { max-width: 540px; }
   min-height: 230px;
   border: 3px solid var(--ink);
   border-radius: 16px;
-  background: #FFFFFF;
+  background: var(--card);
   box-shadow: 4px 4px 0 var(--ink);
   padding: 18px 16px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -341,14 +344,14 @@ body.wide-view .modal-card { max-width: 540px; }
 
 /* Monster Quiz */
 .monster-stage {
-  background: linear-gradient(180deg, #E5F3FF 0%, #FFFDF9 100%);
+  background: linear-gradient(180deg, var(--sky-soft) 0%, var(--card-soft) 100%);
   border: 2.5px solid var(--ink);
   border-radius: 14px;
   padding: 12px;
   text-align: center;
   margin-bottom: 10px;
 }
-.hp-bar { height: 16px; background: #EEE; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; margin: 6px 0; }
+.hp-bar { height: 16px; background: var(--bar-soft); border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; margin: 6px 0; }
 .hp-fill { height: 100%; background: var(--coral); transition: width .3s; }
 .combo-pill { display: inline-block; background: var(--butter); border: 2px solid var(--ink); border-radius: 8px; padding: 2px 8px; font-size: 12px; }
 .quiz-opt { width: 100%; text-align: left; margin-bottom: 7px; padding: 10px 12px; }
@@ -356,7 +359,7 @@ body.wide-view .modal-card { max-width: 540px; }
 .quiz-opt.no { background: var(--coral-soft); }
 
 /* Receipt */
-.receipt-box { background: #FFFFFF; border: 2.5px solid var(--ink); padding: 16px 14px; box-shadow: 3px 3px 0 var(--ink); }
+.receipt-box { background: var(--card); border: 2.5px solid var(--ink); padding: 16px 14px; box-shadow: 3px 3px 0 var(--ink); }
 .receipt-zig {
   height: 10px;
   background: linear-gradient(135deg, var(--ink) 25%, transparent 25%) -5px 0, linear-gradient(225deg, var(--ink) 25%, transparent 25%) -5px 0;
@@ -371,13 +374,13 @@ body.wide-view .modal-card { max-width: 540px; }
 .bottom-nav {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 480px;
-  background: #FFFDF9;
+  background: var(--bar);
   border-top: 3px solid var(--ink); border-left: 3px solid var(--ink); border-right: 3px solid var(--ink);
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 6px; padding: 8px 10px 12px; z-index: 40;
 }
 .nav-btn {
-  border: 2px solid var(--ink); background: #F4EFE4; border-radius: 10px;
+  border: 2px solid var(--ink); background: var(--bar-soft); border-radius: 10px;
   padding: 7px 4px; font-family: inherit; font-size: 12px; cursor: pointer; text-align: center;
 }
 .nav-btn.active { background: var(--butter); box-shadow: 2px 2px 0 var(--ink); }
@@ -389,7 +392,7 @@ body.wide-view .modal-card { max-width: 540px; }
 .modal-bg.open { display: flex; }
 .modal-card {
   width: 100%; max-width: 430px; max-height: 85dvh; overflow-y: auto;
-  background: #FFFFFF; border: 3px solid var(--ink); border-radius: 16px;
+  background: var(--bar); border: 3px solid var(--ink); border-radius: 16px;
   padding: 14px; box-shadow: 4px 4px 0 var(--ink);
 }
 .modal-head {
@@ -409,10 +412,10 @@ body.wide-view .modal-card { max-width: 540px; }
 /* 1번 픽셀 스프링 오답노트 */
 .spring-note-wrap {
   position: relative;
-  background-color: #FAF6EE;
-  background-image: linear-gradient(to right, #EFE8DA 1px, transparent 1px), linear-gradient(to bottom, #EFE8DA 1px, transparent 1px);
+  background-color: var(--card-soft);
+  background-image: linear-gradient(to right, var(--bar-soft) 1px, transparent 1px), linear-gradient(to bottom, var(--bar-soft) 1px, transparent 1px);
   background-size: 20px 20px;
-  border: 2.5px solid #222;
+  border: 2.5px solid var(--ink);
   border-radius: 14px;
   padding: 26px 12px 14px;
   margin-top: 10px;
@@ -431,7 +434,7 @@ body.wide-view .modal-card { max-width: 540px; }
   width: 10px;
   height: 22px;
   background: #FF7B7B;
-  border: 2px solid #222;
+  border: 2px solid var(--ink);
   border-radius: 5px;
 }
 .wrong-grid-2col {
@@ -441,8 +444,8 @@ body.wide-view .modal-card { max-width: 540px; }
   margin-top: 10px;
 }
 .wrong-grid-card {
-  background: #FFFFFF;
-  border: 2px solid #222;
+  background: var(--card);
+  border: 2px solid var(--ink);
   border-radius: 10px;
   padding: 8px 9px;
   min-width: 0;
@@ -450,7 +453,7 @@ body.wide-view .modal-card { max-width: 540px; }
 .wrong-grid-en {
   font-weight: bold;
   font-size: calc(13px * var(--fs-scale, 1));
-  color: #222;
+  color: var(--ink);
   word-break: break-word;
 }
 .wrong-grid-ko {
@@ -465,8 +468,8 @@ body.wide-view .modal-card { max-width: 540px; }
   justify-content: space-between;
   align-items: center;
   padding: 9px 10px;
-  background: #FFFDF9;
-  border: 2px solid #222;
+  background: var(--card-soft);
+  border: 2px solid var(--ink);
   border-radius: 10px;
   margin-bottom: 6px;
   cursor: pointer;
@@ -478,12 +481,12 @@ body.wide-view .modal-card { max-width: 540px; }
   margin-top: 10px;
 }
 .stamp-cell {
-  border: 1.5px solid #222;
+  border: 1.5px solid var(--ink);
   border-radius: 8px;
   padding: 6px 2px;
   text-align: center;
   font-size: 11px;
-  background: #FFFDF9;
+  background: var(--card-soft);
 }
 .stamp-cell.stamped {
   background: #FFE5E5;
@@ -499,7 +502,7 @@ body.wide-view .modal-card { max-width: 540px; }
   border-radius: 10px;
   padding: 8px 9px 7px;
   margin-bottom: 6px;
-  background: #FFFFFF;
+  background: var(--card);
 }
 .search-result-en { font-weight: bold; font-size: calc(14px * var(--fs-scale, 1)); word-break: break-word; line-height: 1.25; }
 .search-result-ko { font-size: calc(12px * var(--fs-scale, 1)); color: #E03131; margin-top: 3px; line-height: 1.35; word-break: keep-all; }
@@ -522,13 +525,13 @@ body.wide-view .modal-card { max-width: 540px; }
 .search-badge:active { transform: translate(1px, 1px); }
 .search-hit { animation: searchHitPulse 1.8s ease; }
 @keyframes searchHitPulse {
-  0%, 100% { background: #FFFFFF; }
+  0%, 100% { background: var(--card); }
   12%, 62% { background: #FFF3B0; box-shadow: inset 0 0 0 3px #FFE066; }
 }
 .sync-code-chip {
   border: 2px dashed var(--ink);
   border-radius: 10px;
-  background: #FFF8E7;
+  background: var(--card-soft);
   padding: 9px 10px;
   text-align: center;
   font-size: calc(16px * var(--fs-scale, 1));
@@ -646,7 +649,7 @@ body.wide-view .modal-card { max-width: 540px; }
         </div>
       </div>
 
-      <div id="editAddInlineBox" class="px-card" style="display:none;padding:9px 10px;background:#FFFDF6;border-style:dashed;">
+      <div id="editAddInlineBox" class="px-card" style="display:none;padding:9px 10px;background:var(--card-soft);border-style:dashed;">
         <div style="font-size:12px;font-weight:bold;margin-bottom:6px;">✏️ 편집 모드 · 빠진 단어 바로 추가 / 순서 이동</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <input type="text" id="inlineAddEn" class="px-input" placeholder="영단어 (예: renewal)" style="flex:1.1;min-width:95px;padding:6px 8px;font-size:12px;" />
@@ -997,7 +1000,7 @@ body.wide-view .modal-card { max-width: 540px; }
   <div class="modal-bg" id="lvHelpModal">
     <div class="modal-card" style="max-height:84vh;overflow-y:auto;">
       <div class="sec-title"><span>🌱 레벨 & 포인트 안내</span><button type="button" class="px-mini-btn" onclick="document.getElementById('lvHelpModal').classList.remove('open')">닫기</button></div>
-      <div id="lvHelpCurrent" style="background:#FFF8E7;border:2px solid #222;border-radius:10px;padding:10px;font-size:12px;margin-bottom:10px;"></div>
+      <div id="lvHelpCurrent" style="background:var(--card-soft);border:2px solid var(--ink);border-radius:10px;padding:10px;font-size:12px;margin-bottom:10px;"></div>
       <div style="font-size:12px;font-weight:bold;margin-bottom:4px;">⚡ 경험치(EXP) 규칙</div>
       <div style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px;">
         • 하루 출석 도장: <b>+10 P</b> (연속 공부 시 <b>+5 P</b> 더!)<br>
@@ -1050,7 +1053,7 @@ body.wide-view .modal-card { max-width: 540px; }
         <button type="button" class="px-btn" id="viewModeWideBtn" onclick="setViewMode('wide')" style="flex:1;font-size:12px;padding:7px 4px;">💻 PC·아이패드 (760px)</button>
       </div>
     </div>
-    <div style="margin-bottom:12px;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;background:#FFFDF6;">
+    <div style="margin-bottom:12px;border:2px solid var(--ink);border-radius:12px;padding:9px 10px;background:var(--card-soft);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <div style="font-size:12px;font-weight:bold;display:flex;align-items:center;gap:5px;min-width:0;">
           <span>📱 기기 연동 (폰 ↔ 아이패드)</span>
@@ -1225,8 +1228,8 @@ function renderStampModal() {
     const stamped = set.has(ds);
     const isToday = ds === t;
     return `
-      <div style="border:${isToday ? '2.5px solid #222' : '2px solid #222'};border-radius:10px;padding:6px 2px;text-align:center;background:${isToday ? '#FFF3B0' : '#FFF'};">
-        <div style="font-size:10px;color:${isToday ? '#222' : 'var(--muted)'};font-weight:bold;">${nm}</div>
+      <div style="border:${isToday ? '2.5px solid var(--ink)' : '2px solid var(--ink)'};border-radius:10px;padding:6px 2px;text-align:center;background:${isToday ? '#FFF3B0' : 'var(--card)'};">
+        <div style="font-size:10px;color:${isToday ? 'var(--ink)' : 'var(--muted)'};font-weight:bold;">${nm}</div>
         <div style="font-size:10px;color:var(--muted);margin:1px 0 3px;">${d.getDate()}</div>
         <div style="height:38px;display:flex;align-items:center;justify-content:center;">
           ${stamped ? '<span style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:2.5px solid #D92B2B;box-shadow:inset 0 0 0 1.5px #D92B2B;background:#FFEEEE;color:#D92B2B;font-size:11px;font-weight:900;letter-spacing:-0.5px;">완료</span>' : ''}
@@ -1286,7 +1289,23 @@ function renderStatus() {
   document.documentElement.style.setProperty('--sky', vt.sky);
   document.documentElement.style.setProperty('--matcha', vt.matcha);
   document.documentElement.style.setProperty('--coral', vt.coral);
+  document.documentElement.style.setProperty('--bar', vt.bar || '#FFFDF9');
+  document.documentElement.style.setProperty('--card', vt.card || '#FFFFFF');
+  document.documentElement.style.setProperty('--card-soft', vt.cardSoft || '#FFFDF9');
+  document.documentElement.style.setProperty('--ink', vt.ink || '#222222');
+  // 새 테마 전용 파생톤 (기존 8종은 :root 기본값 그대로 유지)
+  document.documentElement.style.setProperty('--bar-soft', vt.bar ? mixHex(vt.bar, vt.ink || '#222222', 0.05) : '#F4EFE4');
+  document.documentElement.style.setProperty('--sky-soft', vt.card ? mixHex(vt.sky, '#FFFFFF', 0.8) : '#E5F3FF');
+  document.documentElement.style.setProperty('--coral-soft', vt.card ? mixHex(vt.coral, '#FFFFFF', 0.84) : '#FFE5E5');
+  document.documentElement.style.setProperty('--matcha-soft', vt.card ? mixHex(vt.matcha, '#FFFFFF', 0.84) : '#E8F8E5');
   applyViewMode();
+}
+
+function mixHex(a, b, t) {
+  const p = h => { h = (h || '').replace('#',''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0,2,4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const A = p(a), B = p(b);
+  if (A.some(isNaN) || B.some(isNaN)) return a;
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 
 
@@ -1299,11 +1318,11 @@ const VOCA_THEMES = [
   { name: '라벤더 밀크', bg: '#EAE2FF', butter: '#C9B3FF', sky: '#FFF0A8', matcha: '#ADE8C8', coral: '#F2B5F7' },
   { name: '피치 코랄', bg: '#FFE6DC', butter: '#FFAB8F', sky: '#AEE8E2', matcha: '#FFF0AA', coral: '#FF8E72' },
   { name: '모던 스톤', bg: '#DFE3EA', butter: '#B8C2D1', sky: '#D6CFC2', matcha: '#A9C4B5', coral: '#C7CDD6' },
-  { name: '콰이어트 사쿠라', bg: '#F4E7DC', butter: '#E8BAC3', sky: '#B5A3C6', matcha: '#A7B09A', coral: '#B86B64' },
-  { name: '클라우디 모닝', bg: '#EFF1ED', butter: '#EEDFB7', sky: '#8FA5BD', matcha: '#A2B39E', coral: '#C3959D' },
-  { name: '코지 페이지', bg: '#F2EBE3', butter: '#D9C3B1', sky: '#A6B5C6', matcha: '#9BAA95', coral: '#AF8173' },
-  { name: '민트 초코', bg: '#E6F5F0', butter: '#E0D1BF', sky: '#60C7AA', matcha: '#95DEC3', coral: '#764E38' },
-  { name: '블루베리 팝', bg: '#F4F0FA', butter: '#DED3F7', sky: '#7FA6F8', matcha: '#A5DFC7', coral: '#FF8DA1' }
+  { name: '콰이어트 사쿠라', bg: '#F2DDE0', bar: '#FBF0F2', card: '#FDF6F7', cardSoft: '#FFF9FA', ink: '#5D3B46', butter: '#E8BAC3', sky: '#C3B1D6', matcha: '#A7B09A', coral: '#B86B64' },
+  { name: '클라우디 모닝', bg: '#DCE5EC', bar: '#EFF4F8', card: '#F4F8FB', cardSoft: '#F8FBFD', ink: '#384759', butter: '#AAC0D4', sky: '#8FA5BD', matcha: '#A2B39E', coral: '#C3959D' },
+  { name: '코지 밀크티', bg: '#E5D7C8', bar: '#F6EDE3', card: '#FAF3EB', cardSoft: '#FCF8F3', ink: '#4E3B31', butter: '#D6B89C', sky: '#A6B5C6', matcha: '#9BAA95', coral: '#AF8173' },
+  { name: '민트 초코', bg: '#BFECE0', bar: '#EFE5DC', card: '#EFFAF6', cardSoft: '#F7FCFA', ink: '#4B2E1E', butter: '#7CD7BE', sky: '#60C7AA', matcha: '#95DEC3', coral: '#8D5B42' },
+  { name: '블루베리 팝', bg: '#E4DCF8', bar: '#F3EEFC', card: '#F6F3FD', cardSoft: '#FAF8FE', ink: '#3E355E', butter: '#B8C8FF', sky: '#7FA6F8', matcha: '#A5DFC7', coral: '#FF8DA1' }
 ];
 window.setLetterSp = function(v) { state.letterSp = v; save(); renderStatus(); renderFsLsButtons(); };
 window.setVocaTheme = function(i) { state.themeIdx = i; save(); renderStatus(); renderVocaThemeGrid(); };
@@ -1312,7 +1331,7 @@ function renderVocaThemeGrid() {
   const g = document.getElementById('vocaThemeGrid');
   if (!g) return;
   g.innerHTML = VOCA_THEMES.map((t, i) =>
-    `<button type="button" class="px-btn ${i===idx?'butter':''}" style="font-size:12px;padding:6px 8px;text-align:left;background:${i===idx?'var(--butter)':t.bg};border:2px solid ${i===idx?'#222':'#CCC'};" onclick="setVocaTheme(${i})">${i===idx?'✅ ':''}${t.name}</button>`
+    `<button type="button" class="px-btn ${i===idx?'butter':''}" style="font-size:12px;padding:6px 8px;text-align:left;background:${i===idx?'var(--butter)':t.bg};border:2px solid ${i===idx?'var(--ink)':'#CCC'};" onclick="setVocaTheme(${i})">${i===idx?'✅ ':''}${t.name}</button>`
   ).join('');
 }
 function renderFsLsButtons() {
@@ -1377,8 +1396,8 @@ document.getElementById('toggleGuideBookBtn').onclick = () => {
     document.getElementById('toggleGuideBookBtn').textContent = '🌱 8단계 성장 도감 보기 ▾';
   } else {
     g.innerHTML = GUIDE_STAGES.map(s => `
-      <div style="border:2px solid #222;border-radius:10px;padding:8px;background:#FFFDF7;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;">
-        <div style="width:48px;height:48px;border:2px solid #222;border-radius:8px;background:#FFF;display:flex;align-items:center;justify-content:center;padding:4px;">
+      <div style="border:2px solid var(--ink);border-radius:10px;padding:8px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;">
+        <div style="width:48px;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--card-soft);display:flex;align-items:center;justify-content:center;padding:4px;">
           <img src="${s.img}" style="width:38px;height:38px;image-rendering:pixelated;object-fit:contain;" />
         </div>
         <div style="font-size:10px;color:var(--muted);">${s.lv}</div>
@@ -1427,7 +1446,7 @@ function renderFolderMgrModal() {
     editBtn.textContent = mgrEditMode ? '✏️ 완료' : '✏️ 편집';
   }
   document.getElementById('mgrBooksList').innerHTML = state.books.map(b => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1.5px solid #222;border-radius:8px;margin-bottom:5px;background:#FFFDF9;gap:4px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1.5px solid var(--ink);border-radius:8px;margin-bottom:5px;background:var(--card-soft);gap:4px;">
       <strong style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.name}</strong>
       <div style="display:flex;gap:3px;flex-shrink:0;">
         ${mgrEditMode ? `
@@ -1445,7 +1464,7 @@ function renderFolderMgrModal() {
   document.getElementById('mgrFoldersList').innerHTML = state.folders.map(f => {
     const wCnt = state.words.filter(w => w.folderId === f.id).length;
     return `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1.5px solid #222;border-radius:8px;margin-bottom:5px;background:#FFF;gap:4px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1.5px solid var(--ink);border-radius:8px;margin-bottom:5px;background:var(--card-soft);gap:4px;">
       <div style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${f.name}</b> <span style="color:var(--muted);font-size:10px;">(${(state.books.find(b=>b.id===f.bookId)||{}).name||''})</span></div>
       <div style="display:flex;gap:2.5px;flex-shrink:0;">
         ${mgrEditMode ? `
@@ -1946,7 +1965,7 @@ function renderStudyInner() {
         ${editMode ? '' : `<span class="study-idx">${idx + 1}</span>`}
         <div class="study-en">${formatStudyEn(w.en)}</div>
         <div class="study-ko">${formatStudyKo(w.ko)}</div>
-        <div style="display:flex;gap:2px;z-index:20;background:#fff;margin-left:-3px;">
+        <div style="display:flex;gap:2px;z-index:20;background:var(--card);margin-left:-3px;">
           <button type="button" class="px-mini-btn study-act-btn" onclick="speakWord('${w.en.replace(/'/g, "\\'")}')">🔊</button>
           <button type="button" class="px-mini-btn study-act-btn ${w.status==='hard'?'on':''}" onclick="setWordStatus('${w.id}','hard',this)">🔥</button>
         </div>
@@ -2194,7 +2213,7 @@ function updateCellophaneMask() {
   document.querySelectorAll('#studyListView .study-row').forEach(row => {
     const koEl = row.querySelector('.study-ko');
     if (!koEl) return;
-    koEl.style.color = '#222222';
+    koEl.style.color = 'var(--ink)';
     const kRect = koEl.getBoundingClientRect();
     const oy = Math.min(fRect.bottom, kRect.bottom) - Math.max(fRect.top, kRect.top);
     const ox = Math.min(fRect.right, kRect.right) - Math.max(fRect.left, kRect.left);
@@ -2836,10 +2855,10 @@ function renderSheetResultModal(title, meta, items, acceptHandlerName, targetKey
   document.getElementById('quizLogModalTitle').textContent = title;
   document.getElementById('quizLogModalMeta').textContent = meta;
   document.getElementById('quizLogModalBody').innerHTML = (items || []).map((it, i) => `
-    <div style="padding:8px;border:1.5px solid #222;border-radius:8px;margin-bottom:6px;background:${it.ok ? '#F3FBF4' : '#FFF5F5'};">
+    <div style="padding:8px;border:1.5px solid var(--ink);border-radius:8px;margin-bottom:6px;background:${it.ok ? '#F3FBF4' : '#FFF5F5'};">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <strong style="font-size:13px;display:flex;align-items:center;gap:7px;">
-          <span style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 4px;font-size:12px;font-weight:bold;color:#222;">
+          <span style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 4px;font-size:12px;font-weight:bold;color:var(--ink);">
             ${i + 1}
             ${it.ok
               ? '<span style="position:absolute;inset:-1px;border:2.5px solid #E03131;border-radius:999px;pointer-events:none;"></span>'
@@ -2968,7 +2987,7 @@ function renderWrong() {
   }
   box.innerHTML = items.map((w, i) => `
     <div class="wrong-grid-card" style="position:relative;">
-      ${wrongEditMode ? `<button type="button" onclick="deleteWrongWord(${i})" style="position:absolute;top:4px;right:4px;border:1.5px solid #222;background:#FFE5E5;color:#C92A2A;border-radius:6px;font-size:10px;padding:1px 5px;cursor:pointer;font-weight:bold;">✕</button>` : ''}
+      ${wrongEditMode ? `<button type="button" onclick="deleteWrongWord(${i})" style="position:absolute;top:4px;right:4px;border:1.5px solid var(--ink);background:#FFE5E5;color:#C92A2A;border-radius:6px;font-size:10px;padding:1px 5px;cursor:pointer;font-weight:bold;">✕</button>` : ''}
       <div class="wrong-grid-en">${i + 1}. ${w.en}</div>
       <div class="wrong-grid-ko">${w.ko}</div>
     </div>
@@ -3374,7 +3393,7 @@ async function loadFriendBoard() {
       const mResults = m.results || {};
       const names = m.by ? [m.by] : Array.from(new Set([...Object.keys(members), ...Object.keys(mResults)]));
       names.forEach(n => activeOwners.add(n));
-      htmlOut += `<div style="background:#FFFDF6;border:2px solid var(--ink);border-radius:10px;padding:9px;margin-bottom:10px;">
+      htmlOut += `<div style="background:var(--card-soft);border:2px solid var(--ink);border-radius:10px;padding:9px;margin-bottom:10px;">
         <div style="font-size:12px;font-weight:bold;margin-bottom:4px;">🔥 지금 진행 중 · ${m.title} (${m.words.length}문제)</div>
         ${renderMissionCardRows(names, members, mResults, true, m) || '<div style="font-size:11px;color:var(--muted);">아직 연결된 친구가 없어요!</div>'}
       </div>`;
@@ -3385,7 +3404,7 @@ async function loadFriendBoard() {
     if (waitingMembers.length) {
       htmlOut += waitingMembers.map(name => {
         const m = members[name] || {};
-        return `<div style="background:#FFF;border:1.5px solid var(--ink);border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        return `<div style="background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <span><strong>${name}</strong> (Lv.${m.lv || 1})</span>
           <span style="color:var(--muted);font-size:11px;">미션을 아직 걸지 않았어요!</span>
         </div>`;
@@ -4068,7 +4087,7 @@ function renderSoloMissions() {
     const cnt = state.words.filter(w => (m.folderIds || []).includes(w.folderId)).length;
     const cntTxt = m.count === 'all' ? '전체' : `${Math.min(Number(m.count) || 0, cnt)}문제`;
     return `
-      <div style="background:#FFFDF6;border:2px solid var(--ink);border-radius:10px;padding:9px;margin-bottom:8px;">
+      <div style="background:var(--card-soft);border:2px solid var(--ink);border-radius:10px;padding:9px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="font-size:12px;font-weight:bold;min-width:0;">🎯 ${escHtml(m.title)} (${cntTxt}) · ${m.type === 'mcq' ? '4지선다' : '한글 뜻 쓰기'}</div>
           <button type="button" class="px-mini-btn" onclick="deleteSoloMission('${m.id}')" style="color:#C92A2A;padding:3px 7px;font-size:11px;flex-shrink:0;">✕</button>
@@ -4090,7 +4109,7 @@ function renderSoloHistory() {
     return;
   }
   box.innerHTML = hs.map(h => `
-    <div style="background:#FFFDF9;border:2px solid var(--ink);border-radius:10px;padding:8px 9px;margin-bottom:6px;">
+    <div style="background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 9px;margin-bottom:6px;">
       <div style="font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯 ${escHtml(h.title)} · ${h.type === 'mcq' ? '4지선다' : '한글 뜻 쓰기'}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;">
         <span style="font-size:11px;color:var(--muted);">${h.date} ${h.time || ''} · ${h.correct}/${h.total}</span>
@@ -4258,7 +4277,7 @@ const VOCA_NOTICES = [
       { icon: '📱', name: '기기 연동', desc: '폰 ↔ 아이패드 자동 실시간 동기화' },
       { icon: '⏱️', name: '타임어택', desc: '60초 타임어택 원하는 Day 골라 풀기' },
       { icon: '🎯', name: '셀프 모의고사', desc: '혼자 미션 등록하고 채점지 확인' },
-      { icon: '🎨', name: '감성 테마 5종', desc: '사쿠라·클라우디·코지·민초·블루베리 추가' },
+      { icon: '🎨', name: '감성 테마 5종', desc: '사쿠라·클라우디·밀크티·민초·블루베리 추가' },
       { icon: '💻', name: 'PC·아이패드 뷰', desc: '설정에서 시원한 760px 와이드 모드 지원' },
       { icon: '📌', name: '스크롤 위치 기억', desc: '다른 메뉴 다녀와도 단어장 보던 자리 유지' }
     ]
@@ -4269,7 +4288,7 @@ function renderNoticeModal() {
   const body = document.getElementById('noticeBody');
   if (!body) return;
   body.innerHTML = VOCA_NOTICES.map(n => `
-    <div style="border:2px solid var(--ink);border-radius:12px;padding:10px;margin-bottom:10px;background:#FFFDF6;">
+    <div style="border:2px solid var(--ink);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--card-soft);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:2px dashed #E5DFCF;padding-bottom:6px;margin-bottom:8px;">
         <strong style="font-size:14px;line-height:1.3;">${n.title}</strong>
         <span style="font-size:11px;color:var(--muted);white-space:nowrap;">${n.date}</span>
