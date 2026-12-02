@@ -5037,8 +5037,20 @@ function applyCloudData(cloud) {
   clearTimeout(syncPushTimer);
   syncPendingPush = false;
   const keepCode = state.syncCode;
+  const prevNotes = Array.isArray(state.notes) ? state.notes : [];
+  const prevNoteFolders = Array.isArray(state.noteFolders) ? state.noteFolders : [];
+  const prevNoteUi = { homeMode: state.homeMode, activeNoteFolderId: state.activeNoteFolderId, noteOpenId: state.noteOpenId };
   syncApplyingRemote = true;
   state = { ...defaultState(), ...cloud.data };
+  // 노트 기능 이전 기기에서 올라온 데이터에는 노트가 없으므로, 이 기기의 노트는 지우지 않고 남겨 둔다
+  if (!Array.isArray(cloud.data.notes) && prevNotes.length) {
+    state.notes = prevNotes;
+    state.noteFolders = prevNoteFolders;
+    state.noteSeedV1 = true;
+    state.homeMode = prevNoteUi.homeMode;
+    state.activeNoteFolderId = prevNoteUi.activeNoteFolderId;
+    state.noteOpenId = prevNoteUi.noteOpenId;
+  }
   state.syncCode = keepCode;
   state.syncLastSync = Date.now();
   state.syncUpdatedAt = cloud.updatedAt || Date.now();
