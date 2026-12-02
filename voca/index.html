@@ -558,6 +558,52 @@ body.wide-view .modal-card { max-width: 540px; }
   margin-top: 8px;
 }
 
+/* ===== 📝 기출 패턴 노트 (A4 인쇄 · 굿노트 PDF) ===== */
+.note-folder-row { align-items: center; }
+.note-folder-tag { flex-shrink: 0; font-size: 11px; color: var(--muted); white-space: nowrap; padding-right: 1px; }
+.folder-chip.note-chip { background: var(--matcha-soft); border-style: dashed; }
+.folder-chip.note-chip.active { background: var(--matcha); color: var(--matcha-txt, #111); border-style: solid; box-shadow: 2px 2px 0 var(--ink); }
+.note-head-card { padding: 10px 11px; }
+.note-title-input { font-weight: bold; font-size: calc(14px * var(--fs-scale)); padding: 7px 9px; }
+.note-editor-area {
+  width: 100%; min-height: 58vh; display: block;
+  border: 2.5px solid var(--ink); border-radius: 14px;
+  padding: 0 12px; margin: 8px 0 0;
+  font-family: inherit; font-size: calc(13px * var(--fs-scale)); line-height: 30px;
+  color: var(--ink); outline: none; resize: vertical;
+  background-color: var(--card);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 29px, var(--line, #EAE3D4) 29px 30px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.note-card {
+  border: 2px solid var(--ink); border-radius: 12px; background: var(--card);
+  padding: 9px 10px; margin-bottom: 8px; cursor: pointer; box-shadow: 2px 2px 0 rgba(0,0,0,0.10);
+}
+.note-card:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,0.10); }
+.note-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.note-card-top strong { font-size: calc(13px * var(--fs-scale)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-card-top span { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.note-card-prev { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+
+/* A4 인쇄 / 굿노트 PDF */
+.print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm 14mm 16mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  .app-shell, .status-bar, .bottom-nav, .modal-bg, .lvup-toast, .no-print, button, input, textarea { display: none !important; }
+  .print-root { display: block !important; }
+  .print-page { break-after: page; page-break-after: always; color: #222222; }
+  .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-kicker { font-size: 9pt; letter-spacing: 1px; color: #8A8378; }
+  .print-title { font-size: 19pt; font-weight: bold; line-height: 1.3; margin: 1mm 0 2mm; word-break: keep-all; }
+  .print-meta { font-size: 9pt; color: #8A8378; padding-bottom: 3mm; border-bottom: 1.5px solid #222222; margin-bottom: 5mm; }
+  .print-note-body {
+    font-size: 11pt; line-height: 30px; white-space: pre-wrap; word-break: break-word;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 29px, #E6E0D2 29px 30px);
+  }
+  .print-foot { margin-top: 6mm; text-align: center; font-size: 8pt; color: #B5AEA2; }
+}
+
 </style>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -593,7 +639,7 @@ body.wide-view .modal-card { max-width: 540px; }
   <main class="main-area">
     <!-- 1. 단어장(메인: 복붙 + 폴더 + 일직선 셀로판지 / 플래시카드 통합) -->
     <section class="panel active" id="panelHome">
-      <div class="px-card" style="padding:10px 12px;">
+      <div class="px-card" id="pasteCard" style="padding:10px 12px;">
         <div class="sec-title" style="margin-bottom:0;">
           <span>⚡ 3초 복붙 단어 넣기</span>
           <div style="display:flex;gap:5px;">
@@ -624,13 +670,17 @@ body.wide-view .modal-card { max-width: 540px; }
             <button type="button" class="px-mini-btn" id="openFolderMgrBtn" style="white-space:nowrap;">⚙️ 관리</button>
           </div>
         </div>
+        <div class="folder-row note-folder-row" id="noteFolderRow"></div>
+        <div id="wordOnlyTop">
         <div class="word-search-wrap">
           <input type="text" class="px-input" id="wordSearchInput" placeholder="🔍 영어 또는 한글 뜻 검색..." autocomplete="off" autocapitalize="off" spellcheck="false" />
           <button type="button" class="px-mini-btn" id="wordSearchClearBtn" style="display:none;padding:5px 9px;white-space:nowrap;">✕</button>
         </div>
+        </div>
         <div id="bookListRow" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;"></div>
         <div class="folder-row" id="folderRow"></div>
 
+        <div id="wordOnlyControls">
         <div class="switch-bar" id="studySwitchBar">
           <button type="button" class="px-btn butter" id="modeListBtn">일직선 리스트</button>
           <button type="button" class="px-btn" id="modeCardBtn">플래시카드</button>
@@ -656,6 +706,7 @@ body.wide-view .modal-card { max-width: 540px; }
             <button type="button" class="px-mini-btn" id="resetOrderBtn">원래대로</button>
             <button type="button" class="px-mini-btn" id="toggleEditModeBtn">✏️</button>
           </div>
+        </div>
         </div>
       </div>
 
@@ -692,6 +743,48 @@ body.wide-view .modal-card { max-width: 540px; }
           <button type="button" class="px-btn coral" id="fcHardBtn" style="flex:1;">헷갈림 🔥</button>
           <button type="button" class="px-btn matcha" id="fcMasterBtn" style="flex:1;">완벽 ⭐</button>
           <button type="button" class="px-btn" id="fcNextBtn" style="flex:1;">다음 ▶</button>
+        </div>
+      </div>
+
+      <!-- 📝 기출 패턴 노트 화면 (노트 폴더를 열면 단어 대신 여기가 펼쳐짐) -->
+      <div id="noteWrap" style="display:none;">
+        <!-- 노트 목록 -->
+        <div id="noteListView">
+          <div class="px-card">
+            <div class="sec-title" style="margin-bottom:6px;">
+              <span id="noteFolderTitle">📝 기출 패턴 노트</span>
+              <span id="noteCountTxt" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:9px;">
+              빈칸에 잘 어울리는 조합(동사+명사, 전치사+명사)을 자유롭게 정리해 보세요.<br>
+              자동 저장 · A4 인쇄/PDF · 폰↔아이패드 동기화
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="px-btn dark" id="addNoteBtn" style="flex:1;font-size:12px;">+ 새 노트</button>
+              <button type="button" class="px-btn sky" id="notePrintAllBtn" style="font-size:12px;padding:8px 10px;">🖨️ 전체 인쇄</button>
+            </div>
+          </div>
+          <div id="noteListGrid"></div>
+        </div>
+
+        <!-- 노트 작성 화면 -->
+        <div id="noteEditorView" style="display:none;">
+          <div class="px-card note-head-card">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="px-mini-btn" id="noteBackBtn" style="white-space:nowrap;">← 목록</button>
+              <input type="text" class="px-input note-title-input" id="noteTitleInput" placeholder="노트 제목" style="flex:1;min-width:0;" autocomplete="off" />
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin:6px 2px 0;">✍️ 자동 저장 · 마지막 저장 <span id="noteSavedAt">-</span></div>
+          </div>
+          <textarea class="note-editor-area" id="noteBodyInput" placeholder="예) implement a policy → 정책을 시행하다&#10;    meet a deadline → 마감을 지키다&#10;&#10;여기에 복사한 내용을 그대로 붙여넣어도 돼요!" spellcheck="false"></textarea>
+          <div class="no-print" style="display:flex;gap:6px;margin-top:9px;">
+            <button type="button" class="px-btn dark" id="notePrintBtn" style="flex:1.3;font-size:12px;">🖨️ A4 인쇄 / PDF</button>
+            <button type="button" class="px-btn sky" id="noteCopyBtn" style="flex:1;font-size:12px;">📋 복사</button>
+          </div>
+          <div class="no-print" style="display:flex;gap:6px;margin-top:6px;align-items:center;">
+            <button type="button" class="px-mini-btn" id="noteDeleteBtn" style="color:#C92A2A;">🗑 이 노트 삭제</button>
+            <span style="font-size:10.5px;color:var(--muted);margin-left:auto;">사파리에서 인쇄 → PDF 저장 → 굿노트!</span>
+          </div>
         </div>
       </div>
     </section>
@@ -986,6 +1079,9 @@ body.wide-view .modal-card { max-width: 540px; }
   </nav>
 </div>
 
+<!-- A4 인쇄 전용 용지 (화면에서는 숨김 · 인쇄/PDF에서만 사용) -->
+<div class="print-root" id="printRoot"></div>
+
 <!-- 설정 & 백업 모달 -->
   <!-- 퀴즈 기록 상세 모달 -->
   <div class="modal-bg" id="quizLogModal">
@@ -1028,7 +1124,10 @@ body.wide-view .modal-card { max-width: 540px; }
       <div class="sec-title"><span>⚙️ 폴더 · 단어집 관리</span><button type="button" class="px-mini-btn" onclick="document.getElementById('folderMgrModal').classList.remove('open')">닫기</button></div>
       <div style="display:flex;gap:6px;margin-bottom:6px;">
         <button type="button" class="px-btn butter" id="addBookBtn" style="flex:1;padding:6px 8px;font-size:12px;">+ 큰 폴더 추가</button>
-        <button type="button" class="px-btn sky" id="addFolderBtn" style="flex:1;padding:6px 8px;font-size:12px;">+ Day 추가</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <button type="button" class="px-btn sky" id="addFolderBtn" style="flex:1;padding:6px 8px;font-size:12px;">+ 단어 폴더 (Day)</button>
+        <button type="button" class="px-btn matcha" id="addNoteFolderBtn" style="flex:1;padding:6px 8px;font-size:12px;">📝 노트 폴더</button>
       </div>
       <div style="margin-bottom:10px;">
         <label class="px-btn matcha" style="width:100%;padding:7px 8px;font-size:12px;display:block;text-align:center;cursor:pointer;">
@@ -1046,6 +1145,8 @@ body.wide-view .modal-card { max-width: 540px; }
         </div>
       </div>
       <div id="mgrFoldersList"></div>
+      <div style="font-size:12px;font-weight:bold;margin:12px 0 6px;">📝 노트 폴더</div>
+      <div id="mgrNoteFoldersList"></div>
     </div>
   </div>
 
@@ -1158,6 +1259,7 @@ function defaultState() {
     nick: '', room: '',
     activeFolderId: 'f1',
     books: [{ id: 'b1', name: '관리를 눌러 단어장 이름 입력' }], curBookId: 'b1', folders: [{ id: 'f1', name: 'Day 1', bookId: 'b1' }],
+    homeMode: 'words', activeNoteFolderId: null, noteOpenId: null, noteFolders: [], notes: [],
     words: [
       { id: 'w1', folderId: 'f1', en: 'implement', ko: '시행하다, 실행에 옮기다', status: 'none' },
       { id: 'w2', folderId: 'f1', en: 'mandatory', ko: '의무적인, 필수의', status: 'hard' },
@@ -1444,6 +1546,7 @@ document.getElementById('toggleGuideBookBtn').onclick = () => {
 
 window.enterBook = (bid) => {
   state.curBookId = bid;
+  state.homeMode = 'words';
   const sub = state.folders.filter(f => f.bookId === bid);
   if (sub.length && !sub.some(f => f.id === state.activeFolderId)) state.activeFolderId = sub[0].id;
   save(); applyFourthTabMode();
@@ -1451,7 +1554,7 @@ renderQuizScopePicker();
 renderHome(); renderStudy();
 };
 document.getElementById('backToBooksBtn').onclick = () => {
-  state.curBookId = null; save(); renderHome();
+  state.curBookId = null; state.homeMode = 'words'; save(); renderHome();
 };
 document.getElementById('addBookBtn').onclick = () => {
   const name = prompt('새 큰 폴더(단어집) 이름 (예: 850+ 토익 단어)');
@@ -1513,6 +1616,24 @@ function renderFolderMgrModal() {
       </div>
     </div>`;
   }).join('');
+  const nfList = document.getElementById('mgrNoteFoldersList');
+  if (nfList) {
+    nfList.innerHTML = (state.noteFolders || []).length ? state.noteFolders.map(f => {
+      const nCnt = (state.notes || []).filter(n => n.folderId === f.id).length;
+      return `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1.5px solid var(--ink);border-radius:8px;margin-bottom:5px;background:var(--card-soft);gap:4px;">
+      <div style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${escHtml(f.name)}</b></div>
+      <div style="display:flex;gap:2.5px;flex-shrink:0;">
+        ${mgrEditMode ? `
+          <button type="button" class="px-mini-btn" style="padding:2px 5px;font-size:10px;" onclick="renameNoteFolder('${f.id}')">이름</button>
+          <button type="button" class="px-mini-btn" style="padding:2px 5px;font-size:10px;color:#C92A2A;" onclick="deleteNoteFolder('${f.id}')">삭제</button>
+        ` : `
+          <span style="font-size:11px;color:var(--muted);">${nCnt}장</span>
+        `}
+      </div>
+    </div>`;
+    }).join('') : '<div style="font-size:11px;color:var(--muted);padding:2px;">노트 폴더가 없어요. [📝 노트 폴더]로 추가하세요.</div>';
+  }
 }
 window.moveBookOrder = (bid, dir) => {
   const i = state.books.findIndex(b => b.id === bid);
@@ -1544,6 +1665,8 @@ document.getElementById('openFolderMgrBtn').onclick = () => {
   renderFolderMgrModal();
   document.getElementById('folderMgrModal').classList.add('open');
 };
+const addNoteFolderBtnEl = document.getElementById('addNoteFolderBtn');
+if (addNoteFolderBtnEl) addNoteFolderBtnEl.onclick = () => window.addNoteFolder();
 function downloadShareJson(filename, payload) {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1674,10 +1797,20 @@ function startVoiceInput(targetInput, btnEl) {
 
 function renderAllFolderRows() {
   ensureBookState();
+  ensureNoteState();
   const bookRow = document.getElementById('bookListRow');
   const folderRow = document.getElementById('folderRow');
   const backBtn = document.getElementById('backToBooksBtn');
   const titleEl = document.getElementById('folderSecTitle');
+
+  // 📝 노트 폴더 칩 (단어 폴더와 별개 · 어느 화면에서나 보임)
+  const noteRow = document.getElementById('noteFolderRow');
+  if (noteRow) {
+    const noteMode = state.homeMode === 'note';
+    noteRow.innerHTML = '<span class="note-folder-tag">📝 노트</span>' + (state.noteFolders || []).map(f =>
+      `<button type="button" class="folder-chip note-chip ${noteMode && f.id === state.activeNoteFolderId ? 'active' : ''}" onclick="openNoteFolder('${f.id}')">${escHtml(f.name)}</button>`
+    ).join('');
+  }
 
   if (state.curBookId === null) {
     backBtn.style.display = 'none';
@@ -1697,15 +1830,30 @@ function renderAllFolderRows() {
     folderRow.style.display = 'flex';
     const subFolders = state.folders.filter(f => f.bookId === curB.id);
     folderRow.innerHTML = subFolders.map(f =>
-      `<button type="button" class="folder-chip ${f.id === state.activeFolderId ? 'active' : ''}" onclick="selectFolder('${f.id}')">${f.name}</button>`
+      `<button type="button" class="folder-chip ${f.id === state.activeFolderId && state.homeMode !== 'note' ? 'active' : ''}" onclick="selectFolder('${f.id}')">${f.name}</button>`
     ).join('');
   }
 
   if (typeof renderQuizScopePicker === 'function') renderQuizScopePicker();
+  if (state.homeMode === 'note' && bookRow) bookRow.style.display = 'none';
 }
 
 function renderHome() {
   renderAllFolderRows();
+  const noteMode = state.homeMode === 'note';
+  const setDisp = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  setDisp('pasteCard', !noteMode);
+  setDisp('wordOnlyTop', !noteMode);
+  setDisp('wordOnlyControls', !noteMode);
+  setDisp('noteWrap', noteMode);
+  if (noteMode) {
+    setDisp('studyListWrap', false);
+    setDisp('studyCardView', false);
+    setDisp('searchResultWrap', false);
+    document.getElementById('editAddInlineBox').style.display = 'none';
+    renderNoteScreen();
+    return;
+  }
   const list = state.words.filter(w => w.folderId === state.activeFolderId);
   const hards = list.filter(w => w.status === 'hard').length;
   document.getElementById('homeStatsTxt').textContent = `${list.length}단어 · 🔥${hards}`;
@@ -1724,6 +1872,7 @@ document.getElementById('togglePasteBoxBtn').onclick = () => {
 window.selectFolder = function(id) {
   if (normSearch(searchQuery)) resetSearchUI();
   state.activeFolderId = id; fcIdx = 0;
+  state.homeMode = 'words';
   save(); renderHome(); renderStudy(); renderAllFolderRows();
 };
 window.deleteWord = function(id) {
@@ -1957,6 +2106,7 @@ function fitStudyEnFonts() {
 
 function renderStudyInner() {
   renderAllFolderRows();
+  if (state.homeMode === 'note') return;
   const list = getStudyWords();
   const wrap = document.getElementById('studyListWrap');
   const listView = document.getElementById('studyListView');
@@ -2113,6 +2263,7 @@ function renderSearchResults() {
 function refreshSearchView() {
   const resWrap = document.getElementById('searchResultWrap');
   if (!resWrap) return;
+  if (state.homeMode === 'note') { resWrap.style.display = 'none'; return; }
   const active = !!normSearch(searchQuery);
   const swBar = document.getElementById('studySwitchBar');
   const toolRow = document.getElementById('studyToolbarRow');
@@ -4323,8 +4474,368 @@ window.deleteSoloHistory = (id) => {
   save(); renderSoloHistory();
 };
 
+/* ===== 📝 기출 패턴 노트 (A4 인쇄 / 굿노트 PDF) ===== */
+const NOTE_SAMPLES = [
+  {
+    title: '📌 동사 + 목적어 기출 조합',
+    body: `■ 빈칸 뒤에 명사가 오면 이 조합부터 의심!
+
+implement a policy → 정책을 시행하다
+meet a deadline → 마감을 지키다
+place an order → 주문하다
+submit an application → 지원서를 제출하다
+conduct a survey → 설문조사를 실시하다
+reach an agreement → 합의에 이르다
+raise concerns → 우려를 제기하다
+fill a position → (빈)자리를 채우다
+renew a contract → 계약을 갱신하다
+make a reservation → 예약하다
+offer a discount → 할인을 제공하다
+take responsibility → 책임을 지다
+hold a meeting → 회의를 열다
+launch a product → 제품을 출시하다
+review a proposal → 제안서를 검토하다
+obtain approval → 승인을 받다
+address an issue → 문제를 다루다
+exceed expectations → 기대를 뛰어넘다
+maintain records → 기록을 유지하다
+attend a conference → 학회·회의에 참석하다
+
+※ attend / reach / discuss / enter / contact
+   뒤에 전치사 없이 바로 명사가 온다!`
+  },
+  {
+    title: '📌 전치사 / 형용사 빈출 짝꿍',
+    body: `■ 빈칸 앞뒤로 전치사가 보이면 여기서!
+
+be responsible for → ~에 책임이 있다
+in charge of → ~을 담당하는
+due to → ~ 때문에
+prior to → ~ 이전에
+in accordance with → ~에 따라
+subject to → ~의 대상이 되는
+eligible for → ~할 자격이 있는
+comply with → ~을 준수하다
+be committed to → ~에 전념하다
+at the request of → ~의 요청으로
+on behalf of → ~을 대신하여
+in advance → 미리
+as of → ~ 현재 기준으로
+in regard to → ~에 관하여
+be equipped with → ~을 갖추다
+be aware of → ~을 인지하고 있다
+with respect to → ~에 관해
+adjacent to → ~에 인접한
+consistent with → ~와 일치하는
+attributable to → ~에 기인하는
+in the event of → ~의 경우에
+on short notice → 갑작스러운 통보로
+throughout the year → 연 중 내내
+despite → ~에도 불구하고 (+ 명사)
+
+※ 빈칸 뒤가 '전치사 + 명사'면 자동사·수동태,
+   빈칸 뒤가 바로 명사면 타동사로 판단!`
+  }
+];
+
+function fmtNoteDate(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+}
+function fmtNoteDateTime(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function ensureNoteState() {
+  if (!Array.isArray(state.noteFolders)) state.noteFolders = [];
+  if (!Array.isArray(state.notes)) state.notes = [];
+  if (state.homeMode !== 'note' && state.homeMode !== 'words') state.homeMode = 'words';
+  // 최초 1회만: 기본 노트 폴더 + 샘플 노트 2장 (이후 유저가 지우면 되살리지 않음)
+  if (state.noteSeedV1 !== true) {
+    state.noteSeedV1 = true;
+    if (!state.noteFolders.length) {
+      const nf = { id: 'nf1', name: '📝 기출 패턴 노트' };
+      state.noteFolders.push(nf);
+      if (!state.notes.length) {
+        const now = Date.now();
+        NOTE_SAMPLES.forEach((s, i) => {
+          state.notes.push({
+            id: 'n' + (i + 1), folderId: nf.id, title: s.title, body: s.body,
+            createdAt: now - (2 - i) * 86400000, updatedAt: now - (2 - i) * 86400000
+          });
+        });
+      }
+    }
+    save();
+  }
+  if (!state.activeNoteFolderId || !state.noteFolders.some(f => f.id === state.activeNoteFolderId)) {
+    state.activeNoteFolderId = (state.noteFolders[0] || {}).id || null;
+    if (state.homeMode === 'note' && !state.activeNoteFolderId) state.homeMode = 'words';
+  }
+}
+
+function getActiveNoteFolder() {
+  return (state.noteFolders || []).find(f => f.id === state.activeNoteFolderId) || null;
+}
+function getNotesOf(fid) {
+  return (state.notes || []).filter(n => n.folderId === fid);
+}
+function findNote(id) {
+  return (state.notes || []).find(n => n.id === id) || null;
+}
+
+let noteSaveTimer = null;
+function flushNoteEditor() {
+  clearTimeout(noteSaveTimer);
+  noteSaveTimer = null;
+  const n = findNote(state.noteOpenId);
+  const t = document.getElementById('noteTitleInput');
+  const b = document.getElementById('noteBodyInput');
+  if (!n || !t || !b) return;
+  if (n.title === t.value && n.body === b.value) return;
+  n.title = t.value;
+  n.body = b.value;
+  n.updatedAt = Date.now();
+  save();
+  const st = document.getElementById('noteSavedAt');
+  if (st) st.textContent = fmtNoteDateTime(n.updatedAt);
+}
+
+function renderNoteScreen() {
+  ensureNoteState();
+  const wrap = document.getElementById('noteWrap');
+  if (!wrap) return;
+  const nf = getActiveNoteFolder();
+  if (!nf) { state.homeMode = 'words'; return; }
+  document.getElementById('noteFolderTitle').textContent = nf.name;
+  const notes = getNotesOf(nf.id);
+  const open = notes.find(n => n.id === state.noteOpenId) || null;
+  const listView = document.getElementById('noteListView');
+  const editView = document.getElementById('noteEditorView');
+  const countTxt = document.getElementById('noteCountTxt');
+  if (countTxt) countTxt.textContent = `${notes.length}장`;
+
+  if (open) {
+    listView.style.display = 'none';
+    editView.style.display = 'block';
+    const tEl = document.getElementById('noteTitleInput');
+    const bEl = document.getElementById('noteBodyInput');
+    if (document.activeElement !== tEl) tEl.value = open.title || '';
+    if (document.activeElement !== bEl) bEl.value = open.body || '';
+    const st = document.getElementById('noteSavedAt');
+    if (st) st.textContent = fmtNoteDateTime(open.updatedAt || open.createdAt);
+    return;
+  }
+
+  listView.style.display = 'block';
+  editView.style.display = 'none';
+  const grid = document.getElementById('noteListGrid');
+  grid.innerHTML = notes.length ? notes.map(n => {
+    const prev = String(n.body || '').replace(/\s*\n\s*/g, ' · ').trim().slice(0, 90);
+    return `<div class="note-card" onclick="openNote('${n.id}')">
+      <div class="note-card-top"><strong>${escHtml(n.title || '제목 없음')}</strong><span>${fmtNoteDate(n.updatedAt || n.createdAt)}</span></div>
+      <div class="note-card-prev">${escHtml(prev) || '내용을 채워 보세요!'}</div>
+    </div>`;
+  }).join('') : '<div class="px-card" style="text-align:center;color:var(--muted);font-size:12px;line-height:1.6;">아직 노트가 없어요!<br>[+ 새 노트]를 눌러 첫 노트를 만들어 보세요.</div>';
+}
+
+window.openNoteFolder = function (id) {
+  const nf = (state.noteFolders || []).find(f => f.id === id);
+  if (!nf) return;
+  if (normSearch(searchQuery)) resetSearchUI();
+  state.homeMode = 'note';
+  state.activeNoteFolderId = id;
+  state.noteOpenId = null;
+  save();
+  renderHome();
+};
+
+window.openNote = function (id) {
+  flushNoteEditor();
+  state.noteOpenId = id;
+  save();
+  renderNoteScreen();
+};
+
+window.addNote = function () {
+  const nf = getActiveNoteFolder();
+  if (!nf) return;
+  flushNoteEditor();
+  const now = Date.now();
+  const id = 'n_' + now + '_' + Math.floor(Math.random() * 1000);
+  state.notes.push({ id, folderId: nf.id, title: '', body: '', createdAt: now, updatedAt: now });
+  state.noteOpenId = id;
+  save();
+  renderNoteScreen();
+  const t = document.getElementById('noteTitleInput');
+  if (t) { t.value = ''; t.focus(); }
+};
+
+window.addNoteFolder = function () {
+  const raw = prompt('새 노트 폴더 이름 (예: 📌 전치사 짝꿍 노트)');
+  if (!raw || !raw.trim()) return;
+  const id = 'nf_' + Date.now();
+  state.noteFolders.push({ id, name: raw.trim() });
+  state.homeMode = 'note';
+  state.activeNoteFolderId = id;
+  state.noteOpenId = null;
+  save();
+  renderFolderMgrModal();
+  renderHome();
+};
+
+window.renameNoteFolder = function (id) {
+  const f = (state.noteFolders || []).find(x => x.id === id);
+  if (!f) return;
+  const n = prompt('노트 폴더 이름 수정:', f.name);
+  if (!n || !n.trim()) return;
+  f.name = n.trim();
+  save();
+  renderFolderMgrModal();
+  renderHome();
+};
+
+window.deleteNoteFolder = function (id) {
+  const f = (state.noteFolders || []).find(x => x.id === id);
+  if (!f) return;
+  const cnt = getNotesOf(id).length;
+  if (!confirm(`「${f.name}」 폴더와 노트 ${cnt}장을 지울까요?\n지운 노트는 되돌릴 수 없어요.`)) return;
+  state.noteFolders = state.noteFolders.filter(x => x.id !== id);
+  state.notes = (state.notes || []).filter(n => n.folderId !== id);
+  if (state.activeNoteFolderId === id) {
+    state.activeNoteFolderId = (state.noteFolders[0] || {}).id || null;
+    state.noteOpenId = null;
+    if (!state.activeNoteFolderId) state.homeMode = 'words';
+  }
+  save();
+  renderFolderMgrModal();
+  renderHome();
+};
+
+window.deleteCurrentNote = function () {
+  const n = findNote(state.noteOpenId);
+  if (!n) return;
+  if (!confirm(`「${n.title || '제목 없음'}」 노트를 삭제할까요?\n삭제한 노트는 되돌릴 수 없어요.`)) return;
+  state.notes = (state.notes || []).filter(x => x.id !== n.id);
+  state.noteOpenId = null;
+  save();
+  renderNoteScreen();
+};
+
+window.copyNoteText = async function () {
+  flushNoteEditor();
+  const n = findNote(state.noteOpenId);
+  if (!n) return;
+  const txt = `${n.title || ''}\n\n${n.body || ''}`.trim();
+  if (!txt) return alert('복사할 내용이 없어요!');
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(txt);
+      alert('📋 노트 내용을 복사했어요!\n굿노트·메모 앱에 붙여넣기 하세요.');
+      return;
+    }
+    throw new Error('clipboard unavailable');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) alert('📋 노트 내용을 복사했어요!');
+    else prompt('아래 내용을 길게 눌러 복사해 주세요:', txt);
+  }
+};
+
+function buildPrintPages(list, folderName) {
+  const root = document.getElementById('printRoot');
+  if (!root) return;
+  root.innerHTML = list.map((n, i) => `
+    <div class="print-page">
+      <div class="print-kicker">${escHtml(folderName || '기출 패턴 노트')}</div>
+      <div class="print-title">${escHtml(n.title || '제목 없음')}</div>
+      <div class="print-meta">${fmtNoteDate(n.updatedAt || n.createdAt)} · 픽셀 영단어장</div>
+      <div class="print-note-body">${escHtml(n.body || '')}</div>
+      <div class="print-foot">${list.length > 1 ? (i + 1) + ' / ' + list.length : ''}</div>
+    </div>`).join('');
+}
+
+function isIOSStandalone() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let standalone = false;
+  try { standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { standalone = false; }
+  return ios && standalone;
+}
+
+function printNotePages(list, folderName) {
+  if (!list || !list.length) return alert('인쇄할 노트가 없어요!');
+  if (isIOSStandalone()) {
+    alert('🖨️ 홈 화면 앱에서는 아이패드·아이폰 인쇄 창이 안 열려요!\n\n사파리 주소창에 아래 주소를 열고\n[🖨️ A4 인쇄 / PDF]를 누르면 PDF로 저장할 수 있어요.\n\n' + location.origin + location.pathname);
+    return;
+  }
+  const prevTitle = document.title;
+  buildPrintPages(list, folderName);
+  document.title = (list.length === 1 ? (list[0].title || '기출 패턴 노트') : (folderName || '기출 패턴 노트')) + ' - 영단어장';
+  const restore = () => { document.title = prevTitle; };
+  window.addEventListener('afterprint', restore, { once: true });
+  setTimeout(restore, 5000);
+  setTimeout(() => { try { window.print(); } catch (e) { alert('인쇄 창을 열지 못했어요. 브라우저 메뉴에서 인쇄를 눌러 주세요.'); } }, 80);
+}
+
+window.printCurrentNote = function () {
+  flushNoteEditor();
+  const n = findNote(state.noteOpenId);
+  if (!n) return alert('인쇄할 노트가 없어요!');
+  const nf = getActiveNoteFolder();
+  printNotePages([n], nf ? nf.name : '기출 패턴 노트');
+};
+
+window.printAllNotes = function () {
+  flushNoteEditor();
+  const nf = getActiveNoteFolder();
+  if (!nf) return;
+  printNotePages(getNotesOf(nf.id), nf.name);
+};
+
+(function initNoteUI() {
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on('addNoteBtn', () => window.addNote());
+  on('notePrintAllBtn', () => window.printAllNotes());
+  on('noteBackBtn', () => { flushNoteEditor(); state.noteOpenId = null; save(); renderNoteScreen(); });
+  on('notePrintBtn', () => window.printCurrentNote());
+  on('noteCopyBtn', () => window.copyNoteText());
+  on('noteDeleteBtn', () => window.deleteCurrentNote());
+  const tEl = document.getElementById('noteTitleInput');
+  const bEl = document.getElementById('noteBodyInput');
+  [tEl, bEl].forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', () => {
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(flushNoteEditor, 400);
+    });
+    el.addEventListener('blur', flushNoteEditor);
+  });
+  window.addEventListener('beforeunload', () => { flushNoteEditor(); });
+  window.addEventListener('afterprint', () => { const r = document.getElementById('printRoot'); if (r) r.innerHTML = ''; });
+})();
+
 /* 📢 업데이트 공지 (읽기 전용 · 내용은 이 코드에서만 관리) */
 const VOCA_NOTICES = [
+  {
+    date: '2026.12.03',
+    title: '업데이트 내역',
+    items: [
+      { icon: '📝', name: '기출 패턴 노트', desc: '폴더 하나 열면 단어 대신 노트 — 빈칸에 어울리는 조합 정리' },
+      { icon: '🖨️', name: 'A4 인쇄 / 굿노트 PDF', desc: '노트를 A4 용지·PDF로 깔끔하게 저장' },
+      { icon: '📱', name: '노트도 동기화', desc: '폰 ↔ 아이패드로 노트까지 함께 저장' }
+    ]
+  },
   {
     date: '2026.12.02',
     title: '업데이트 내역',
@@ -4528,6 +5039,8 @@ function applyCloudData(cloud) {
   state.syncLastSync = Date.now();
   state.syncUpdatedAt = cloud.updatedAt || Date.now();
   ensureBookState();
+  ensureNoteState();
+  if (state.homeMode === 'note' && !getActiveNoteFolder()) state.homeMode = 'words';
   if (!state.activeFolderId || !(state.folders || []).some(f => f.id === state.activeFolderId)) {
     state.activeFolderId = (state.folders[0] || {}).id || 'f1';
   }
@@ -4754,7 +5267,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.syncCode) checkCloudSync({ silent: true });
 });
 
-updateStreak(); renderStatus(); renderHome(); renderStudy(); renderWrong();
+updateStreak(); ensureNoteState(); renderStatus(); renderHome(); renderStudy(); renderWrong();
 renderTaScopePicker();
 renderSoloMissionPicker(); renderSoloMissions(); renderSoloHistory(); applySoloMissionFold();
 updateNoticeBadge();
