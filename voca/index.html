@@ -4555,9 +4555,9 @@ function renderSyncSection() {
   if (!box) return;
   if (!state.syncCode) {
     box.innerHTML = `
-      <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:7px;">
-        폰과 아이패드에 <b>같은 코드</b>를 넣으면 단어장·오답노트·레벨·설정이 자동으로 맞춰져요.<br>
-        처음이면 🎲로 새 코드를 만들고, 다른 기기에서는 그 코드를 그대로 입력해 주세요.
+      <div style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:7px;">
+        1. 기존 폰: <b>[🎲 새 코드]</b> 누른 뒤 <b>[연결]</b> 버튼 클릭<br>
+        2. 다른 기기: 같은 코드 입력 후 <b>[연결]</b> 누르면 완료!
       </div>
       <div style="display:flex;gap:6px;">
         <input type="text" class="px-input" id="syncCodeInput" placeholder="동기화 코드 (4~20자)" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px;" />
