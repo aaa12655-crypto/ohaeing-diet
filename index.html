@@ -1943,6 +1943,7 @@ function renderStats() {
   }
 
   const goal = Number(store.goalWeight) || 0;
+  const wLabel = v => Number(v).toFixed(1);
   const vals = days.map(d => d.w);
   const minW = Math.min(...vals, goal) - 0.5;
   const maxW = Math.max(...vals, goal) + 0.5;
@@ -1955,7 +1956,7 @@ function renderStats() {
     const cx = 180, cy = sy(days[0].w);
     svg.innerHTML = goalLine +
       `<circle cx="${cx}" cy="${cy.toFixed(1)}" r="5" fill="#ff7e47"/>` +
-      `<text x="${cx}" y="${(cy - 11).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" style="fill:var(--ink); stroke:var(--bg); stroke-width:3px; paint-order:stroke">${days[0].w}</text>` +
+      `<text x="${cx}" y="${(cy - 11).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" style="fill:var(--ink); stroke:var(--bg); stroke-width:3px; paint-order:stroke">${wLabel(days[0].w)}</text>` +
       `<text x="${cx}" y="${(cy + 20).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--muted); stroke:var(--bg); stroke-width:3px; paint-order:stroke">${fmtMD(days[0].date)}</text>`;
     return;
   }
@@ -1966,7 +1967,7 @@ function renderStats() {
   const dAttr = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
   const marks = pts.map(p =>
     `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ff7e47"/>` +
-    `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:var(--ink); stroke:var(--bg); stroke-width:3px; paint-order:stroke">${p.w}</text>` +
+    `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:var(--ink); stroke:var(--bg); stroke-width:3px; paint-order:stroke">${wLabel(p.w)}</text>` +
     `<text x="${p.x.toFixed(1)}" y="${(p.y + 16).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" style="fill:var(--muted); stroke:var(--bg); stroke-width:3px; paint-order:stroke">${fmtMD(p.d)}</text>`
   ).join('');
   svg.innerHTML = goalLine +
