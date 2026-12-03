@@ -682,7 +682,7 @@ body.wide-view .modal-card { max-width: 540px; }
         </div>
       </div>
 
-      <div class="px-card">
+      <div class="px-card" id="folderCard">
         <div class="sec-title" style="flex-wrap:wrap;gap:6px;">
           <div style="display:flex;align-items:center;gap:6px;">
             <button type="button" class="px-mini-btn" id="backToBooksBtn" style="display:none;white-space:nowrap;">◀ 전체</button>
@@ -773,10 +773,12 @@ body.wide-view .modal-card { max-width: 540px; }
         <div id="noteListView">
           <div class="px-card">
             <div class="sec-title" style="margin-bottom:6px;">
-              <span id="noteFolderTitle">📝 기출 패턴 노트</span>
+              <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <button type="button" class="px-mini-btn" id="noteBackToFoldersBtn" style="white-space:nowrap;">◀ 전체</button>
+                <span id="noteFolderTitle" style="overflow:hidden;text-overflow:ellipsis;">📝 기출 패턴 노트</span>
+              </span>
               <span style="display:flex;align-items:center;gap:5px;">
                 <span id="noteCountTxt" style="font-size:11px;color:var(--muted);white-space:nowrap;"></span>
-                <button type="button" class="px-mini-btn" id="noteToWordsBtn" style="white-space:nowrap;">📁 단어장</button>
               </span>
             </div>
             <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:9px;">
@@ -1866,6 +1868,7 @@ function renderHome() {
   const noteMode = state.homeMode === 'note';
   const setDisp = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
   setDisp('pasteCard', !noteMode);
+  setDisp('folderCard', !noteMode);
   setDisp('wordOnlyTop', !noteMode);
   setDisp('wordOnlyControls', !noteMode);
   setDisp('noteWrap', noteMode);
@@ -4942,7 +4945,7 @@ window.printAllNotes = function () {
 (function initNoteUI() {
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   on('addNoteBtn', () => window.addNote());
-  on('noteToWordsBtn', () => { state.homeMode = 'words'; save(); renderHome(); });
+  on('noteBackToFoldersBtn', () => { flushNoteEditor(); state.homeMode = 'words'; state.noteOpenId = null; save(); renderHome(); });
   on('notePrintAllBtn', () => window.printAllNotes());
   on('noteBackBtn', () => { flushNoteEditor(); state.noteOpenId = null; save(); renderNoteScreen(); });
   on('notePrintBtn', () => window.printCurrentNote());
