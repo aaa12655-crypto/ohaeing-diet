@@ -607,24 +607,30 @@ body.wide-view .modal-card { max-width: 540px; }
 .note-card-top span { flex-shrink: 0; font-size: 10px; color: var(--muted); white-space: nowrap; }
 .note-card-prev { font-size: 11.5px; color: var(--muted); line-height: 1.9; margin-top: 2px; padding-bottom: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
 
-/* A4 인쇄 / 굿노트 PDF */
-.print-root { display: none; }
-@media print {
-  @page { size: A4; margin: 15mm 14mm 16mm; }
-  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-  .app-shell, .status-bar, .bottom-nav, .modal-bg, .lvup-toast, .no-print, button, input, textarea { display: none !important; }
-  .print-root { display: block !important; }
-  .print-page { break-after: page; page-break-after: always; color: #222222; }
-  .print-page:last-child { break-after: auto; page-break-after: auto; }
-  .print-kicker { font-size: 9pt; letter-spacing: 1px; color: #8A8378; }
-  .print-title { font-size: 19pt; font-weight: bold; line-height: 1.3; margin: 1mm 0 2mm; word-break: keep-all; }
-  .print-meta { font-size: 9pt; color: #8A8378; padding-bottom: 3mm; border-bottom: 1.5px solid #222222; margin-bottom: 5mm; }
-  .print-note-body {
-    font-size: 11pt; line-height: 30px; white-space: pre-wrap; word-break: break-word;
-    background-image: repeating-linear-gradient(to bottom, transparent 0 29px, #E6E0D2 29px 30px);
-  }
-  .print-foot { margin-top: 6mm; text-align: center; font-size: 8pt; color: #B5AEA2; }
+/* 📄 노트 PDF 내보내기 모달 */
+.pdf-pick-row {
+  display: flex; align-items: flex-start; gap: 8px;
+  border: 2px solid var(--ink); border-radius: 10px; background: var(--card);
+  padding: 8px 9px; margin-bottom: 6px; cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.10);
 }
+.pdf-pick-row:active { transform: translate(1px,1px); box-shadow: 1px 1px 0 rgba(0,0,0,0.10); }
+.pdf-pick-row input[type="checkbox"] {
+  width: 18px; height: 18px; margin: 2px 0 0; flex-shrink: 0;
+  accent-color: var(--ink); cursor: pointer;
+}
+.pdf-pick-main { flex: 1 1 auto; min-width: 0; }
+.pdf-pick-main strong {
+  display: block; font-size: calc(12px * var(--fs-scale)); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pdf-pick-main em {
+  display: block; font-style: normal; font-size: 10.5px; color: var(--muted); margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pdf-pick-row.checked { background: var(--butter); }
+.pdf-pick-tools { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+.pdf-busy-btn[disabled] { opacity: 0.6; }
 
 </style>
   <link rel="manifest" href="manifest.json" />
@@ -783,11 +789,11 @@ body.wide-view .modal-card { max-width: 540px; }
             </div>
             <div style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:9px;">
               빈칸에 잘 어울리는 조합(동사+명사, 전치사+명사)을 자유롭게 정리해 보세요.<br>
-              자동 저장 · A4 인쇄/PDF · 폰↔아이패드 동기화
+              자동 저장 · A4 2단 PDF · 폰↔아이패드 동기화
             </div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="px-btn dark" id="addNoteBtn" style="flex:1;font-size:12px;">+ 새 노트</button>
-              <button type="button" class="px-btn sky" id="notePrintAllBtn" style="font-size:12px;padding:8px 10px;">🖨️ 전체 인쇄</button>
+              <button type="button" class="px-btn sky" id="notePdfExportBtn" style="font-size:12px;padding:8px 10px;white-space:nowrap;">📄 PDF 내보내기</button>
             </div>
           </div>
           <div id="noteListGrid"></div>
@@ -804,12 +810,12 @@ body.wide-view .modal-card { max-width: 540px; }
           </div>
           <textarea class="note-editor-area" id="noteBodyInput" placeholder="예) implement a policy → 정책을 시행하다&#10;    meet a deadline → 마감을 지키다&#10;&#10;여기에 복사한 내용을 그대로 붙여넣어도 돼요!" spellcheck="false"></textarea>
           <div class="no-print" style="display:flex;gap:6px;margin-top:9px;">
-            <button type="button" class="px-btn dark" id="notePrintBtn" style="flex:1.3;font-size:12px;">🖨️ A4 인쇄 / PDF</button>
+            <button type="button" class="px-btn dark" id="notePdfSaveBtn" style="flex:1.3;font-size:12px;white-space:nowrap;">📄 PDF 저장</button>
             <button type="button" class="px-btn sky" id="noteCopyBtn" style="flex:1;font-size:12px;">📋 복사</button>
           </div>
           <div class="no-print" style="display:flex;gap:6px;margin-top:6px;align-items:center;">
             <button type="button" class="px-mini-btn" id="noteDeleteBtn" style="color:#C92A2A;">🗑 이 노트 삭제</button>
-            <span style="font-size:10.5px;color:var(--muted);margin-left:auto;">사파리에서 인쇄 → PDF 저장 → 굿노트!</span>
+            <span style="font-size:10.5px;color:var(--muted);margin-left:auto;">A4 2단 PDF로 저장 → 굿노트!</span>
           </div>
         </div>
       </div>
@@ -1105,9 +1111,6 @@ body.wide-view .modal-card { max-width: 540px; }
   </nav>
 </div>
 
-<!-- A4 인쇄 전용 용지 (화면에서는 숨김 · 인쇄/PDF에서만 사용) -->
-<div class="print-root" id="printRoot"></div>
-
 <!-- 설정 & 백업 모달 -->
   <!-- 퀴즈 기록 상세 모달 -->
   <div class="modal-bg" id="quizLogModal">
@@ -1246,6 +1249,30 @@ body.wide-view .modal-card { max-width: 540px; }
       <button type="button" class="px-mini-btn" id="closeNoticeModal">✕</button>
     </div>
     <div id="noticeBody"></div>
+  </div>
+</div>
+
+<!-- 📄 노트 PDF 내보내기 모달 -->
+<div class="modal-bg" id="notePdfModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>📄 PDF 내보내기</span>
+      <button type="button" class="px-mini-btn" id="notePdfCloseX">✕</button>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:9px;">
+      저장할 노트를 골라 주세요.<br>지금 고른 서체 그대로 A4 2단 PDF로 담겨요.
+    </div>
+    <div class="pdf-pick-tools">
+      <button type="button" class="px-mini-btn" id="notePdfSelectAllBtn">전체 선택</button>
+      <button type="button" class="px-mini-btn" id="notePdfSelectNoneBtn">전체 해제</button>
+      <span id="notePdfPickTxt" style="font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap;">0장 선택</span>
+    </div>
+    <div id="notePdfNoteList" style="max-height:42vh;overflow-y:auto;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="px-btn" id="notePdfCancelBtn" style="flex:1;font-size:12px;">취소</button>
+      <button type="button" class="px-btn dark" id="notePdfSaveAllBtn" style="flex:1.7;font-size:12px;white-space:nowrap;">📄 PDF 저장하기</button>
+    </div>
+    <div id="notePdfStatus" style="display:none;font-size:11px;color:var(--muted);text-align:center;margin-top:9px;line-height:1.5;"></div>
   </div>
 </div>
 
@@ -4891,66 +4918,505 @@ window.copyNoteText = async function () {
   }
 };
 
-function buildPrintPages(list, folderName) {
-  const root = document.getElementById('printRoot');
-  if (!root) return;
-  root.innerHTML = list.map((n, i) => `
-    <div class="print-page">
-      <div class="print-kicker">${escHtml(folderName || '기출 패턴 노트')}</div>
-      <div class="print-title">${escHtml(n.title || '제목 없음')}</div>
-      <div class="print-meta">${fmtNoteDate(n.updatedAt || n.createdAt)} · 픽셀 영단어장</div>
-      <div class="print-note-body">${escHtml(n.body || '')}</div>
-      <div class="print-foot">${list.length > 1 ? (i + 1) + ' / ' + list.length : ''}</div>
-    </div>`).join('');
-}
-
-function isIOSStandalone() {
-  const ua = navigator.userAgent || '';
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  let standalone = false;
-  try { standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { standalone = false; }
-  return ios && standalone;
-}
-
-function printNotePages(list, folderName) {
-  if (!list || !list.length) return alert('인쇄할 노트가 없어요!');
-  if (isIOSStandalone()) {
-    alert('🖨️ 홈 화면 앱에서는 아이패드·아이폰 인쇄 창이 안 열려요!\n\n사파리 주소창에 아래 주소를 열고\n[🖨️ A4 인쇄 / PDF]를 누르면 PDF로 저장할 수 있어요.\n\n' + location.origin + location.pathname);
-    return;
-  }
-  const prevTitle = document.title;
-  buildPrintPages(list, folderName);
-  document.title = (list.length === 1 ? (list[0].title || '기출 패턴 노트') : (folderName || '기출 패턴 노트')) + ' - 영단어장';
-  const restore = () => { document.title = prevTitle; };
-  window.addEventListener('afterprint', restore, { once: true });
-  setTimeout(restore, 5000);
-  setTimeout(() => { try { window.print(); } catch (e) { alert('인쇄 창을 열지 못했어요. 브라우저 메뉴에서 인쇄를 눌러 주세요.'); } }, 80);
-}
-
-window.printCurrentNote = function () {
-  flushNoteEditor();
-  const n = findNote(state.noteOpenId);
-  if (!n) return alert('인쇄할 노트가 없어요!');
-  const nf = getActiveNoteFolder();
-  printNotePages([n], nf ? nf.name : '기출 패턴 노트');
+/* ===== 📄 노트 PDF 내보내기 (A4 2단 · 현재 서체 그대로) ===== */
+const NOTE_PDF = {
+  W: 1240, H: 1754,
+  MX: 84, MT: 78, MB: 92,
+  GUTTER: 52, LH: 33, BODY: 21,
+  INK: '#222222', MUTED: '#8A8378', LINE: '#E7E1D3', BADGE: '#FFF5DE'
 };
+NOTE_PDF.COL = (NOTE_PDF.W - NOTE_PDF.MX * 2 - NOTE_PDF.GUTTER) / 2;
+NOTE_PDF.BOTTOM = NOTE_PDF.H - NOTE_PDF.MB;
+const NOTE_PDF_BREAK = /[\s·,、。)\]}>:;/→]/;
 
-window.printAllNotes = function () {
+let notePdfMeasureCanvas = null;
+function notePdfMeasureCtx() {
+  if (!notePdfMeasureCanvas) {
+    notePdfMeasureCanvas = document.createElement('canvas');
+    notePdfMeasureCanvas.width = 8; notePdfMeasureCanvas.height = 8;
+  }
+  return notePdfMeasureCanvas.getContext('2d');
+}
+function notePdfFont(size, bold) {
+  const vf = VOCA_FONTS[state.fontIdx ?? 0] || VOCA_FONTS[0];
+  return (bold ? 'bold ' : '') + size + 'px ' + vf.val;
+}
+
+/* 글자 폭을 재면서 2단 폭 안에서 자연스럽게 줄바꿈 (한글은 글자 단위, 영어는 띄어쓰기 단위) */
+function notePdfWrap(m, text, maxW) {
+  const chars = Array.from(String(text));
+  const lines = [];
+  let cur = [];
+  const w = s => m.measureText(s).width;
+  for (let i = 0; i < chars.length; i++) {
+    cur.push(chars[i]);
+    if (w(cur.join('')) <= maxW) continue;
+    let cut = -1;
+    for (let j = cur.length - 2; j >= 1; j--) {
+      if (NOTE_PDF_BREAK.test(cur[j])) { cut = j; break; }
+    }
+    if (cut > 0 && w(cur.slice(0, cut + 1).join('')) >= maxW * 0.4) {
+      lines.push(cur.slice(0, cut + 1).join('').replace(/\s+$/, ''));
+      cur = cur.slice(cut + 1);
+      while (cur.length && /^\s$/.test(cur[0])) cur.shift();
+    } else {
+      cur.pop();
+      lines.push(cur.join(''));
+      cur = [chars[i]];
+    }
+  }
+  const last = cur.join('');
+  if (last) lines.push(last);
+  return lines.length ? lines : [''];
+}
+
+function notePdfFit(m, text, maxW) {
+  const s = String(text);
+  if (m.measureText(s).width <= maxW) return s;
+  const chars = Array.from(s);
+  while (chars.length && m.measureText(chars.join('') + '…').width > maxW) chars.pop();
+  return chars.join('') + '…';
+}
+
+function notePdfRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+/* 1) 쪽 나눔 계산: 노트를 2단 흐름에 한 줄씩 채워 넣는다 */
+function buildNotePdfLayout(notes, folderName) {
+  const m = notePdfMeasureCtx();
+  const single = notes.length === 1;
+  const folder = folderName || '기출 패턴 노트';
+  const docTitle = single ? (notes[0].title || '제목 없음') : folder;
+  const titleMaxW = NOTE_PDF.COL * 2 + NOTE_PDF.GUTTER;
+  m.font = notePdfFont(36, true);
+  let titleLines = notePdfWrap(m, docTitle, titleMaxW);
+  if (titleLines.length > 2) {
+    titleLines = titleLines.slice(0, 2);
+    titleLines[1] = notePdfFit(m, titleLines[1] + '…', titleMaxW);
+  }
+  const kicker = '픽셀 영단어장 · ' + folder;
+  const meta = single
+    ? fmtNoteDate(notes[0].updatedAt || notes[0].createdAt) + ' · A4 2단'
+    : notes.length + '장 · ' + fmtNoteDate(Date.now()) + ' 내보내기 · A4 2단';
+
+  const hy = NOTE_PDF.MT + 18;
+  const ty = hy + 46;
+  const titleBottom = ty + (titleLines.length - 1) * 46;
+  const metaY = titleBottom + 34;
+  const ruleY = metaY + 18;
+  const firstBodyTop = ruleY + 28;
+  const contBodyTop = NOTE_PDF.MT + 62;
+
+  const pages = [];
+  let page = null, colIdx = 0, y = 0, openNote = null;
+
+  function newPage(isFirst) {
+    page = { isFirst, bodyTop: isFirst ? firstBodyTop : contBodyTop, items: [[], []] };
+    pages.push(page);
+    colIdx = 0;
+    y = page.bodyTop;
+  }
+  function newColumn() {
+    if (colIdx === 0) {
+      colIdx = 1;
+      y = page.bodyTop;
+    } else {
+      newPage(false);
+    }
+    if (openNote) {
+      page.items[colIdx].push({ type: 'cont', note: openNote, h: 30 });
+      y += 30;
+    }
+  }
+  function addItem(it) {
+    if (y + it.h > NOTE_PDF.BOTTOM) newColumn();
+    page.items[colIdx].push(it);
+    y += it.h;
+  }
+  function addGap(h) {
+    if (y + h > NOTE_PDF.BOTTOM) return;
+    addItem({ type: 'space', h });
+  }
+  function addNoteHead(note, idx) {
+    const h = 74;
+    openNote = null;
+    if (y + h + NOTE_PDF.LH * 2 > NOTE_PDF.BOTTOM) newColumn();
+    page.items[colIdx].push({ type: 'notehead', note, idx, h });
+    y += h;
+  }
+
+  newPage(true);
+
+  notes.forEach((note, ni) => {
+    if (ni > 0) addGap(16);
+    if (!single) addNoteHead(note, ni + 1);
+    openNote = note;
+
+    const raw = String(note.body || '').replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+    if (!raw.trim()) {
+      addItem({ type: 'empty', h: NOTE_PDF.LH });
+      openNote = null;
+      return;
+    }
+    m.font = notePdfFont(NOTE_PDF.BODY, false);
+    raw.split('\n').forEach(line => {
+      if (!line.trim()) { addItem({ type: 'line', text: '', h: NOTE_PDF.LH }); return; }
+      const lead = (line.match(/^[ \t]*/) || [''])[0].replace(/\t/g, '    ');
+      const indent = lead ? m.measureText(lead).width : 0;
+      const content = line.replace(/\t/g, '    ').replace(/^\s+/, '').replace(/\s+$/, '');
+      const parts = notePdfWrap(m, content, NOTE_PDF.COL - 14 - indent);
+      parts.forEach((p, i) => addItem({ type: 'line', text: p, indent: i === 0 ? indent : 0, h: NOTE_PDF.LH }));
+    });
+    openNote = null;
+  });
+
+  return { pages, titleLines, kicker, meta, hy, ty, metaY, ruleY, single };
+}
+
+/* 2) 한 쪽 그리기 (1240×1754 고해상도 캔버스) */
+function drawNotePdfPage(ctx, pg, layout, idx) {
+  const W = NOTE_PDF.W, H = NOTE_PDF.H, MX = NOTE_PDF.MX;
+  const INK = NOTE_PDF.INK, MUTED = NOTE_PDF.MUTED, LINE = NOTE_PDF.LINE;
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  if (pg.isFirst) {
+    ctx.fillStyle = INK;
+    ctx.fillRect(MX, layout.hy - 11, 11, 11);
+    ctx.fillStyle = MUTED;
+    ctx.font = notePdfFont(14, false);
+    ctx.fillText(layout.kicker, MX + 20, layout.hy);
+    ctx.fillStyle = INK;
+    ctx.font = notePdfFont(36, true);
+    layout.titleLines.forEach((t, i) => ctx.fillText(t, MX, layout.ty + i * 46));
+    ctx.fillStyle = MUTED;
+    ctx.font = notePdfFont(14, false);
+    ctx.fillText(layout.meta, MX, layout.metaY);
+    ctx.fillStyle = INK;
+    ctx.fillRect(MX, layout.ruleY - 1.5, W - MX * 2, 3);
+  } else {
+    ctx.fillStyle = MUTED;
+    ctx.font = notePdfFont(13, false);
+    ctx.fillText(layout.kicker + ' · 이어서', MX, NOTE_PDF.MT + 14);
+    ctx.fillStyle = '#D9D2C2';
+    ctx.fillRect(MX, NOTE_PDF.MT + 26, W - MX * 2, 2);
+  }
+
+  // 가운데 단 구분 점선
+  const gx = MX + NOTE_PDF.COL + NOTE_PDF.GUTTER / 2;
+  ctx.strokeStyle = '#E2DBCA';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 10]);
+  ctx.beginPath();
+  ctx.moveTo(gx, pg.bodyTop - 6);
+  ctx.lineTo(gx, NOTE_PDF.BOTTOM);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  pg.items.forEach((items, ci) => {
+    const x0 = MX + ci * (NOTE_PDF.COL + NOTE_PDF.GUTTER);
+    let yy = pg.bodyTop;
+    items.forEach(it => {
+      if (it.type === 'line') {
+        if (it.text) {
+          ctx.fillStyle = INK;
+          ctx.font = notePdfFont(NOTE_PDF.BODY, false);
+          ctx.fillText(it.text, x0 + (it.indent || 0), yy + 24);
+        }
+        ctx.fillStyle = it.text ? LINE : '#F1ECE1';
+        ctx.fillRect(x0, yy + NOTE_PDF.LH - 3, NOTE_PDF.COL, 1.5);
+      } else if (it.type === 'notehead') {
+        const h = 54, w = NOTE_PDF.COL;
+        ctx.fillStyle = INK;
+        notePdfRoundRect(ctx, x0 + 4, yy + 4, w, h, 10);
+        ctx.fill();
+        ctx.fillStyle = NOTE_PDF.BADGE;
+        notePdfRoundRect(ctx, x0, yy, w, h, 10);
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.5;
+        notePdfRoundRect(ctx, x0, yy, w, h, 10);
+        ctx.stroke();
+
+        ctx.font = notePdfFont(13, true);
+        const numTxt = String(it.idx);
+        const badgeW = Math.max(26, ctx.measureText(numTxt).width + 16);
+        ctx.fillStyle = INK;
+        notePdfRoundRect(ctx, x0 + 10, yy + 14, badgeW, 26, 7);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.fillText(numTxt, x0 + 10 + badgeW / 2, yy + 32.5);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = MUTED;
+        ctx.font = notePdfFont(12, false);
+        const dateTxt = fmtNoteDate(it.note.updatedAt || it.note.createdAt);
+        const dateW = ctx.measureText(dateTxt).width;
+        ctx.fillText(dateTxt, x0 + w - 12 - dateW, yy + 32);
+
+        const titleX = x0 + 10 + badgeW + 10;
+        ctx.fillStyle = INK;
+        ctx.font = notePdfFont(19, true);
+        ctx.fillText(notePdfFit(ctx, it.note.title || '제목 없음', w - (titleX - x0) - dateW - 26), titleX, yy + 32);
+      } else if (it.type === 'cont') {
+        ctx.fillStyle = MUTED;
+        ctx.font = notePdfFont(12, false);
+        ctx.fillText('↳ ' + notePdfFit(ctx, it.note.title || '제목 없음', NOTE_PDF.COL - 90) + ' (이어서)', x0, yy + 18);
+        ctx.fillStyle = '#E2DBCA';
+        ctx.fillRect(x0, yy + 24, NOTE_PDF.COL, 1.5);
+      } else if (it.type === 'empty') {
+        ctx.fillStyle = '#B5AEA2';
+        ctx.font = notePdfFont(15, false);
+        ctx.fillText('(내용 없음)', x0, yy + 24);
+      }
+      yy += it.h;
+    });
+  });
+
+  ctx.fillStyle = MUTED;
+  ctx.font = notePdfFont(13, false);
+  ctx.textAlign = 'center';
+  ctx.fillText((idx + 1) + ' / ' + layout.pages.length, W / 2, H - 44);
+  ctx.textAlign = 'left';
+  ctx.restore();
+}
+
+/* 3) jsPDF 불러오기 (CDN 실패 대비 예비 주소까지) */
+let notePdfLibPromise = null;
+function loadNotePdfLib() {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if (notePdfLibPromise) return notePdfLibPromise;
+  const urls = [
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+  ];
+  const loadOne = (u) => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = u;
+    s.async = true;
+    s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? res() : rej(new Error('jsPDF 없음'));
+    s.onerror = () => rej(new Error('스크립트 로드 실패'));
+    document.head.appendChild(s);
+  });
+  notePdfLibPromise = (async () => {
+    for (let i = 0; i < urls.length; i++) {
+      try { await loadOne(urls[i]); return window.jspdf.jsPDF; } catch (e) { /* 다음 주소 시도 */ }
+    }
+    const err = new Error('PDF 라이브러리를 불러오지 못했어요.');
+    err.code = 'CDN';
+    throw err;
+  })().catch(err => { notePdfLibPromise = null; throw err; });
+  return notePdfLibPromise;
+}
+
+/* 웹폰트(비트비트체 등)가 다 준비된 다음에 캔버스에 그리기 */
+async function ensureNotePdfFonts() {
+  if (!document.fonts || !document.fonts.load) return;
+  const sample = '가나다라마바사아자차카타파하 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 →·※()[]';
+  try {
+    await document.fonts.load(notePdfFont(NOTE_PDF.BODY, false), sample);
+    await document.fonts.load(notePdfFont(20, true), sample);
+  } catch (e) { /* 폰트를 못 불러와도 기본 서체로 진행 */ }
+  try { await document.fonts.ready; } catch (e) {}
+}
+
+function makeNotePdfFileName(notes, folderName) {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+  const base = notes.length === 1 ? (notes[0].title || '노트') : `${folderName || '기출 패턴 노트'}_${notes.length}장`;
+  const safe = String(base)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/[\\/:*?"<>|\s]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 50);
+  return (safe || '노트') + '_' + stamp + '.pdf';
+}
+
+function notePdfErrorMessage(e) {
+  if (e && e.code === 'CDN') {
+    return '📄 PDF 라이브러리를 불러오지 못했어요.\n\n인터넷 연결을 확인한 뒤 다시 눌러 주세요!\n(와이파이·데이터가 켜져 있으면 대부분 해결돼요.)';
+  }
+  return 'PDF를 만드는 중 문제가 생겼어요.\n' + ((e && e.message) ? '· ' + e.message + '\n' : '') + '\n다시 한 번 눌러 주세요!';
+}
+
+/* 4) 선택한 노트 → A4 2단 PDF 파일 저장 */
+async function exportNotesPdf(notes, folderName, onProgress) {
+  if (!notes || !notes.length) {
+    const err = new Error('PDF로 저장할 노트가 없어요.');
+    err.code = 'EMPTY';
+    throw err;
+  }
+  await ensureNotePdfFonts();
+  if (onProgress) onProgress(0, 0);
+  await new Promise(r => setTimeout(r, 60));
+  const JsPDF = await loadNotePdfLib();
+
+  const layout = buildNotePdfLayout(notes, folderName);
+  const canvas = document.createElement('canvas');
+  canvas.width = NOTE_PDF.W;
+  canvas.height = NOTE_PDF.H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    const err = new Error('캔버스를 만들지 못했어요.');
+    err.code = 'CANVAS';
+    throw err;
+  }
+  const doc = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+  const total = layout.pages.length;
+  for (let i = 0; i < total; i++) {
+    if (onProgress) onProgress(i + 1, total);
+    ctx.clearRect(0, 0, NOTE_PDF.W, NOTE_PDF.H);
+    drawNotePdfPage(ctx, layout.pages[i], layout, i);
+    const img = canvas.toDataURL('image/png');
+    if (i > 0) doc.addPage('a4', 'portrait');
+    doc.addImage(img, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+  }
+  const name = makeNotePdfFileName(notes, folderName);
+  doc.save(name);
+  return { pages: total, name };
+}
+
+/* PDF 선택 모달 */
+function updateNotePdfPickCount() {
+  const all = document.querySelectorAll('#notePdfNoteList .pdf-pick-check');
+  const on = document.querySelectorAll('#notePdfNoteList .pdf-pick-check:checked');
+  const t = document.getElementById('notePdfPickTxt');
+  if (t) t.textContent = on.length + '장 선택' + (all.length ? ' / ' + all.length + '장' : '');
+}
+
+function setNotePdfAll(checked) {
+  document.querySelectorAll('#notePdfNoteList .pdf-pick-check').forEach(el => {
+    el.checked = checked;
+    const row = el.closest('.pdf-pick-row');
+    if (row) row.classList.toggle('checked', checked);
+  });
+  updateNotePdfPickCount();
+}
+
+let notePdfBusy = false;
+function setNotePdfBusy(on, msg) {
+  notePdfBusy = on;
+  const st = document.getElementById('notePdfStatus');
+  const btn = document.getElementById('notePdfSaveAllBtn');
+  const cancel = document.getElementById('notePdfCancelBtn');
+  const closeX = document.getElementById('notePdfCloseX');
+  if (st) {
+    st.style.display = msg ? 'block' : 'none';
+    st.textContent = msg || '';
+  }
+  if (btn) {
+    btn.disabled = on;
+    btn.classList.toggle('pdf-busy-btn', on);
+    btn.textContent = on ? '⏳ 만드는 중...' : '📄 PDF 저장하기';
+  }
+  if (cancel) cancel.disabled = on;
+  if (closeX) closeX.disabled = on;
+}
+
+window.openNotePdfModal = function () {
   flushNoteEditor();
   const nf = getActiveNoteFolder();
   if (!nf) return;
-  printNotePages(getNotesOf(nf.id), nf.name);
+  const notes = getNotesOf(nf.id);
+  if (!notes.length) return alert('내보낼 노트가 없어요!\n[+ 새 노트]로 먼저 노트를 만들어 보세요.');
+  const listEl = document.getElementById('notePdfNoteList');
+  listEl.innerHTML = notes.map(n => {
+    const chars = String(n.body || '').replace(/\s/g, '').length;
+    return `<label class="pdf-pick-row checked">
+      <input type="checkbox" class="pdf-pick-check" value="${escHtml(n.id)}" checked />
+      <span class="pdf-pick-main">
+        <strong>${escHtml(n.title || '제목 없음')}</strong>
+        <em>${fmtNoteDate(n.updatedAt || n.createdAt)} · ${chars}자</em>
+      </span>
+    </label>`;
+  }).join('');
+  setNotePdfBusy(false, '');
+  updateNotePdfPickCount();
+  document.getElementById('notePdfModal').classList.add('open');
+};
+
+window.closeNotePdfModal = function () {
+  if (notePdfBusy) return;
+  document.getElementById('notePdfModal').classList.remove('open');
+  setNotePdfBusy(false, '');
+};
+
+async function notePdfSaveSelected() {
+  if (notePdfBusy) return;
+  const ids = Array.from(document.querySelectorAll('#notePdfNoteList .pdf-pick-check:checked')).map(el => el.value);
+  if (!ids.length) return alert('PDF로 저장할 노트를 하나 이상 골라 주세요!');
+  const nf = getActiveNoteFolder();
+  const notes = (nf ? getNotesOf(nf.id) : []).filter(n => ids.includes(n.id));
+  if (!notes.length) return alert('PDF로 저장할 노트를 찾지 못했어요!');
+  setNotePdfBusy(true, '⏳ PDF 만드는 중...');
+  try {
+    const r = await exportNotesPdf(notes, nf ? nf.name : '기출 패턴 노트', (i, total) => {
+      const st = document.getElementById('notePdfStatus');
+      if (st && total) st.textContent = `⏳ PDF 만드는 중... (${i}/${total}쪽)`;
+    });
+    setNotePdfBusy(false, `✅ ${r.pages}쪽 PDF를 저장했어요!`);
+    setTimeout(() => { if (!notePdfBusy) window.closeNotePdfModal(); }, 1200);
+  } catch (e) {
+    setNotePdfBusy(false, '');
+    alert(notePdfErrorMessage(e));
+  }
+}
+
+window.saveCurrentNotePdf = async function () {
+  flushNoteEditor();
+  const n = findNote(state.noteOpenId);
+  if (!n) return alert('PDF로 저장할 노트가 없어요!');
+  const btn = document.getElementById('notePdfSaveBtn');
+  const prev = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 만드는 중...'; }
+  try {
+    const nf = getActiveNoteFolder();
+    const r = await exportNotesPdf([n], nf ? nf.name : '기출 패턴 노트');
+    if (btn) btn.textContent = `✅ ${r.pages}쪽 저장!`;
+    setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1600);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = prev; }
+    alert(notePdfErrorMessage(e));
+  }
 };
 
 (function initNoteUI() {
   const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   on('addNoteBtn', () => window.addNote());
   on('noteBackToFoldersBtn', () => { flushNoteEditor(); state.homeMode = 'words'; state.noteOpenId = null; save(); renderHome(); });
-  on('notePrintAllBtn', () => window.printAllNotes());
+  on('notePdfExportBtn', () => window.openNotePdfModal());
+  on('notePdfSaveBtn', () => window.saveCurrentNotePdf());
   on('noteBackBtn', () => { flushNoteEditor(); state.noteOpenId = null; save(); renderNoteScreen(); });
-  on('notePrintBtn', () => window.printCurrentNote());
   on('noteCopyBtn', () => window.copyNoteText());
   on('noteDeleteBtn', () => window.deleteCurrentNote());
+  on('notePdfCloseX', () => window.closeNotePdfModal());
+  on('notePdfCancelBtn', () => window.closeNotePdfModal());
+  on('notePdfSelectAllBtn', () => setNotePdfAll(true));
+  on('notePdfSelectNoneBtn', () => setNotePdfAll(false));
+  on('notePdfSaveAllBtn', () => { notePdfSaveSelected(); });
+  const listEl = document.getElementById('notePdfNoteList');
+  if (listEl) {
+    listEl.addEventListener('change', (e) => {
+      const row = e.target.closest('.pdf-pick-row');
+      if (row) row.classList.toggle('checked', e.target.checked);
+      updateNotePdfPickCount();
+    });
+  }
   const tEl = document.getElementById('noteTitleInput');
   const bEl = document.getElementById('noteBodyInput');
   [tEl, bEl].forEach(el => {
@@ -4962,7 +5428,6 @@ window.printAllNotes = function () {
     el.addEventListener('blur', flushNoteEditor);
   });
   window.addEventListener('beforeunload', () => { flushNoteEditor(); });
-  window.addEventListener('afterprint', () => { const r = document.getElementById('printRoot'); if (r) r.innerHTML = ''; });
 })();
 
 /* 📢 업데이트 공지 (읽기 전용 · 내용은 이 코드에서만 관리) */
@@ -4972,7 +5437,7 @@ const VOCA_NOTICES = [
     title: '업데이트 내역',
     items: [
       { icon: '📝', name: '기출 패턴 노트', desc: '폴더 하나 열면 단어 대신 노트 — 빈칸에 어울리는 조합 정리' },
-      { icon: '🖨️', name: 'A4 인쇄 / 굿노트 PDF', desc: '노트를 A4 용지·PDF로 깔끔하게 저장' },
+      { icon: '📄', name: 'PDF 내보내기', desc: '노트를 골라 A4 2단 PDF로 저장 — 비트비트체 그대로' },
       { icon: '📱', name: '노트도 동기화', desc: '폰 ↔ 아이패드로 노트까지 함께 저장' }
     ]
   },
