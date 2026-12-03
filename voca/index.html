@@ -5202,14 +5202,24 @@ function loadNotePdfLib() {
   if (notePdfLibPromise) return notePdfLibPromise;
   const urls = [
     'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
   ];
   const loadOne = (u) => new Promise((res, rej) => {
     const s = document.createElement('script');
+    let done = false;
+    const finish = (ok, err) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (ok) res(); else rej(err || new Error('스크립트 로드 실패'));
+    };
+    // 한 주소가 응답하지 않으면 다음 주소로 넘어간다
+    const timer = setTimeout(() => finish(false, new Error('로드 시간 초과')), 6500);
     s.src = u;
     s.async = true;
-    s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? res() : rej(new Error('jsPDF 없음'));
-    s.onerror = () => rej(new Error('스크립트 로드 실패'));
+    s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? finish(true) : finish(false, new Error('jsPDF 없음'));
+    s.onerror = () => finish(false);
     document.head.appendChild(s);
   });
   notePdfLibPromise = (async () => {
@@ -5341,6 +5351,7 @@ window.openNotePdfModal = function () {
   const notes = getNotesOf(nf.id);
   if (!notes.length) return alert('내보낼 노트가 없어요!\n[+ 새 노트]로 먼저 노트를 만들어 보세요.');
   const listEl = document.getElementById('notePdfNoteList');
+  loadNotePdfLib().catch(() => {}); // 노트를 고르는 동안 미리 받아 둔다
   listEl.innerHTML = notes.map(n => {
     const chars = String(n.body || '').replace(/\s/g, '').length;
     return `<label class="pdf-pick-row checked">
