@@ -465,6 +465,16 @@ body.wide-view .modal-card { max-width: 540px; }
   font-size: calc(13px * var(--fs-scale, 1));
   color: var(--ink);
   word-break: break-word;
+  padding-right: 2px;
+}
+.wrong-grid-day {
+  font-size: calc(9.5px * var(--fs-scale, 1));
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .wrong-grid-ko {
   font-size: calc(11px * var(--fs-scale, 1));
@@ -473,6 +483,14 @@ body.wide-view .modal-card { max-width: 540px; }
   line-height: 1.3;
   word-break: keep-all;
 }
+.wrong-grid-mine {
+  font-size: calc(10px * var(--fs-scale, 1));
+  color: #6B7280;
+  margin-top: 3px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.wrong-grid-mine b { color: #C92A2A; font-weight: bold; }
 .quiz-log-item {
   display: flex;
   justify-content: space-between;
@@ -670,7 +688,6 @@ body.wide-view .modal-card { max-width: 540px; }
             <button type="button" class="px-mini-btn" id="openFolderMgrBtn" style="white-space:nowrap;">⚙️ 관리</button>
           </div>
         </div>
-        <div class="folder-row note-folder-row" id="noteFolderRow"></div>
         <div id="wordOnlyTop">
         <div class="word-search-wrap">
           <input type="text" class="px-input" id="wordSearchInput" placeholder="🔍 영어 또는 한글 뜻 검색..." autocomplete="off" autocapitalize="off" spellcheck="false" />
@@ -1806,25 +1823,25 @@ function renderAllFolderRows() {
   const backBtn = document.getElementById('backToBooksBtn');
   const titleEl = document.getElementById('folderSecTitle');
 
-  // 📝 노트 폴더 칩 (단어 폴더와 별개 · 어느 화면에서나 보임)
-  const noteRow = document.getElementById('noteFolderRow');
-  if (noteRow) {
-    const noteMode = state.homeMode === 'note';
-    noteRow.innerHTML = '<span class="note-folder-tag">📝 노트</span>' + (state.noteFolders || []).map(f =>
-      `<button type="button" class="folder-chip note-chip ${noteMode && f.id === state.activeNoteFolderId ? 'active' : ''}" onclick="openNoteFolder('${f.id}')">${escHtml(f.name)}</button>`
-    ).join('');
-  }
-
   if (state.curBookId === null) {
     backBtn.style.display = 'none';
     titleEl.textContent = '📚 전체 단어집';
     bookRow.style.display = 'grid';
     folderRow.style.display = 'none';
-    bookRow.innerHTML = state.books.map((b, idx) => {
+    const noteMode = state.homeMode === 'note';
+    const bookCards = state.books.map((b, idx) => {
       const cnt = state.folders.filter(f => f.bookId === b.id).length;
       const bCls = ['sky', 'coral', 'matcha'][idx % 3];
       return `<button type="button" class="px-btn ${bCls}" style="padding:10px 8px;text-align:left;" onclick="enterBook('${b.id}')">${b.name}<div style="font-size:11px;opacity:0.82;margin-top:2px;">${cnt}개 Day</div></button>`;
     }).join('');
+    // 📝 노트 폴더도 같은 모양의 폴더 카드로 나란히 (누르면 노트가 열림)
+    const noteCards = (state.noteFolders || []).map((f, i) => {
+      const cnt = getNotesOf(f.id).length;
+      const nCls = ['sky', 'coral', 'matcha'][(state.books.length + i) % 3];
+      const on = noteMode && f.id === state.activeNoteFolderId;
+      return `<button type="button" class="px-btn ${nCls}${on ? ' on' : ''}" style="padding:10px 8px;text-align:left;${on ? 'box-shadow:0 0 0 3px var(--ink);' : ''}" onclick="openNoteFolder('${f.id}')">${escHtml(f.name)}<div style="font-size:11px;opacity:0.82;margin-top:2px;">노트 ${cnt}장</div></button>`;
+    }).join('');
+    bookRow.innerHTML = bookCards + noteCards;
   } else {
     const curB = state.books.find(b => b.id === state.curBookId) || state.books[0];
     backBtn.style.display = 'inline-block';
@@ -1838,7 +1855,6 @@ function renderAllFolderRows() {
   }
 
   if (typeof renderQuizScopePicker === 'function') renderQuizScopePicker();
-  if (state.homeMode === 'note' && bookRow) bookRow.style.display = 'none';
 }
 
 function renderHome() {
@@ -2771,9 +2787,29 @@ function gradeKoreanMeaning(userRaw, targetKo) {
 }
 
 function getMcqOptions(w, pool) {
-  const src = state.words.length >= 4 ? state.words : pool;
-  const others = src.filter(x => x.en !== w.en).sort(() => Math.random() - 0.5).slice(0, 3);
+  // 4지선다 오답 보기는 '지금 고른 Day(들)'의 단어 풀 안에서만 뽑는다.
+  // 풀에 단어가 4개 미만일 때만 전체 단어장에서 부족한 만큼 채운다.
+  const seenKo = new Set([normKoForOpt(w.ko)]);
+  const drawFrom = (arr, need) => {
+    const out = [];
+    const shuffled = [...(arr || [])].sort(() => Math.random() - 0.5);
+    for (const x of shuffled) {
+      if (out.length >= need) break;
+      if (!x || x.en === w.en) continue;
+      const k = normKoForOpt(x.ko);
+      if (!k || seenKo.has(k)) continue;
+      seenKo.add(k);
+      out.push(x);
+    }
+    return out;
+  };
+  const base = Array.isArray(pool) && pool.length ? pool : state.words;
+  let others = drawFrom(base, 3);
+  if (others.length < 3) others = others.concat(drawFrom(state.words, 3 - others.length));
   return [w, ...others].sort(() => Math.random() - 0.5);
+}
+function normKoForOpt(ko) {
+  return String(ko || '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 function renderQuizQ() {
@@ -2838,7 +2874,7 @@ function handleQuizAnswer(ok, w, userAns = '', others = []) {
     qCorrect += 1;
     gainExp(1);
   } else {
-    qWrongs.push({ en: w.en, ko: w.ko });
+    qWrongs.push({ en: w.en, ko: w.ko, dayLabel: wordDayLabel(w), myAnswer: String(userAns || '').trim() });
   }
   qDetails.push({ en: w.en, ko: w.ko, userAns: userAns || '-', ok, others: others || [] });
   qPos += 1;
@@ -2915,7 +2951,7 @@ document.getElementById('sheetSubmitBtn').onclick = () => {
       }
     }
     if (ok) qCorrect += 1;
-    else qWrongs.push({ en: w.en, ko: w.ko });
+    else qWrongs.push({ en: w.en, ko: w.ko, dayLabel: wordDayLabel(w), myAnswer: String(userAns || '').trim() || '(미입력)' });
     qDetails.push({ en: w.en, ko: w.ko, userAns: userAns || '(미입력)', ok, others });
   });
   gainExp(qCorrect * 1);
@@ -3157,6 +3193,19 @@ document.getElementById('startYesterdayWrongBtn').onclick = () => {
 };
 
 /* Pixel Spring Wrong Note */
+// 오답 카드에 '어느 Day 단어였는지' (예: ETS 토익 · Day 3)
+function wordDayLabel(w) {
+  if (!w) return '';
+  const f = (state.folders || []).find(x => x.id === w.folderId);
+  if (!f) return '';
+  const b = (state.books || []).find(x => x.id === f.bookId);
+  const day = String(f.name || '').trim();
+  const book = String((b && b.name) || '').trim();
+  if (!book) return day;
+  if (!day) return book;
+  if (day.toLowerCase().startsWith(book.toLowerCase())) return day;
+  return `${book} · ${day}`;
+}
 function getWrongItemsForDate(dateStr) {
   if (state.wrongByDate && state.wrongByDate[dateStr]) return state.wrongByDate[dateStr];
   if (dateStr === todayStr() && state.wrongLogs && state.wrongLogs.length) return state.wrongLogs;
@@ -3198,8 +3247,10 @@ function renderWrong() {
   box.innerHTML = items.map((w, i) => `
     <div class="wrong-grid-card" style="position:relative;">
       ${wrongEditMode ? `<button type="button" onclick="deleteWrongWord(${i})" style="position:absolute;top:4px;right:4px;border:1.5px solid var(--ink);background:#FFE5E5;color:#C92A2A;border-radius:6px;font-size:10px;padding:1px 5px;cursor:pointer;font-weight:bold;">✕</button>` : ''}
-      <div class="wrong-grid-en">${i + 1}. ${w.en}</div>
-      <div class="wrong-grid-ko">${w.ko}</div>
+      <div class="wrong-grid-en">${escHtml(w.en)}</div>
+      ${w.dayLabel ? `<div class="wrong-grid-day" title="${escHtml(w.dayLabel)}">📁 ${escHtml(w.dayLabel)}</div>` : ''}
+      <div class="wrong-grid-ko">${escHtml(w.ko)}</div>
+      ${w.myAnswer ? `<div class="wrong-grid-mine">내 답: <b>${escHtml(w.myAnswer)}</b></div>` : ''}
     </div>
   `).join('');
 }
@@ -3214,13 +3265,62 @@ function drawSpringNoteCanvas(isWallpaper) {
   const W = isWallpaper ? 1080 : 900;
   const cols = 2;
   const rows = Math.max(1, Math.ceil(items.length / cols));
-  const cardH = isWallpaper ? 136 : 122;
   const gap = isWallpaper ? 20 : 18;
   const topOffset = isWallpaper ? 460 : 54;
+  const nx = isWallpaper ? 56 : 36;
+  const nw = W - nx * 2;
+  const cw = (nw - 68 - gap) / 2;
+  const padX = 20;
+  const maxTextW = cw - padX * 2;
+
+  // 글자 크기 (바탕화면은 더 큼)
+  const enFont = isWallpaper ? 30 : 28;
+  const dayFont = isWallpaper ? 20 : 18;
+  const koFont = isWallpaper ? 24 : 22;
+  const myFont = isWallpaper ? 19 : 17;
+  const koLineH = isWallpaper ? 30 : 27;
+  const myLineH = isWallpaper ? 24 : 22;
+
+  const c = document.createElement('canvas');
+  const mctx = c.getContext('2d');
+  const wrapLines = (text, font) => {
+    mctx.font = font;
+    const out = [];
+    let cur = '';
+    for (const ch of String(text)) {
+      const test = cur + ch;
+      if (cur && mctx.measureText(test).width > maxTextW) { out.push(cur); cur = ch; }
+      else cur = test;
+    }
+    if (cur) out.push(cur);
+    return out.length ? out : [''];
+  };
+  const prepared = items.map((w, i) => {
+    const enTxt = `${i + 1}. ${w.en}`;
+    mctx.font = `bold ${enFont}px ${curFont}`;
+    const enW = mctx.measureText(enTxt).width;
+    const enSize = enW > maxTextW ? Math.max(17, Math.floor(enFont * maxTextW / Math.max(1, enW))) : enFont;
+    return {
+      w, enTxt, enSize,
+      koLines: wrapLines(String(w.ko || ''), `bold ${koFont}px ${curFont}`),
+      myLines: w.myAnswer ? wrapLines(`내 답: ${w.myAnswer}`, `${myFont}px ${curFont}`) : [],
+      dayTxt: w.dayLabel ? String(w.dayLabel) : ''
+    };
+  });
+  // 카드 높이: Day 줄·내 답 줄이 늘어나도 글자가 카드 밖으로 나가지 않게 준비된 줄 수로 계산
+  let cardH = isWallpaper ? 136 : 122;
+  prepared.forEach(p => {
+    let h = 14 + enFont + 8;
+    if (p.dayTxt) h += dayFont + 5;
+    h += p.koLines.length * koLineH;
+    if (p.myLines.length) h += 4 + p.myLines.length * myLineH;
+    h += 12;
+    cardH = Math.max(cardH, h);
+  });
+  cardH = Math.ceil(cardH);
   const noteH = 156 + rows * (cardH + gap);
   const H = isWallpaper ? Math.max(1920, topOffset + noteH + 100) : noteH + 96;
 
-  const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
@@ -3237,9 +3337,7 @@ function drawSpringNoteCanvas(isWallpaper) {
   }
 
   // 스프링 노트 본체 (안쪽에 크림 모눈종이!)
-  const nx = isWallpaper ? 56 : 36;
   const ny = topOffset;
-  const nw = W - nx * 2;
   const nh = noteH;
 
   ctx.save();
@@ -3291,8 +3389,7 @@ function drawSpringNoteCanvas(isWallpaper) {
     ctx.font = `28px ${curFont}`;
     ctx.fillText('틀린 단어가 없어요! 완벽해요 ⭐', nx + 34, ny + 150);
   } else {
-    const cw = (nw - 68 - gap) / 2;
-    items.forEach((w, i) => {
+    prepared.forEach((p, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
       const cx = nx + 34 + col * (cw + gap);
@@ -3305,18 +3402,44 @@ function drawSpringNoteCanvas(isWallpaper) {
       ctx.fill();
       ctx.stroke();
 
+      let ty = cy + 14;
+      // 1. 영단어
       ctx.fillStyle = '#222222';
-      ctx.font = `bold ${isWallpaper ? 30 : 28}px ${curFont}`;
-      ctx.fillText(`${i + 1}. ${w.en}`.slice(0, 20), cx + 20, cy + (isWallpaper ? 48 : 44));
+      ctx.font = `bold ${p.enSize}px ${curFont}`;
+      ctx.fillText(p.enTxt, cx + padX, ty + p.enSize);
+      ty += p.enSize + 8;
 
+      // 2. 어느 Day 단어였는지
+      if (p.dayTxt) {
+        ctx.font = `bold ${dayFont}px ${curFont}`;
+        let dfs = dayFont;
+        const dw = ctx.measureText(p.dayTxt).width;
+        if (dw > maxTextW) {
+          dfs = Math.max(13, Math.floor(dayFont * maxTextW / dw));
+          ctx.font = `bold ${dfs}px ${curFont}`;
+        }
+        ctx.fillStyle = '#8A8177';
+        ctx.fillText(p.dayTxt, cx + padX, ty + dfs);
+        ty += dayFont + 5;
+      }
+
+      // 3. 한글 뜻 (줄 수 만큼)
       ctx.fillStyle = '#E03131';
-      ctx.font = `bold ${isWallpaper ? 24 : 22}px ${curFont}`;
-      const ko = String(w.ko || '');
-      if (ko.length > 15) {
-        ctx.fillText(ko.slice(0, 15), cx + 20, cy + (isWallpaper ? 84 : 78));
-        ctx.fillText(ko.slice(15, 30), cx + 20, cy + (isWallpaper ? 114 : 104));
-      } else {
-        ctx.fillText(ko, cx + 20, cy + (isWallpaper ? 92 : 84));
+      ctx.font = `bold ${koFont}px ${curFont}`;
+      p.koLines.forEach(ln => {
+        ctx.fillText(ln, cx + padX, ty + koFont);
+        ty += koLineH;
+      });
+
+      // 4. 내가 고른 답
+      if (p.myLines.length) {
+        ty += 4;
+        ctx.fillStyle = '#6B7280';
+        ctx.font = `${myFont}px ${curFont}`;
+        p.myLines.forEach(ln => {
+          ctx.fillText(ln, cx + padX, ty + myFont);
+          ty += myLineH;
+        });
       }
     });
   }
@@ -4391,7 +4514,7 @@ function submitSoloExamSheet() {
       userAns = '(미입력)';
     }
     if (ok) qCorrect += 1;
-    else qWrongs.push({ en: w.en, ko: w.ko });
+    else qWrongs.push({ en: w.en, ko: w.ko, dayLabel: wordDayLabel(w), myAnswer: String(userAns || '').trim() || '(미입력)' });
     qDetails.push({ en: w.en, ko: w.ko, userAns: userAns || '(미입력)', ok, others });
   });
 
