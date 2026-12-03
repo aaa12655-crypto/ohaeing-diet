@@ -468,13 +468,16 @@ body.wide-view .modal-card { max-width: 540px; }
   padding-right: 2px;
 }
 .wrong-grid-day {
-  font-size: calc(9.5px * var(--fs-scale, 1));
+  font-size: calc(10px * var(--fs-scale, 1));
   color: var(--muted);
   margin-top: 2px;
-  line-height: 1.25;
-  white-space: nowrap;
+  line-height: 1.3;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .wrong-grid-ko {
   font-size: calc(11px * var(--fs-scale, 1));
