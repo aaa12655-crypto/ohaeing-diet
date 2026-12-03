@@ -468,17 +468,18 @@ body.wide-view .modal-card { max-width: 540px; }
   padding-right: 2px;
 }
 .wrong-grid-day {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
   font-size: calc(10px * var(--fs-scale, 1));
   color: var(--muted);
   margin-top: 2px;
   line-height: 1.3;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
+.wrong-grid-day .wd-book { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wrong-grid-day .wd-sep { flex-shrink: 0; }
+.wrong-grid-day .wd-day { flex-shrink: 0; white-space: nowrap; font-weight: bold; opacity: 0.85; }
 .wrong-grid-ko {
   font-size: calc(11px * var(--fs-scale, 1));
   color: #E03131;
@@ -3209,6 +3210,12 @@ function wordDayLabel(w) {
   if (day.toLowerCase().startsWith(book.toLowerCase())) return day;
   return `${book} · ${day}`;
 }
+function splitDayLabel(label) {
+  const s = String(label || '');
+  const i = s.lastIndexOf(' · ');
+  if (i < 0) return { book: '', day: s };
+  return { book: s.slice(0, i), day: s.slice(i + 3) };
+}
 function getWrongItemsForDate(dateStr) {
   if (state.wrongByDate && state.wrongByDate[dateStr]) return state.wrongByDate[dateStr];
   if (dateStr === todayStr() && state.wrongLogs && state.wrongLogs.length) return state.wrongLogs;
@@ -3251,7 +3258,7 @@ function renderWrong() {
     <div class="wrong-grid-card" style="position:relative;">
       ${wrongEditMode ? `<button type="button" onclick="deleteWrongWord(${i})" style="position:absolute;top:4px;right:4px;border:1.5px solid var(--ink);background:#FFE5E5;color:#C92A2A;border-radius:6px;font-size:10px;padding:1px 5px;cursor:pointer;font-weight:bold;">✕</button>` : ''}
       <div class="wrong-grid-en">${escHtml(w.en)}</div>
-      ${w.dayLabel ? `<div class="wrong-grid-day" title="${escHtml(w.dayLabel)}">📁 ${escHtml(w.dayLabel)}</div>` : ''}
+      ${w.dayLabel ? (() => { const dl = splitDayLabel(w.dayLabel); return `<div class="wrong-grid-day" title="${escHtml(w.dayLabel)}">${dl.book ? `<span class="wd-book">${escHtml(dl.book)}</span><span class="wd-sep">·</span>` : ''}<span class="wd-day">${escHtml(dl.day)}</span></div>`; })() : ''}
       <div class="wrong-grid-ko">${escHtml(w.ko)}</div>
       ${w.myAnswer ? `<div class="wrong-grid-mine">내 답: <b>${escHtml(w.myAnswer)}</b></div>` : ''}
     </div>
