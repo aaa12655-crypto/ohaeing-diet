@@ -628,7 +628,7 @@ body.wide-view .modal-card { max-width: 540px; }
   display: block; font-style: normal; font-size: 10.5px; color: var(--muted); margin-top: 2px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.pdf-pick-row.checked { background: var(--butter); }
+.pdf-pick-row.checked { background: var(--matcha-soft); }
 .pdf-pick-tools { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
 .pdf-busy-btn[disabled] { opacity: 0.6; }
 
@@ -5287,7 +5287,13 @@ async function exportNotesPdf(notes, folderName, onProgress) {
     doc.addImage(img, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
   }
   const name = makeNotePdfFileName(notes, folderName);
-  doc.save(name);
+  try {
+    doc.save(name);
+  } catch (e) {
+    // 저장이 막히는 브라우저(아이폰 홈 화면 앱 등)에서는 새 창으로 PDF를 열어 준다
+    const url = doc.output('bloburl');
+    if (!window.open(url, '_blank')) throw e;
+  }
   return { pages: total, name };
 }
 
