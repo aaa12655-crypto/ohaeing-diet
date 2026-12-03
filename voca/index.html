@@ -5233,15 +5233,22 @@ function loadNotePdfLib() {
   return notePdfLibPromise;
 }
 
-/* 웹폰트(비트비트체 등)가 다 준비된 다음에 캔버스에 그리기 */
+/* 웹폰트(비트비트체 등)가 다 준비된 다음에 캔버스에 그리기
+   ※ document.fonts.ready 는 화면에서 안 쓰는 다른 폰트까지 기다려 오래 걸릴 수 있어,
+     지금 고른 서체만 기다리고 오래 걸리면 그냥 그린다. */
 async function ensureNotePdfFonts() {
   if (!document.fonts || !document.fonts.load) return;
   const sample = '가나다라마바사아자차카타파하 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 →·※()[]';
+  const spec = notePdfFont(NOTE_PDF.BODY, false);
+  const wait = (p, ms) => Promise.race([
+    Promise.resolve(p).catch(() => {}),
+    new Promise(r => setTimeout(r, ms))
+  ]);
+  await wait(document.fonts.load(spec, sample), 2500);
+  await wait(document.fonts.load(notePdfFont(20, true), sample), 1200);
   try {
-    await document.fonts.load(notePdfFont(NOTE_PDF.BODY, false), sample);
-    await document.fonts.load(notePdfFont(20, true), sample);
-  } catch (e) { /* 폰트를 못 불러와도 기본 서체로 진행 */ }
-  try { await document.fonts.ready; } catch (e) {}
+    if (!document.fonts.check(spec, sample)) await wait(document.fonts.load(spec, sample), 1500);
+  } catch (e) { /* 기본 서체로 진행 */ }
 }
 
 function makeNotePdfFileName(notes, folderName) {
