@@ -702,8 +702,15 @@
         <div class="stat-mini"><div class="stat-mini-l">7일 평균 섭취</div><div class="stat-mini-v" id="avg7Kcal">0 kcal</div></div>
         <div class="stat-mini"><div class="stat-mini-l">목표 달성 일수</div><div class="stat-mini-v" id="hit7Days">0일</div></div>
       </div>
-      <div style="font-size:12px; font-weight:800; color:var(--muted); margin:6px 0;">체중 변화 그래프</div>
-      <svg id="bigWeightSvg" viewBox="0 0 360 110" style="width:100%; height:110px; background:var(--bg); border-radius:12px; border:1px solid var(--line);"></svg>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0 6px;">
+        <div style="font-size:12px; font-weight:800; color:var(--muted);">체중 변화 그래프</div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button id="weightPrevBtn" class="pill-btn" type="button" aria-label="이전 7일" style="padding:2px 9px; font-size:11px; line-height:1.6; border-radius:999px;">〈</button>
+          <div id="weightRangeLabel" style="font-size:11px; font-weight:800; color:var(--ink); min-width:76px; text-align:center; letter-spacing:-0.2px;">-</div>
+          <button id="weightNextBtn" class="pill-btn" type="button" aria-label="다음 7일" style="padding:2px 9px; font-size:11px; line-height:1.6; border-radius:999px;">〉</button>
+        </div>
+      </div>
+      <svg id="bigWeightSvg" viewBox="0 0 360 128" style="width:100%; height:128px; background:var(--bg); border-radius:12px; border:1px solid var(--line);"></svg>
     </div>
 
     <div class="glass-card">
@@ -1184,6 +1191,7 @@ function todayStr() {
 }
 
 let currentDate = todayStr();
+let weightWeekOffset = 0; // 체중 그래프 7일 구간 오프셋 (0 = currentDate가 끝나는 최근 7일)
 let activeSec = '아침';
 let albumFilter = '전체';
 let inspoEditing = false;
@@ -1212,6 +1220,7 @@ function shiftDate(delta) {
   const d = new Date(currentDate + 'T00:00:00');
   d.setDate(d.getDate() + delta);
   currentDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  weightWeekOffset = 0;
   updateDateText();
   render();
   if (currentMode === 'friend') fetchFriendData();
@@ -1219,7 +1228,7 @@ function shiftDate(delta) {
 
 document.getElementById('prevDayBtn').addEventListener('click', () => shiftDate(-1));
 document.getElementById('nextDayBtn').addEventListener('click', () => shiftDate(1));
-dateText.addEventListener('click', () => { currentDate = todayStr(); updateDateText(); render(); if (currentMode === 'friend') fetchFriendData(); });
+dateText.addEventListener('click', () => { currentDate = todayStr(); weightWeekOffset = 0; updateDateText(); render(); if (currentMode === 'friend') fetchFriendData(); });
 monthPicker.addEventListener('change', renderAlbum);
 calMonthPicker.addEventListener('change', renderCal);
 
@@ -1255,7 +1264,7 @@ function switchTab(key) {
   });
   if (key === 'album') renderAlbum();
   if (key === 'cal') renderCal();
-  if (key === 'stats') renderStats();
+  if (key === 'stats') { weightWeekOffset = 0; renderStats(); }
 }
 navBtns.home.addEventListener('click', () => switchTab('home'));
 navBtns.album.addEventListener('click', () => switchTab('album'));
@@ -1850,6 +1859,7 @@ function renderCal() {
       (rec && rec.weight ? `<div class="dw">${rec.weight}k</div>` : '');
     cell.onclick = () => {
       currentDate = ds;
+      weightWeekOffset = 0;
       updateDateText();
       render();
       switchTab('home');
@@ -1858,6 +1868,19 @@ function renderCal() {
   }
   const csc = document.getElementById('calStampCount');
   if (csc) csc.textContent = `이번 달 스탬프 ${monthStamps}개`;
+}
+
+function dsOfDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// currentDate를 끝으로 하는 7일 구간(오프셋 × 7일씩 뒤로)
+function weightWindow(offset) {
+  const end = new Date(currentDate + 'T00:00:00');
+  end.setDate(end.getDate() - offset * 7);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 6);
+  return { start, end, startDs: dsOfDate(start), endDs: dsOfDate(end) };
 }
 
 function renderStats() {
@@ -1885,25 +1908,81 @@ function renderStats() {
   document.getElementById('hit7Days').textContent = `${hit}일`;
 
   const svg = document.getElementById('bigWeightSvg');
-  const entries = Object.keys(store.days).filter(d => store.days[d].weight).sort().slice(-14);
-  if (entries.length < 2) {
-    svg.innerHTML = '<text x="180" y="60" text-anchor="middle" fill="#7c7970" font-size="12" font-weight="700">체중을 2일 이상 기록하면 그래프가 그려져요</text>';
+  const { start, end, startDs } = weightWindow(weightWeekOffset);
+  const fmtMD = d => `${d.getMonth()+1}/${d.getDate()}`;
+  const prevBtn = document.getElementById('weightPrevBtn');
+  const nextBtn = document.getElementById('weightNextBtn');
+  const rangeEl = document.getElementById('weightRangeLabel');
+  if (rangeEl) rangeEl.textContent = `${fmtMD(start)} ~ ${fmtMD(end)}`;
+
+  const hasEarlier = Object.keys(store.days).some(k => k < startDs && store.days[k] && store.days[k].weight);
+  const atLatest = weightWeekOffset === 0;
+  if (prevBtn) {
+    prevBtn.disabled = !hasEarlier;
+    prevBtn.style.opacity = hasEarlier ? '1' : '0.3';
+    prevBtn.style.cursor = hasEarlier ? 'pointer' : 'default';
+  }
+  if (nextBtn) {
+    nextBtn.disabled = atLatest;
+    nextBtn.style.opacity = atLatest ? '0.3' : '1';
+    nextBtn.style.cursor = atLatest ? 'default' : 'pointer';
+  }
+
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
+    const ds = dsOfDate(d);
+    const w = store.days[ds] && store.days[ds].weight;
+    if (w) days.push({ date: d, ds, w: Number(w) });
+  }
+
+  if (!days.length) {
+    svg.innerHTML = '<text x="180" y="72" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--muted)">이 기간엔 체중 기록이 없어요</text>';
     return;
   }
-  const vals = entries.map(d => store.days[d].weight);
-  const minW = Math.min(...vals, store.goalWeight) - 0.5;
-  const maxW = Math.max(...vals, store.goalWeight) + 0.5;
-  const coords = vals.map((v, i) => {
-    const x = 22 + (i / (vals.length - 1)) * 316;
-    const y = 92 - ((v - minW) / (maxW - minW || 1)) * 70;
-    return [x, y, v];
-  });
-  const goalY = 92 - ((store.goalWeight - minW) / (maxW - minW || 1)) * 70;
-  const dAttr = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0].toFixed(1) + ' ' + c[1].toFixed(1)).join(' ');
-  const dots = coords.map(c => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="4" fill="#ff7e47"/><text x="${c[0].toFixed(1)}" y="${(c[1]-8).toFixed(1)}" text-anchor="middle" fill="#1e1e1b" font-size="9.5" font-weight="700">${c[2]}</text>`).join('');
-  svg.innerHTML = `<line x1="12" y1="${goalY.toFixed(1)}" x2="348" y2="${goalY.toFixed(1)}" stroke="#43a06a" stroke-dasharray="4 4" stroke-width="1.5"/>` +
-    `<path d="${dAttr}" fill="none" stroke="#ff7e47" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` + dots;
+
+  const goal = Number(store.goalWeight) || 0;
+  const vals = days.map(d => d.w);
+  const minW = Math.min(...vals, goal) - 0.5;
+  const maxW = Math.max(...vals, goal) + 0.5;
+  const topY = 34, bottomY = 90;
+  const sy = v => bottomY - ((v - minW) / (maxW - minW || 1)) * (bottomY - topY);
+  const goalY = sy(goal);
+  const goalLine = `<line x1="20" y1="${goalY.toFixed(1)}" x2="340" y2="${goalY.toFixed(1)}" stroke="#43a06a" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+
+  if (days.length === 1) {
+    const cx = 180, cy = sy(days[0].w);
+    svg.innerHTML = goalLine +
+      `<circle cx="${cx}" cy="${cy.toFixed(1)}" r="5" fill="#ff7e47"/>` +
+      `<text x="${cx}" y="${(cy - 11).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" style="fill:var(--ink)">${days[0].w}</text>` +
+      `<text x="${cx}" y="${(cy + 20).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--muted)">${fmtMD(days[0].date)}</text>`;
+    return;
+  }
+
+  const x0 = 28, x1 = 332;
+  const step = (x1 - x0) / (days.length - 1);
+  const pts = days.map((d, i) => ({ x: x0 + step * i, y: sy(d.w), w: d.w, d: d.date }));
+  const dAttr = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+  const marks = pts.map(p =>
+    `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ff7e47"/>` +
+    `<text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:var(--ink)">${p.w}</text>` +
+    `<text x="${p.x.toFixed(1)}" y="${(p.y + 16).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" style="fill:var(--muted)">${fmtMD(p.d)}</text>`
+  ).join('');
+  svg.innerHTML = goalLine +
+    `<path d="${dAttr}" fill="none" stroke="#ff7e47" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` + marks;
 }
+
+document.getElementById('weightPrevBtn').addEventListener('click', () => {
+  if (document.getElementById('weightPrevBtn').disabled) return;
+  weightWeekOffset += 1;
+  renderStats();
+});
+document.getElementById('weightNextBtn').addEventListener('click', () => {
+  if (document.getElementById('weightNextBtn').disabled) return;
+  weightWeekOffset = Math.max(0, weightWeekOffset - 1);
+  renderStats();
+});
 
 document.getElementById('saveGoalsBtn').addEventListener('click', () => {
   const gk = Number(document.getElementById('setGoalKcal').value);
