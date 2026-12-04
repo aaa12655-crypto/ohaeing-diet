@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="format-detection" content="telephone=no" />
 <title>가계부</title>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="가계부" />
@@ -106,6 +107,23 @@
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-synthesis: none; }
+
+  /* iOS Safari: 버튼·입력칸이 기본 파란 글씨(-apple-system-blue)나 네이티브 모양으로 뜨지 않게 */
+  button, input, select, textarea {
+    color: inherit;
+    font-family: inherit;
+  }
+  button, select, textarea,
+  input[type="text"], input[type="number"], input[type="search"], input[type="button"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border-radius: 0;
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
   html, body {
     margin: 0; padding: 0;
     background: var(--bg);
@@ -675,6 +693,7 @@
       <span>가계부</span>
     </div>
     <div class="top-btns">
+      <button class="px-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">🔄</button>
       <button class="px-btn" id="fontBtn">Aa</button>
       <button class="px-btn" id="budgetBtn">예산</button>
     </div>
@@ -1766,6 +1785,13 @@ document.getElementById('saveWishBtn').onclick = () => {
   save();
   document.getElementById('wishModal').classList.remove('open');
   renderAll();
+};
+
+document.getElementById('refreshBtn').onclick = () => {
+  save();
+  const u = new URL(location.href);
+  u.searchParams.set('v', Date.now());
+  location.replace(u.toString());
 };
 
 renderBarcode();
