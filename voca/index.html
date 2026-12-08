@@ -834,9 +834,10 @@ body.wide-view .modal-card { max-width: 540px; }
           <div id="quizDayPickerBox" style="display:none;flex-wrap:wrap;gap:5px;margin-top:7px;max-height:140px;overflow-y:auto;"></div>
         </div>
         <div class="sec-title"><span>📝 초고속 단어시험</span><span id="quizMissionBadge" style="font-size:11px;color:#C92A2A;"></span></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
-          <button type="button" class="px-btn sky" id="qScopeAll">전체 단어</button>
-          <button type="button" class="px-btn" id="qScopeHard">헷갈림/오답만</button>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;">
+          <button type="button" class="px-btn sky" id="qScopeAll" style="padding:7px 4px;font-size:calc(12px * var(--fs-scale, 1));white-space:nowrap;min-width:0;">전체 단어</button>
+          <button type="button" class="px-btn" id="qScopeHardOnly" style="padding:7px 4px;font-size:calc(12px * var(--fs-scale, 1));white-space:nowrap;min-width:0;">🔥 헷갈림만</button>
+          <button type="button" class="px-btn" id="qScopeHard" style="padding:7px 4px;font-size:calc(12px * var(--fs-scale, 1));white-space:nowrap;min-width:0;">헷갈림/오답만</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
           <button type="button" class="px-btn butter" id="qTypeMcq">4지선다 객관식</button>
@@ -2627,8 +2628,17 @@ let qScope = 'all', qType = 'mcq', qMode = 'fast', qCnt = 'all', qOrder = 'shuff
 let qDetails = [], qFolderLabel = "전체";
 let qList = [], qPos = 0, qCorrect = 0, qWrongs = [], qSheetAns = {}, activeMissionId = null;
 
-document.getElementById('qScopeAll').onclick = () => { qScope = 'all'; document.getElementById('qScopeAll').classList.add('sky'); document.getElementById('qScopeHard').classList.remove('sky'); };
-document.getElementById('qScopeHard').onclick = () => { qScope = 'hard'; document.getElementById('qScopeHard').classList.add('sky'); document.getElementById('qScopeAll').classList.remove('sky'); };
+function setQuizScope(s) {
+  qScope = s;
+  const map = { all: 'qScopeAll', hardOnly: 'qScopeHardOnly', hard: 'qScopeHard' };
+  Object.keys(map).forEach(k => {
+    const el = document.getElementById(map[k]);
+    if (el) el.classList.toggle('sky', k === s);
+  });
+}
+document.getElementById('qScopeAll').onclick = () => setQuizScope('all');
+document.getElementById('qScopeHardOnly').onclick = () => setQuizScope('hardOnly');
+document.getElementById('qScopeHard').onclick = () => setQuizScope('hard');
 document.getElementById('qOrderShuffle').onclick = () => { qOrder = 'shuffle'; document.getElementById('qOrderShuffle').classList.add('on'); document.getElementById('qOrderSeq').classList.remove('on'); };
 document.getElementById('qOrderSeq').onclick = () => { qOrder = 'seq'; document.getElementById('qOrderSeq').classList.add('on'); document.getElementById('qOrderShuffle').classList.remove('on'); };
 document.getElementById('qTypeMcq').onclick = () => { qType = 'mcq'; document.getElementById('qTypeMcq').classList.add('butter'); document.getElementById('qTypeBlank').classList.remove('butter'); };
@@ -2751,9 +2761,15 @@ document.getElementById('startQuizBtn').onclick = () => {
     ? state.folders.filter(f => f.bookId === quizBookId).map(f => f.id)
     : quizSelectedFolderIds;
   let pool = state.words.filter(w => targetIds.includes(w.folderId));
-  if (qScope === 'hard') {
+  if (qScope === 'hardOnly') {
+    pool = pool.filter(w => w.status === 'hard');
+  } else if (qScope === 'hard') {
     const wrongEns = new Set((state.wrongLogs || []).map(x => x.en));
     pool = pool.filter(w => w.status === 'hard' || wrongEns.has(w.en));
+  }
+  if (!pool.length && qScope === 'hardOnly') {
+    alert('선택한 Day에 🔥 표시한 단어가 없어요!\n단어장에서 🔥를 눌러 헷갈리는 단어를 표시해 주세요.');
+    return;
   }
   startQuizWithPool(pool, null);
 };
