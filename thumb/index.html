@@ -219,6 +219,19 @@
   }
   .toggle-btn.on { border-color: #191919; background: #191919; color: #fff; }
   .mini-btn:disabled { opacity: 0.4; }
+
+  /* ---- 셀카 필터 ---- */
+  .filter-strip {
+    display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 4px; margin: 0 -2px; scrollbar-width: none;
+  }
+  .filter-strip::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex: 0 0 auto; border: 1.5px solid #e2e2dc; background: #fafaf8; color: #555;
+    padding: 8px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    white-space: nowrap; cursor: pointer;
+  }
+  .filter-chip.active { border-color: #191919; background: #191919; color: #fff; }
 </style>
 </head>
 <body>
@@ -351,6 +364,19 @@
       <div id="rtEmpty" class="rt-empty">사진을 불러와 주세요 📷</div>
     </div>
     <div id="rtStatus" class="hint">사진을 불러오면 자동으로 피부만 부드럽게 다듬을 수 있어요</div>
+
+    <div class="card">
+      <div class="lbl-row">
+        <label class="lbl">🎨 셀카 필터</label>
+        <span id="rtFilterName" style="font-size:11.5px;color:#888;font-weight:700;">원본</span>
+      </div>
+      <div class="filter-strip" id="rtFilterStrip"></div>
+      <div class="slider-row">
+        <span class="s-lbl">필터 강도</span>
+        <input id="rtFilterAmt" type="range" min="0" max="100" value="60" disabled />
+        <span id="rtFilterAmtVal" class="s-val">60</span>
+      </div>
+    </div>
 
     <div class="card">
       <div class="slider-row" style="margin-top:0;">
@@ -1157,11 +1183,27 @@ const rtToSlotBtn = document.getElementById('rtToSlotBtn');
 const rtCompareBtn = document.getElementById('rtCompareBtn');
 const rtStageEl = document.getElementById('rtStage');
 
+// 밝고 뽀용한 셀카 필터 10종 (+원본)
+const RT_FILTERS = [
+  { id: 'none',    name: '원본',        ev: 1.00, lift: [0, 0, 0],     contrast: 1.00, sat: 1.00, bloom: 0.00, shadow: 0 },
+  { id: 'peach',   name: '복숭아 뽀용', ev: 1.06, lift: [12, 5, 8],    contrast: 0.98, sat: 1.04, bloom: 0.40, shadow: 12 },
+  { id: 'milk',    name: '밀크 크림',   ev: 1.10, lift: [9, 9, 12],    contrast: 0.96, sat: 0.97, bloom: 0.34, shadow: 16 },
+  { id: 'straw',   name: '딸기 우유',   ev: 1.08, lift: [14, 2, 9],    contrast: 0.97, sat: 1.08, bloom: 0.32, shadow: 14 },
+  { id: 'sunny',   name: '햇살 맑음',   ev: 1.09, lift: [11, 9, 1],    contrast: 1.02, sat: 1.05, bloom: 0.42, shadow: 10 },
+  { id: 'mist',    name: '안개 퓨어',   ev: 1.05, lift: [11, 11, 14],  contrast: 0.92, sat: 0.93, bloom: 0.48, shadow: 20 },
+  { id: 'apricot', name: '살구 글로우', ev: 1.07, lift: [16, 7, 3],    contrast: 0.97, sat: 1.06, bloom: 0.38, shadow: 12 },
+  { id: 'cool',    name: '쿨톤 맑음',   ev: 1.07, lift: [3, 7, 16],    contrast: 1.01, sat: 1.02, bloom: 0.28, shadow: 10 },
+  { id: 'rose',    name: '로즈 티',     ev: 1.05, lift: [14, 3, 10],   contrast: 0.96, sat: 1.02, bloom: 0.34, shadow: 14 },
+  { id: 'cherry',  name: '체리 블러쉬', ev: 1.06, lift: [16, 1, 11],   contrast: 0.98, sat: 1.10, bloom: 0.32, shadow: 12 },
+  { id: 'white',   name: '생기 화이트', ev: 1.14, lift: [13, 13, 15],  contrast: 1.00, sat: 1.00, bloom: 0.52, shadow: 18 }
+];
+
 const rt = {
   img: null, w: 0, h: 0,
   base: null, proc: null,
   amount: 0, blurAmt: 0,
   brush: 35, eraser: false,
+  filterIdx: 0, filterAmt: 60,
   strokes: [], cur: null, lastPt: null,
   compare: false, busy: false
 };
@@ -1306,12 +1348,15 @@ function rtApplyStrokes(data, w, h, strokes) {
 }
 
 // 에지·어두운 경계(눈·눈썹·속눈썹) 보호 피부 스무딩 + 연한 블러
-function rtProcess(baseData, w, h, amount, blurAmt, strokes) {
+function rtProcess(baseData, w, h, amount, blurAmt, strokes, filterIdx, filterAmt) {
   const N = w * h;
   const src = new Uint8ClampedArray(baseData.data);
   const out = new Uint8ClampedArray(src);
 
-  if (amount <= 0 && blurAmt <= 0 && (!strokes || !strokes.length)) {
+  const fdef = (filterIdx && RT_FILTERS[filterIdx]) ? RT_FILTERS[filterIdx] : null;
+  const ft = (fdef && fdef.id !== 'none') ? (filterAmt / 100) : 0;
+
+  if (amount <= 0 && blurAmt <= 0 && ft <= 0 && (!strokes || !strokes.length)) {
     return new ImageData(src, w, h);
   }
 
@@ -1369,6 +1414,41 @@ function rtProcess(baseData, w, h, amount, blurAmt, strokes) {
     }
   }
 
+  // ---- 셀카 필터 (밝기·대비·채도·틴트·하이라이트 번짐) ----
+  if (ft > 0) {
+    const bloom = fdef.bloom > 0 ? rtBlurLayer(src, w, h, minSide / 14) : null;
+    const evM = 1 + (fdef.ev - 1) * ft;
+    const ct = 1 + (fdef.contrast - 1) * ft;
+    const st = 1 + (fdef.sat - 1) * ft;
+    const lr = fdef.lift[0] * ft, lg = fdef.lift[1] * ft, lb = fdef.lift[2] * ft;
+    const sh = fdef.shadow * ft;
+    const blAmt = fdef.bloom * ft;
+    for (let i = 0, p = 0; i < N; i++, p += 4) {
+      let r = out[p], g = out[p + 1], b = out[p + 2];
+      if (evM !== 1) { r *= evM; g *= evM; b *= evM; }
+      if (ct !== 1) { r = (r - 128) * ct + 128; g = (g - 128) * ct + 128; b = (b - 128) * ct + 128; }
+      if (st !== 1) {
+        const l0 = r * 0.299 + g * 0.587 + b * 0.114;
+        r = l0 + (r - l0) * st; g = l0 + (g - l0) * st; b = l0 + (b - l0) * st;
+      }
+      if (sh > 0) {
+        const l1 = r * 0.299 + g * 0.587 + b * 0.114;
+        const inv = 1 - Math.min(255, Math.max(0, l1)) / 255;
+        const add = sh * inv;
+        r += add; g += add; b += add;
+      }
+      r += lr; g += lg; b += lb;
+      if (bloom) {
+        const lb2 = bloom[p] * 0.299 + bloom[p + 1] * 0.587 + bloom[p + 2] * 0.114;
+        if (lb2 > 168) {
+          const add2 = ((lb2 - 168) / 87) * 42 * blAmt;
+          r += add2; g += add2; b += add2;
+        }
+      }
+      out[p] = r; out[p + 1] = g; out[p + 2] = b;
+    }
+  }
+
   if (strokes && strokes.length) rtApplyStrokes(out, w, h, strokes);
 
   return new ImageData(out, w, h);
@@ -1391,7 +1471,7 @@ function rtDrawView() {
 
 function rtRender() {
   if (!rt.base) return;
-  rt.proc = rtProcess(rt.base, rt.w, rt.h, rt.amount, rt.blurAmt, rt.strokes);
+  rt.proc = rtProcess(rt.base, rt.w, rt.h, rt.amount, rt.blurAmt, rt.strokes, rt.filterIdx, rt.filterAmt);
   rtDrawView();
 }
 
@@ -1426,6 +1506,8 @@ async function rtLoadFile(file) {
   rt.base = cx.getImageData(0, 0, rt.w, rt.h);
   rt.strokes = []; rt.cur = null; rt.lastPt = null;
   rt.amount = 0; rt.blurAmt = 0;
+  rt.filterIdx = 0; if (!rt.filterAmt) rt.filterAmt = 60;
+  if (typeof rtSyncFilterUI === 'function') rtSyncFilterUI();
   rtAmountEl.value = '0'; rtAmountValEl.textContent = '0';
   rtBlurEl.value = '0'; rtBlurValEl.textContent = '0';
   rtCv.width = rt.w; rtCv.height = rt.h;
@@ -1519,6 +1601,49 @@ rtBrushEl.addEventListener('input', (e) => {
   rtDrawView();
 });
 
+/* ---- 셀카 필터 UI ---- */
+const rtFilterStripEl = document.getElementById('rtFilterStrip');
+const rtFilterAmtEl = document.getElementById('rtFilterAmt');
+const rtFilterAmtValEl = document.getElementById('rtFilterAmtVal');
+const rtFilterNameEl = document.getElementById('rtFilterName');
+
+function rtSyncFilterUI() {
+  const cur = RT_FILTERS[rt.filterIdx] || RT_FILTERS[0];
+  rtFilterNameEl.textContent = cur.id === 'none' ? '필터 없음 (원본)' : cur.name;
+  rtFilterAmtEl.disabled = cur.id === 'none';
+  rtFilterAmtEl.value = String(rt.filterAmt);
+  rtFilterAmtValEl.textContent = rt.filterAmt;
+  const chips = rtFilterStripEl.querySelectorAll('.filter-chip');
+  chips.forEach((b, i) => b.classList.toggle('active', i === rt.filterIdx));
+}
+
+RT_FILTERS.forEach((f, i) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'filter-chip' + (i === 0 ? ' active' : '');
+  btn.textContent = f.name;
+  btn.dataset.idx = String(i);
+  btn.addEventListener('click', () => {
+    rt.filterIdx = i;
+    if (f.id !== 'none' && rt.filterAmt === 0) rt.filterAmt = 60;
+    rtSyncFilterUI();
+    rtRender();
+    if (btn.scrollIntoView) btn.scrollIntoView({ inline: 'center', block: 'nearest' });
+    rtStatusEl.textContent = f.id === 'none'
+      ? '필터를 꿈어요 (원본 그대로)'
+      : `${f.name} 필터 · 강도 ${rt.filterAmt}%`;
+  });
+  rtFilterStripEl.appendChild(btn);
+});
+
+rtFilterAmtEl.addEventListener('input', (e) => {
+  rt.filterAmt = Number(e.target.value);
+  rtFilterAmtValEl.textContent = rt.filterAmt;
+  rtScheduleRender();
+});
+rtFilterAmtEl.addEventListener('change', () => { if (rt.base) rtRender(); });
+rtSyncFilterUI();
+
 rtEraserBtn.addEventListener('click', () => {
   rt.eraser = !rt.eraser;
   rtEraserBtn.classList.toggle('on', rt.eraser);
@@ -1538,8 +1663,10 @@ rtUndoBtn.addEventListener('click', () => {
 
 rtResetBtn.addEventListener('click', () => {
   rt.amount = 0; rt.blurAmt = 0; rt.strokes = []; rt.cur = null;
+  rt.filterIdx = 0; rtFilterAmtEl.value = '60'; rt.filterAmt = 60;
   rtAmountEl.value = '0'; rtAmountValEl.textContent = '0';
   rtBlurEl.value = '0'; rtBlurValEl.textContent = '0';
+  rtSyncFilterUI();
   rtUpdateUndo();
   rtRender();
   rtStatusEl.textContent = '보정을 처음 상태로 되돌렸어요';
@@ -1575,7 +1702,7 @@ rtSaveBtn.addEventListener('click', async () => {
     const cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(rt.img, 0, 0, ow, oh);
     const base = cx.getImageData(0, 0, ow, oh);
-    const res = rtProcess(base, ow, oh, rt.amount, rt.blurAmt, rt.strokes);
+    const res = rtProcess(base, ow, oh, rt.amount, rt.blurAmt, rt.strokes, rt.filterIdx, rt.filterAmt);
     cx.putImageData(res, 0, 0);
     const a = document.createElement('a');
     const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
