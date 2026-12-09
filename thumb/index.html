@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%93%B8%3C/text%3E%3C/svg%3E" />
 <title>오애잉 대표사진 메이커</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -205,7 +206,8 @@
     box-shadow: 0 4px 16px rgba(0,0,0,0.08); margin-bottom: 6px;
     touch-action: none;
   }
-  .rt-stage canvas { width: 100%; height: auto; max-height: 68vh; display: block; touch-action: none; }
+  .rt-stage canvas { width: 100%; height: auto; max-height: 68vh; display: block; touch-action: pan-y; }
+  .rt-stage canvas.eraser-on { touch-action: none; }
   .rt-empty {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     font-size: 13px; color: #777; pointer-events: none;
@@ -1125,6 +1127,7 @@ function setPanel(which) {
   tabRetouchBtn.classList.toggle('active', !isThumb);
   panelThumbEl.hidden = !isThumb;
   panelRetouchEl.hidden = isThumb;
+  if (!isThumb) rtBrushValEl.textContent = Math.round(rtBrushCss());
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 tabThumbBtn.addEventListener('click', () => setPanel('thumb'));
@@ -1428,6 +1431,7 @@ async function rtLoadFile(file) {
   rtCv.width = rt.w; rtCv.height = rt.h;
   rtUpdateUndo();
   rtRender();
+  rtBrushValEl.textContent = Math.round(rtBrushCss());
   rtStatusEl.textContent = `미리보기 ${rt.w}×${rt.h} · 저장은 원본 해상도(${nw}×${nh})`;
 }
 
@@ -1519,6 +1523,7 @@ rtEraserBtn.addEventListener('click', () => {
   rt.eraser = !rt.eraser;
   rtEraserBtn.classList.toggle('on', rt.eraser);
   rtEraserBtn.textContent = rt.eraser ? '지우개 ON' : '지우개 OFF';
+  rtCv.classList.toggle('eraser-on', rt.eraser);
   rtCv.style.cursor = rt.eraser ? 'crosshair' : 'default';
   if (rt.eraser) rtStatusEl.textContent = '문질러서 점·잡티·잔털을 지워 보세요 (되돌리기 가능)';
   else rtStatusEl.textContent = '지우개를 끄면 손가락으로 사진을 움직이지 않고 그대로 볼 수 있어요';
