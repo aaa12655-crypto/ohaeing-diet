@@ -183,6 +183,40 @@
     padding: 14px 16px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
   }
   .btn-save:active { opacity: 0.85; }
+
+  /* ---- 모드 전환 탭 (대표사진 / 피부보정) ---- */
+  .mode-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    background: #191919; padding: 4px; border-radius: 12px; margin-bottom: 8px;
+  }
+  .mode-tabs button {
+    border: none; background: transparent; color: #c4c4bf;
+    padding: 10px 4px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .mode-tabs button.active { background: #ffffff; color: #111; }
+  #panelThumb[hidden], #panelRetouch[hidden] { display: none; }
+
+  /* ---- 피부보정 ---- */
+  .rt-stage {
+    position: relative; width: 100%; min-height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    background: #e5e5e0; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08); margin-bottom: 6px;
+    touch-action: none;
+  }
+  .rt-stage canvas { width: 100%; height: auto; max-height: 68vh; display: block; touch-action: none; }
+  .rt-empty {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #777; pointer-events: none;
+  }
+  .rt-empty[hidden] { display: none; }
+  .toggle-btn {
+    border: 1.5px solid #e2e2dc; background: #fafaf8; color: #555;
+    padding: 5px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .toggle-btn.on { border-color: #191919; background: #191919; color: #fff; }
+  .mini-btn:disabled { opacity: 0.4; }
 </style>
 </head>
 <body>
@@ -192,6 +226,12 @@
     <div id="fontStatus" class="font-status">폰트 불러오는 중...</div>
   </div>
 
+  <div class="mode-tabs">
+    <button id="tabThumb" class="active" type="button">📸 대표사진</button>
+    <button id="tabRetouch" type="button">🫧 피부보정</button>
+  </div>
+
+  <div id="panelThumb">
   <div class="segmented">
     <button id="mode4" class="active" type="button">4장 (2×2)</button>
     <button id="mode2" type="button">2장 (위/아래)</button>
@@ -206,7 +246,15 @@
   <div class="canvas-box">
     <canvas id="cv" width="1080" height="1080"></canvas>
   </div>
-  <div class="hint">사진은 두 손가락 확대·회전 / 한 손가락 이동 · 스티커 2번 탭하면 삭제</div>
+  <div id="thumbHint" class="hint">사진은 두 손가락 확대·회전 / 한 손가락 이동 · 스티커 2번 탭하면 삭제</div>
+
+  <div class="slot-bar" id="slotBar" style="margin-top:2px;">
+    <button class="slot-pill" data-slot="0" type="button">사진 1</button>
+    <button class="slot-pill" data-slot="1" type="button">사진 2</button>
+    <button class="slot-pill" data-slot="2" type="button">사진 3</button>
+    <button class="slot-pill" data-slot="3" type="button">사진 4</button>
+    <button id="replaceSlotBtn" class="mini-btn primary" type="button" style="margin-left:auto;">🔄 사진 바꾸기</button>
+  </div>
 
   <!-- Multi-text card -->
   <div class="card">
@@ -288,6 +336,58 @@
 
   <input id="multiFile" type="file" accept="image/*" multiple hidden />
   <input id="singleFile" type="file" accept="image/*" hidden />
+  </div><!-- /panelThumb -->
+
+  <div id="panelRetouch" hidden>
+    <div class="quick-pick">
+      <button id="rtPickBtn" class="btn-pick-all" type="button">🖼️ 사진 1장 불러오기</button>
+      <button id="rtResetBtn" class="btn-sub" type="button" style="padding:10px 12px;">보정 초기화</button>
+    </div>
+
+    <div class="rt-stage" id="rtStage">
+      <canvas id="rtCv" width="300" height="300"></canvas>
+      <div id="rtEmpty" class="rt-empty">사진을 불러와 주세요 📷</div>
+    </div>
+    <div id="rtStatus" class="hint">사진을 불러오면 자동으로 피부만 부드럽게 다듬을 수 있어요</div>
+
+    <div class="card">
+      <div class="slider-row" style="margin-top:0;">
+        <span class="s-lbl">피부보정</span>
+        <input id="rtAmount" type="range" min="0" max="100" value="0" />
+        <span id="rtAmountVal" class="s-val">0</span>
+      </div>
+      <div class="slider-row">
+        <span class="s-lbl">연한 블러</span>
+        <input id="rtBlur" type="range" min="0" max="100" value="0" />
+        <span id="rtBlurVal" class="s-val">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl-row">
+        <label class="lbl">🩹 잡티·잔털 지우개</label>
+        <div style="display:flex; gap:5px;">
+          <button id="rtUndoBtn" class="mini-btn" type="button" disabled>↩ 되돌리기</button>
+          <button id="rtEraserBtn" class="toggle-btn" type="button">지우개 OFF</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <span class="s-lbl">브러시</span>
+        <input id="rtBrush" type="range" min="1" max="100" value="35" />
+        <span id="rtBrushVal" class="s-val">—</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="rtCompareBtn" class="btn-sub" type="button">👁️ 원본 비교</button>
+      <button id="rtSaveBtn" class="btn-save" type="button">💾 저장하기</button>
+    </div>
+    <div class="actions">
+      <button id="rtToSlotBtn" class="btn-sub" type="button" style="flex:1;">🖼️ 대표사진 1칸에 넣기</button>
+    </div>
+
+    <input id="rtFile" type="file" accept="image/*" hidden />
+  </div><!-- /panelRetouch -->
 </div>
 
 <script>
@@ -568,6 +668,47 @@ function draw() {
 // UI sync helpers
 function syncSlotUI() {
   if (state.activeSlot >= state.mode) state.activeSlot = 0;
+  syncSlotBar();
+}
+
+// 칸별 사진 바꾸기
+function openSlotPicker(idx) {
+  uploadTargetSlot = Math.max(0, Math.min(state.mode - 1, idx));
+  state.activeSlot = uploadTargetSlot;
+  syncSlotUI();
+  draw();
+  singleFile.value = '';
+  singleFile.click();
+}
+
+function syncSlotBar() {
+  const bar = document.getElementById('slotBar');
+  if (!bar) return;
+  bar.querySelectorAll('.slot-pill').forEach((b, i) => {
+    const visible = i < state.mode;
+    b.style.display = visible ? '' : 'none';
+    b.classList.toggle('active', visible && i === state.activeSlot);
+    b.textContent = state.mode === 1 ? '사진 1' : `사진 ${i + 1}`;
+  });
+  const rep = document.getElementById('replaceSlotBtn');
+  if (rep) rep.textContent = state.mode === 1 ? '🔄 이 사진 바꾸기' : `🔄 사진 ${state.activeSlot + 1} 바꾸기`;
+}
+
+const slotBarEl = document.getElementById('slotBar');
+if (slotBarEl) {
+  slotBarEl.addEventListener('click', (e) => {
+    const pill = e.target.closest('.slot-pill');
+    if (pill) {
+      state.activeSlot = Number(pill.dataset.slot);
+      syncSlotUI();
+      draw();
+      return;
+    }
+  });
+}
+const replaceSlotBtnEl = document.getElementById('replaceSlotBtn');
+if (replaceSlotBtnEl) {
+  replaceSlotBtnEl.addEventListener('click', () => openSlotPicker(state.activeSlot));
 }
 
 function syncTextUI() {
@@ -822,13 +963,12 @@ cv.addEventListener('pointerup', (e) => {
       } else {
         lastStickerTap = { time: now, index: dragTarget.index };
       }
+    } else if (dragTarget && dragTarget.type === 'photo') {
+      // 사진을 짧게 톡 누르면 그 칸만 사진 바꾸기 (드래그·핀치 중에는 열리지 않음)
+      openSlotPicker(dragTarget.index);
     } else if (!dragTarget) {
       const slotIdx = slotAtPoint(pt);
-      if (!state.slots[slotIdx].img) {
-        uploadTargetSlot = slotIdx;
-        singleFile.value = '';
-        singleFile.click();
-      }
+      openSlotPicker(slotIdx);
     }
   }
   if (pointers.size === 0) dragTarget = null;
@@ -972,6 +1112,501 @@ document.getElementById('saveBtn').addEventListener('click', () => {
 syncSlotUI();
 syncTextUI();
 draw();
+
+/* ================= 탭 전환 ================= */
+const tabThumbBtn = document.getElementById('tabThumb');
+const tabRetouchBtn = document.getElementById('tabRetouch');
+const panelThumbEl = document.getElementById('panelThumb');
+const panelRetouchEl = document.getElementById('panelRetouch');
+
+function setPanel(which) {
+  const isThumb = which === 'thumb';
+  tabThumbBtn.classList.toggle('active', isThumb);
+  tabRetouchBtn.classList.toggle('active', !isThumb);
+  panelThumbEl.hidden = !isThumb;
+  panelRetouchEl.hidden = isThumb;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+tabThumbBtn.addEventListener('click', () => setPanel('thumb'));
+tabRetouchBtn.addEventListener('click', () => setPanel('retouch'));
+
+/* ================= 피부보정 탭 ================= */
+const RT_MAX_PREVIEW = 1000;   // 미리보기 처리 해상도 (모바일 속도용)
+const RT_MAX_SAVE = 2800;      // 저장 시 최대 한 변 (메모리 보호)
+
+const rtCv = document.getElementById('rtCv');
+const rtCtx = rtCv.getContext('2d', { willReadFrequently: true });
+const rtEmptyEl = document.getElementById('rtEmpty');
+const rtStatusEl = document.getElementById('rtStatus');
+const rtPickBtn = document.getElementById('rtPickBtn');
+const rtResetBtn = document.getElementById('rtResetBtn');
+const rtFileEl = document.getElementById('rtFile');
+const rtAmountEl = document.getElementById('rtAmount');
+const rtAmountValEl = document.getElementById('rtAmountVal');
+const rtBlurEl = document.getElementById('rtBlur');
+const rtBlurValEl = document.getElementById('rtBlurVal');
+const rtEraserBtn = document.getElementById('rtEraserBtn');
+const rtBrushEl = document.getElementById('rtBrush');
+const rtBrushValEl = document.getElementById('rtBrushVal');
+const rtUndoBtn = document.getElementById('rtUndoBtn');
+const rtSaveBtn = document.getElementById('rtSaveBtn');
+const rtToSlotBtn = document.getElementById('rtToSlotBtn');
+const rtCompareBtn = document.getElementById('rtCompareBtn');
+const rtStageEl = document.getElementById('rtStage');
+
+const rt = {
+  img: null, w: 0, h: 0,
+  base: null, proc: null,
+  amount: 0, blurAmt: 0,
+  brush: 35, eraser: false,
+  strokes: [], cur: null, lastPt: null,
+  compare: false, busy: false
+};
+
+function rtClamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+function rtSmoothstep(a, b, x) {
+  const t = rtClamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+// 고속 박스 블러 (가로/세로 1회씩)
+function rtBoxBlur(src, w, h, r, dst) {
+  const win = r * 2 + 1;
+  const tmp = new Uint8ClampedArray(src.length);
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4;
+    let s0 = 0, s1 = 0, s2 = 0;
+    for (let i = -r; i <= r; i++) {
+      const x = i < 0 ? 0 : (i >= w ? w - 1 : i);
+      const p = row + x * 4;
+      s0 += src[p]; s1 += src[p + 1]; s2 += src[p + 2];
+    }
+    for (let x = 0; x < w; x++) {
+      const p = row + x * 4;
+      tmp[p] = s0 / win; tmp[p + 1] = s1 / win; tmp[p + 2] = s2 / win; tmp[p + 3] = src[p + 3];
+      const xa = x - r < 0 ? 0 : (x - r >= w ? w - 1 : x - r);
+      const xb = x + r + 1 < 0 ? 0 : (x + r + 1 >= w ? w - 1 : x + r + 1);
+      const pa = row + xa * 4, pb = row + xb * 4;
+      s0 += src[pb] - src[pa]; s1 += src[pb + 1] - src[pa + 1]; s2 += src[pb + 2] - src[pa + 2];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let s0 = 0, s1 = 0, s2 = 0;
+    for (let i = -r; i <= r; i++) {
+      const y = i < 0 ? 0 : (i >= h ? h - 1 : i);
+      const p = (y * w + x) * 4;
+      s0 += tmp[p]; s1 += tmp[p + 1]; s2 += tmp[p + 2];
+    }
+    for (let y = 0; y < h; y++) {
+      const p = (y * w + x) * 4;
+      dst[p] = s0 / win; dst[p + 1] = s1 / win; dst[p + 2] = s2 / win; dst[p + 3] = tmp[p + 3];
+      const ya = y - r < 0 ? 0 : (y - r >= h ? h - 1 : y - r);
+      const yb = y + r + 1 < 0 ? 0 : (y + r + 1 >= h ? h - 1 : y + r + 1);
+      const pa = (ya * w + x) * 4, pb = (yb * w + x) * 4;
+      s0 += tmp[pb] - tmp[pa]; s1 += tmp[pb + 1] - tmp[pa + 1]; s2 += tmp[pb + 2] - tmp[pa + 2];
+    }
+  }
+}
+
+function rtBlurRGBA(src, w, h, r) {
+  if (r < 1) return new Uint8ClampedArray(src);
+  const a = new Uint8ClampedArray(src.length);
+  const b = new Uint8ClampedArray(src.length);
+  rtBoxBlur(src, w, h, r, a);
+  rtBoxBlur(a, w, h, Math.max(1, Math.round(r * 0.75)), b);
+  return b;
+}
+
+// 큰 이미지는 축소→블러→확대해서 계산 (O(n) 유지)
+function rtBlurLayer(src, w, h, radiusPx) {
+  const maxSide = Math.max(w, h);
+  const R = Math.max(1, Math.round(radiusPx));
+  if (maxSide <= RT_MAX_PREVIEW) return rtBlurRGBA(src, w, h, R);
+
+  const sc = RT_MAX_PREVIEW / maxSide;
+  const sw = Math.max(1, Math.round(w * sc));
+  const sh = Math.max(1, Math.round(h * sc));
+  const fullCv = document.createElement('canvas');
+  fullCv.width = w; fullCv.height = h;
+  const fctx = fullCv.getContext('2d', { willReadFrequently: true });
+  fctx.putImageData(new ImageData(new Uint8ClampedArray(src), w, h), 0, 0);
+
+  const smallCv = document.createElement('canvas');
+  smallCv.width = sw; smallCv.height = sh;
+  const sctx = smallCv.getContext('2d', { willReadFrequently: true });
+  sctx.imageSmoothingEnabled = true;
+  sctx.imageSmoothingQuality = 'high';
+  sctx.drawImage(fullCv, 0, 0, sw, sh);
+  const sd = sctx.getImageData(0, 0, sw, sh);
+  const sb = rtBlurRGBA(sd.data, sw, sh, Math.max(1, Math.round(R * sc)));
+  sctx.putImageData(new ImageData(sb, sw, sh), 0, 0);
+
+  fctx.imageSmoothingEnabled = true;
+  fctx.imageSmoothingQuality = 'high';
+  fctx.drawImage(smallCv, 0, 0, w, h);
+  return fctx.getImageData(0, 0, w, h).data;
+}
+
+// 잡티 지우개 한 번 문지르기 (주변 피부를 복제 + 주변 평균색과 섞음)
+function rtApplyDab(data, w, h, cx, cy, radius) {
+  const R = Math.max(2.5, radius);
+  const off = R * 2.0;
+  const ox = (cx + off + R * 1.2 < w) ? off : -off;
+  const scx = cx + ox;
+  if (scx - R < 1 || scx + R >= w - 1) return;
+
+  let ar = 0, ag = 0, ab = 0, cnt = 0;
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * Math.PI * 2;
+    for (let j = 0; j < 2; j++) {
+      const rr = (j === 0 ? 1.25 : 1.65) * R;
+      const px = Math.round(cx + Math.cos(a) * rr);
+      const py = Math.round(cy + Math.sin(a) * rr * 0.9);
+      if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      const p = (py * w + px) * 4;
+      ar += data[p]; ag += data[p + 1]; ab += data[p + 2]; cnt++;
+    }
+  }
+  if (!cnt) return;
+  ar /= cnt; ag /= cnt; ab /= cnt;
+
+  const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(w - 1, Math.ceil(cx + R));
+  const y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(h - 1, Math.ceil(cy + R));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx, dy = y - cy;
+      const d = Math.sqrt(dx * dx + dy * dy) / R;
+      if (d >= 1) continue;
+      const f = rtSmoothstep(1, 0.5, d);
+      if (f <= 0.01) continue;
+      const sp = (y * w + (x + ox)) * 4;
+      const dp = (y * w + x) * 4;
+      const sr = data[sp] * 0.65 + ar * 0.35;
+      const sg = data[sp + 1] * 0.65 + ag * 0.35;
+      const sb = data[sp + 2] * 0.65 + ab * 0.35;
+      const al = f * 0.95;
+      data[dp] += (sr - data[dp]) * al;
+      data[dp + 1] += (sg - data[dp + 1]) * al;
+      data[dp + 2] += (sb - data[dp + 2]) * al;
+    }
+  }
+}
+
+function rtApplyStrokes(data, w, h, strokes) {
+  for (let s = 0; s < strokes.length; s++) {
+    const pts = strokes[s].points;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      rtApplyDab(data, w, h, p.x * w, p.y * h, p.r * w);
+    }
+  }
+}
+
+// 에지·어두운 경계(눈·눈썹·속눈썹) 보호 피부 스무딩 + 연한 블러
+function rtProcess(baseData, w, h, amount, blurAmt, strokes) {
+  const N = w * h;
+  const src = new Uint8ClampedArray(baseData.data);
+  const out = new Uint8ClampedArray(src);
+
+  if (amount <= 0 && blurAmt <= 0 && (!strokes || !strokes.length)) {
+    return new ImageData(src, w, h);
+  }
+
+  const lum = new Uint8Array(N);
+  const hist = new Uint32Array(256);
+  for (let i = 0, p = 0; i < N; i++, p += 4) {
+    const l = (src[p] * 0.299 + src[p + 1] * 0.587 + src[p + 2] * 0.114) | 0;
+    lum[i] = l; hist[l]++;
+  }
+  let acc = 0, med = 128;
+  for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc * 2 >= N) { med = i; break; } }
+  const dLo = Math.max(10, med * 0.38);
+  const dHi = Math.max(34, med * 0.68);
+
+  const grad = new Uint8Array(N);
+  for (let y = 1; y < h - 1; y++) {
+    const row = y * w;
+    for (let x = 1; x < w - 1; x++) {
+      const i = row + x;
+      const gx = (lum[i - w + 1] + 2 * lum[i + 1] + lum[i + w + 1]) - (lum[i - w - 1] + 2 * lum[i - 1] + lum[i + w - 1]);
+      const gy = (lum[i + w - 1] + 2 * lum[i + w] + lum[i + w + 1]) - (lum[i - w - 1] + 2 * lum[i - w] + lum[i - w + 1]);
+      grad[i] = Math.min(255, (Math.abs(gx) + Math.abs(gy)) >> 2);
+    }
+  }
+
+  const minSide = Math.min(w, h);
+
+  if (amount > 0) {
+    const amt = amount / 100;
+    const rad = amt * (minSide / 55);
+    const sm = rtBlurLayer(src, w, h, rad);
+    for (let i = 0, p = 0; i < N; i++, p += 4) {
+      const ep = rtSmoothstep(14, 62, grad[i]);
+      const dp = rtSmoothstep(dLo, dHi, lum[i]);
+      const wt = amt * (1 - ep * 0.97) * (0.06 + 0.94 * dp);
+      if (wt < 0.004) continue;
+      out[p] += (sm[p] - out[p]) * wt;
+      out[p + 1] += (sm[p + 1] - out[p + 1]) * wt;
+      out[p + 2] += (sm[p + 2] - out[p + 2]) * wt;
+    }
+  }
+
+  if (blurAmt > 0) {
+    const amt = blurAmt / 100;
+    const rad = amt * (minSide / 26);
+    const soft = rtBlurLayer(out, w, h, rad);
+    for (let i = 0, p = 0; i < N; i++, p += 4) {
+      const ep = rtSmoothstep(12, 58, grad[i]);
+      const dp = rtSmoothstep(dLo * 0.85, dHi * 0.95, lum[i]);
+      const wt = amt * 0.92 * (1 - ep * 0.98) * (0.05 + 0.95 * dp);
+      if (wt < 0.004) continue;
+      out[p] += (soft[p] - out[p]) * wt;
+      out[p + 1] += (soft[p + 1] - out[p + 1]) * wt;
+      out[p + 2] += (soft[p + 2] - out[p + 2]) * wt;
+    }
+  }
+
+  if (strokes && strokes.length) rtApplyStrokes(out, w, h, strokes);
+
+  return new ImageData(out, w, h);
+}
+
+function rtBrushFrac() { return 0.012 + (rt.brush / 100) * 0.10; }
+function rtBrushCss() { return (rtBrushFrac() * Math.max(1, rtCv.clientWidth)) * 2; }
+
+function rtDrawView() {
+  if (!rt.img) { rtEmptyEl.hidden = false; return; }
+  rtEmptyEl.hidden = true;
+  if (rtCv.width !== rt.w || rtCv.height !== rt.h) {
+    rtCv.width = rt.w;
+    rtCv.height = rt.h;
+  }
+  const data = (rt.compare && rt.base) ? rt.base : rt.proc;
+  if (!data) return;
+  rtCtx.putImageData(data, 0, 0);
+}
+
+function rtRender() {
+  if (!rt.base) return;
+  rt.proc = rtProcess(rt.base, rt.w, rt.h, rt.amount, rt.blurAmt, rt.strokes);
+  rtDrawView();
+}
+
+let rtRafId = 0, rtRafPending = false;
+function rtScheduleRender() {
+  if (!rt.base) return;
+  if (rtRafId) { rtRafPending = true; return; }
+  rtRafId = requestAnimationFrame(() => {
+    rtRafId = 0;
+    rtRender();
+    if (rtRafPending) { rtRafPending = false; rtScheduleRender(); }
+  });
+}
+
+function rtUpdateUndo() {
+  rtUndoBtn.disabled = rt.strokes.length === 0;
+}
+
+async function rtLoadFile(file) {
+  rtStatusEl.textContent = '사진 불러오는 중...';
+  const img = await loadImageFile(file);
+  const nw = img.naturalWidth || img.width;
+  const nh = img.naturalHeight || img.height;
+  const sc = Math.min(1, RT_MAX_PREVIEW / Math.max(nw, nh));
+  rt.img = img;
+  rt.w = Math.max(1, Math.round(nw * sc));
+  rt.h = Math.max(1, Math.round(nh * sc));
+  const c = document.createElement('canvas');
+  c.width = rt.w; c.height = rt.h;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, rt.w, rt.h);
+  rt.base = cx.getImageData(0, 0, rt.w, rt.h);
+  rt.strokes = []; rt.cur = null; rt.lastPt = null;
+  rt.amount = 0; rt.blurAmt = 0;
+  rtAmountEl.value = '0'; rtAmountValEl.textContent = '0';
+  rtBlurEl.value = '0'; rtBlurValEl.textContent = '0';
+  rtCv.width = rt.w; rtCv.height = rt.h;
+  rtUpdateUndo();
+  rtRender();
+  rtStatusEl.textContent = `미리보기 ${rt.w}×${rt.h} · 저장은 원본 해상도(${nw}×${nh})`;
+}
+
+function rtPointFromEvent(e) {
+  const r = rtCv.getBoundingClientRect();
+  return {
+    x: rtClamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1),
+    y: rtClamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1)
+  };
+}
+
+function rtDabAt(nx, ny) {
+  if (!rt.proc || !rt.cur) return;
+  const rN = rtBrushFrac();
+  rtApplyDab(rt.proc.data, rt.w, rt.h, nx * rt.w, ny * rt.h, rN * rt.w);
+  rt.cur.points.push({ x: nx, y: ny, r: rN });
+  rtDrawView();
+}
+
+rtCv.addEventListener('pointerdown', (e) => {
+  if (!rt.img || !rt.eraser) return;
+  e.preventDefault();
+  try { rtCv.setPointerCapture(e.pointerId); } catch (err) {}
+  const pt = rtPointFromEvent(e);
+  rt.cur = { points: [] };
+  rt.strokes.push(rt.cur);
+  rt.lastPt = pt;
+  rtDabAt(pt.x, pt.y);
+  rtUpdateUndo();
+});
+
+rtCv.addEventListener('pointermove', (e) => {
+  if (!rt.cur || !rt.eraser || !rt.lastPt) return;
+  e.preventDefault();
+  const pt = rtPointFromEvent(e);
+  const dx = (pt.x - rt.lastPt.x) * rt.w;
+  const dy = (pt.y - rt.lastPt.y) * rt.h;
+  const dist = Math.hypot(dx, dy);
+  const step = Math.max(1.5, rtBrushFrac() * rt.w * 0.30);
+  if (dist < step) return;
+  const n = Math.max(1, Math.ceil(dist / step));
+  const from = rt.lastPt;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    rtDabAt(from.x + (pt.x - from.x) * t, from.y + (pt.y - from.y) * t);
+  }
+  rt.lastPt = pt;
+});
+
+function rtEndStroke(e) {
+  if (!rt.cur) return;
+  rt.cur = null;
+  rt.lastPt = null;
+  try { rtCv.releasePointerCapture(e.pointerId); } catch (err) {}
+}
+rtCv.addEventListener('pointerup', rtEndStroke);
+rtCv.addEventListener('pointercancel', rtEndStroke);
+
+rtPickBtn.addEventListener('click', () => { rtFileEl.value = ''; rtFileEl.click(); });
+rtStageEl.addEventListener('click', () => { if (!rt.img) rtPickBtn.click(); });
+
+rtFileEl.addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    await rtLoadFile(f);
+  } catch (err) {
+    rtStatusEl.textContent = '사진을 열지 못했어요: ' + (err && err.message ? err.message : '오류');
+  }
+});
+
+rtAmountEl.addEventListener('input', (e) => {
+  rt.amount = Number(e.target.value);
+  rtAmountValEl.textContent = rt.amount;
+  rtScheduleRender();
+});
+rtBlurEl.addEventListener('input', (e) => {
+  rt.blurAmt = Number(e.target.value);
+  rtBlurValEl.textContent = rt.blurAmt;
+  rtScheduleRender();
+});
+rtBrushEl.addEventListener('input', (e) => {
+  rt.brush = Number(e.target.value);
+  rtBrushValEl.textContent = Math.round(rtBrushCss());
+  rtDrawView();
+});
+
+rtEraserBtn.addEventListener('click', () => {
+  rt.eraser = !rt.eraser;
+  rtEraserBtn.classList.toggle('on', rt.eraser);
+  rtEraserBtn.textContent = rt.eraser ? '지우개 ON' : '지우개 OFF';
+  rtCv.style.cursor = rt.eraser ? 'crosshair' : 'default';
+  if (rt.eraser) rtStatusEl.textContent = '문질러서 점·잡티·잔털을 지워 보세요 (되돌리기 가능)';
+  else rtStatusEl.textContent = '지우개를 끄면 손가락으로 사진을 움직이지 않고 그대로 볼 수 있어요';
+});
+
+rtUndoBtn.addEventListener('click', () => {
+  if (!rt.strokes.length) return;
+  rt.strokes.pop();
+  rtRender();
+  rtUpdateUndo();
+});
+
+rtResetBtn.addEventListener('click', () => {
+  rt.amount = 0; rt.blurAmt = 0; rt.strokes = []; rt.cur = null;
+  rtAmountEl.value = '0'; rtAmountValEl.textContent = '0';
+  rtBlurEl.value = '0'; rtBlurValEl.textContent = '0';
+  rtUpdateUndo();
+  rtRender();
+  rtStatusEl.textContent = '보정을 처음 상태로 되돌렸어요';
+});
+
+function rtSetCompare(on) {
+  if (rt.compare === on) return;
+  rt.compare = on;
+  rtDrawView();
+}
+rtCompareBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); rtSetCompare(true); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
+  rtCompareBtn.addEventListener(ev, () => rtSetCompare(false));
+});
+rtCompareBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+rtSaveBtn.addEventListener('click', async () => {
+  if (!rt.img) { rtStatusEl.textContent = '먼저 사진을 불러와 주세요'; return; }
+  if (rt.busy) return;
+  rt.busy = true;
+  const prevLabel = rtSaveBtn.textContent;
+  rtSaveBtn.textContent = '저장 중...';
+  rtStatusEl.textContent = '원본 해상도로 저장하는 중...';
+  await new Promise((res) => setTimeout(res, 40));
+  try {
+    const nw = rt.img.naturalWidth || rt.img.width;
+    const nh = rt.img.naturalHeight || rt.img.height;
+    const sc = Math.min(1, RT_MAX_SAVE / Math.max(nw, nh));
+    const ow = Math.max(1, Math.round(nw * sc));
+    const oh = Math.max(1, Math.round(nh * sc));
+    const c = document.createElement('canvas');
+    c.width = ow; c.height = oh;
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(rt.img, 0, 0, ow, oh);
+    const base = cx.getImageData(0, 0, ow, oh);
+    const res = rtProcess(base, ow, oh, rt.amount, rt.blurAmt, rt.strokes);
+    cx.putImageData(res, 0, 0);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+    a.download = `ohaeing-skin-${stamp}.png`;
+    a.href = c.toDataURL('image/png');
+    a.click();
+    rtStatusEl.textContent = `${ow}×${oh} PNG로 저장했어요`;
+  } catch (err) {
+    rtStatusEl.textContent = '저장하지 못했어요: ' + (err && err.message ? err.message : '알 수 없는 오류');
+  }
+  rtSaveBtn.textContent = prevLabel;
+  rt.busy = false;
+});
+
+rtToSlotBtn.addEventListener('click', () => {
+  if (!rt.img || !rt.proc) { rtStatusEl.textContent = '먼저 사진을 불러와 주세요'; return; }
+  const c = document.createElement('canvas');
+  c.width = rt.w; c.height = rt.h;
+  c.getContext('2d').putImageData(rt.proc, 0, 0);
+  const img = new Image();
+  img.onload = () => {
+    const idx = Math.max(0, Math.min(state.mode - 1, state.activeSlot));
+    state.slots[idx] = { ...makeSlot(), img };
+    state.activeSlot = idx;
+    syncSlotUI();
+    draw();
+    document.getElementById('thumbHint').textContent = state.mode === 1
+      ? '보정한 사진을 대표사진에 넣었어요'
+      : `보정한 사진을 사진 ${idx + 1}번 칸에 넣었어요`;
+    setPanel('thumb');
+  };
+  img.src = c.toDataURL('image/png');
+});
+
+rtBrushValEl.textContent = Math.round(rtBrushCss());
+window.addEventListener('resize', () => { rtBrushValEl.textContent = Math.round(rtBrushCss()); });
 </script>
 </body>
 </html>
