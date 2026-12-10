@@ -11,5 +11,9 @@ html,body{margin:0;height:100%;background:#15161a;display:flex;align-items:cente
 </head>
 <body>
 <iframe id="f" src="./?v=1" width="360" height="800" allow="autoplay"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+document.getElementById('f').src = './?v=' + (q.get('v') || '1');
+</script>
 </body>
 </html>
