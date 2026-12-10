@@ -1286,18 +1286,28 @@ function buildBgm(kind){
   }
   return oc.startRendering();
 }
+function normalizeBuffer(buf, target){
+  if(!buf) return buf;
+  var peak = 0, c, d, i;
+  for(c=0;c<buf.numberOfChannels;c++){ d = buf.getChannelData(c); for(i=0;i<d.length;i+=5){ var v = Math.abs(d[i]); if(v>peak) peak = v; } }
+  if(peak > 0.002){
+    var k = target/peak;
+    for(c=0;c<buf.numberOfChannels;c++){ d = buf.getChannelData(c); for(i=0;i<d.length;i++) d[i] *= k; }
+  }
+  return buf;
+}
 function setBgm(kind, name){
   S.bgm.kind = kind; S.bgm.name = name;
   if(kind === null){ S.bgm.buffer = null; renderBgmList(); return; }
   toast('음악 준비 중…');
-  buildBgm(kind).then(function(buf){ S.bgm.buffer = buf; renderBgmList(); toast(name + ' 준비 완료'); })
+  buildBgm(kind).then(function(buf){ normalizeBuffer(buf, 0.72); S.bgm.buffer = buf; renderBgmList(); toast(name + ' 준비 완료'); })
     .catch(function(e){ console.error(e); toast('음악을 만들지 못했어요'); });
 }
 function loadAudioFile(file){
   audioCtx().decodeAudioData ? null : null;
   var ac = audioCtx();
   file.arrayBuffer().then(function(ab){ return ac.decodeAudioData(ab); }).then(function(buf){
-    S.bgm.kind = 'file'; S.bgm.name = file.name.replace(/\.[^.]+$/,''); S.bgm.buffer = buf;
+    S.bgm.kind = 'file'; S.bgm.name = file.name.replace(/\.[^.]+$/,''); S.bgm.buffer = normalizeBuffer(buf, 0.82);
     renderBgmList(); toast('내 음원을 넣었어요');
   }).catch(function(e){ console.error(e); toast('음원을 읽지 못했어요'); });
 }
@@ -1396,18 +1406,36 @@ function pickVideoCodec(Wd, Hd){
 }
 function pickAudioCodec(){
   var cands = [['mp4a.40.2','aac'],['opus','opus']];
-  var chain = Promise.resolve(null);
-  cands.forEach(function(pair){
-    chain = chain.then(async function(found){
-      if(found) return found;
+  return (async function(){
+    for(var i=0;i<cands.length;i++){
+      var cfg = {codec:cands[i][0], sampleRate:48000, numberOfChannels:2, bitrate:128000};
       try{
-        var r = await AudioEncoder.isConfigSupported({codec:pair[0], sampleRate:48000, numberOfChannels:2, bitrate:128000});
-        if(r.supported) return {codec:pair[0], mux:pair[1], sampleRate:48000, numberOfChannels:2, bitrate:128000};
+        var sup = await AudioEncoder.isConfigSupported(cfg);
+        if(!sup || !sup.supported) continue;
+        var ok = await probeAudioEncoder(cfg);
+        if(ok) return {codec:cfg.codec, mux:cands[i][1], sampleRate:48000, numberOfChannels:2, bitrate:128000};
       }catch(e){}
-      return null;
-    });
+    }
+    return null;
+  })();
+}
+function probeAudioEncoder(cfg){
+  return new Promise(function(res){
+    var failed = false, settled = false;
+    var enc;
+    function finish(ok){ if(settled) return; settled = true; try{ enc.close(); }catch(e){} res(ok); }
+    try{
+      enc = new AudioEncoder({output:function(){}, error:function(){ failed = true; finish(false); }});
+      enc.configure(cfg);
+      for(var i=0;i<3;i++){
+        var n = 1024, d = new Float32Array(n*2);
+        var ad = new AudioData({format:'f32-planar', sampleRate:48000, numberOfFrames:n, numberOfChannels:2, timestamp:Math.round(i*n/48000*1e6), data:d});
+        enc.encode(ad); ad.close();
+      }
+      enc.flush().then(function(){ finish(!failed); }, function(){ finish(false); });
+      setTimeout(function(){ finish(false); }, 1500);
+    }catch(e){ finish(false); }
   });
-  return chain;
 }
 function downloadBlob(blob, name){
   var a = document.createElement('a');
@@ -1441,6 +1469,7 @@ async function exportVideo(){
     var vcfg = await pickVideoCodec(Wd, Hd);
     if(!vcfg) throw new Error('이 브라우저에서는 MP4 인코딩을 지원하지 않아요 (WebCodecs H.264 없음)');
     var acfg = mixed ? await pickAudioCodec() : null;
+    if(mixed && !acfg) toast('이 브라우저는 소리 인코딩을 지원하지 않아 무음 MP4로 저장해요');
     var mod = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.mjs');
     var muxer = new mod.Muxer({
       target: new mod.ArrayBufferTarget(),
@@ -1517,6 +1546,7 @@ async function exportVideo(){
 
 async function recordFallback(Wd, Hd){
   openProg('녹화로 저장');
+  S.ph = 0;
   setProg(0.05, 'MediaRecorder로 실시간 녹화를 시작해요 (길이만큼 걸림)');
   var outCv = document.createElement('canvas'); outCv.width = Wd; outCv.height = Hd;
   var og = outCv.getContext('2d', {alpha:false});
@@ -1556,6 +1586,7 @@ async function recordFallback(Wd, Hd){
   try{ stopBgmPreview(); }catch(e){}
   S.clips.forEach(function(c){ try{ c.v.pause(); }catch(e){} });
   var blob = new Blob(chunks, {type: mime.split(';')[0]});
+  if(!blob.size) throw new Error('녹화 파일이 비어 있어요 (MediaRecorder 미지원)');
   var ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
   downloadBlob(blob, 'clip_' + stamp() + '.' + ext);
   setProg(1, '완료! (' + ext.toUpperCase() + ')');
