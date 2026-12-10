@@ -411,6 +411,11 @@ function loadClip(file){
       var dur = isFinite(v.duration) ? v.duration : 10;
       var c = {id:'c'+(uid++), name:file.name, url:url, v:v, dur:dur, start:0, end:dur, rate:1, volume:1, muted:false, cum:0, tlDur:dur, thumb:''};
       v.addEventListener('loadeddata', function(){ grabThumb(c); }, {once:true});
+      v.addEventListener('seeked', function(){
+        if(S.playing) return;
+        var cur = clipAt(S.ph);
+        if(cur && cur.v === v) render();
+      });
       v.currentTime = Math.min(dur*0.25, 1);
       resolve(c);
     }
@@ -720,6 +725,8 @@ function updateSelBox(){
   var box = $('#selBox'), st = stageRect();
   var o = selOver();
   if(!o || !o._bb || !st.width){ box.style.display='none'; return; }
+  var t0 = o.t0||0, t1 = (o.t1==null ? S.total : o.t1);
+  if(S.ph < t0 - 0.001 || S.ph > t1 + 0.001){ box.style.display='none'; return; }
   var k = st.width / cv.width;
   var w = Math.max(18, o._bb.w*k), h = Math.max(18, o._bb.h*k);
   var x = o._bb.cx*k - w/2, y = o._bb.cy*k - h/2;
@@ -877,6 +884,8 @@ function bindClips(){
     var c = S.reg[id];
     el.addEventListener('pointerdown', function(e){
       S.sel = id; S.selKind = 'clip';
+      var inside = S.ph >= c.cum && S.ph < c.cum + c.tlDur;
+      if(!inside) seekTo(c.cum + Math.min(0.05, c.tlDur/2));
       renderStrip(); updatePanel(); render();
       var hd = e.target.closest ? e.target.closest('.hd') : null;
       if(hd){
@@ -1124,7 +1133,7 @@ function renderOvList(){
   S.overs.forEach(function(o){
     var d = document.createElement('div');
     d.className = 'ovitem' + (S.sel===o.id ? ' sel' : '');
-    var label = o.kind === 'text' ? ('“' + String(o.text).slice(0,14) + '”') : ('스티커 · ' + stName(o.st));
+    var label = o.kind === 'text' ? ('“' + Array.from(String(o.text)).slice(0,14).join('') + '”') : ('스티커 · ' + stName(o.st));
     d.innerHTML = '<span class="t">' + label + '</span>' +
       (o.kind==='text' ? '<button class="edit">글씨</button>' : '') +
       '<button class="del">✕</button>';
