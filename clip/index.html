@@ -831,14 +831,13 @@ function bindTrim(el, side){
     e.stopPropagation(); el.setPointerCapture(e.pointerId);
     var c = selClip(); if(!c) return;
     pushUndo();
-    var st = stageRect();
+    var st0 = stageRect();
     var x0 = e.clientX, s0 = c.start, e0 = c.end;
-    var secPerPx = Math.max(0.005, (c.dur/ Math.max(40, 180)) );
     function mv(ev){
-      var d = (ev.clientX - x0) * (c.dur/220);
-      if(side==='l'){ c.start = Math.max(0, Math.min(c.end-0.2, s0 + d)); }
-      else { c.end = Math.min(c.dur, Math.max(c.start+0.2, e0 + d)); }
-      recompute(); render(); renderStrip();
+      var dsSrc = (ev.clientX - x0) / Math.max(40, st0.width*0.5) * c.tlDur * c.rate;
+      if(side==='l'){ c.start = Math.max(0, Math.min(c.end-0.2, s0 + dsSrc)); }
+      else { c.end = Math.min(c.dur, Math.max(c.start+0.2, e0 + dsSrc)); }
+      recompute(); render(); renderStrip(); updateTC();
     }
     function up(){ el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); updatePanel(); }
     el.addEventListener('pointermove', mv);
@@ -887,28 +886,37 @@ function bindClips(){
     var id = el.dataset.id;
     var c = S.reg[id];
     el.addEventListener('pointerdown', function(e){
+      var hd = e.target.closest ? e.target.closest('.hd') : null;
       S.sel = id; S.selKind = 'clip';
+      $$('.clip').forEach(function(n){ n.classList.toggle('sel', n.dataset.id === id); });
       var inside = S.ph >= c.cum && S.ph < c.cum + c.tlDur;
       if(!inside) seekTo(c.cum + Math.min(0.05, c.tlDur/2));
-      renderStrip(); updatePanel(); render();
-      var hd = e.target.closest ? e.target.closest('.hd') : null;
-      if(hd){
-        var side = hd.classList.contains('l') ? 'l' : 'r';
-        el.setPointerCapture(e.pointerId);
-        pushUndo();
-        var x0 = e.clientX, s0 = c.start, e0 = c.end;
-        function mv(ev){
-          var dpx = (ev.clientX - x0);
-          var ds = dpx / Math.max(20, c.tlDur*PPS) * c.tlDur;
-          if(side==='l') c.start = Math.max(0, Math.min(c.end-0.2, s0 + ds));
-          else c.end = Math.min(c.dur, Math.max(c.start+0.2, e0 + ds));
-          recompute(); render(); renderStrip();
-        }
-        function up(){ el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); updatePanel(); }
-        el.addEventListener('pointermove', mv);
-        el.addEventListener('pointerup', up);
-        e.preventDefault();
+      updatePanel(); render();
+      if(!hd) return;
+      var side = hd.classList.contains('l') ? 'l' : 'r';
+      try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      pushUndo();
+      var x0 = e.clientX, s0 = c.start, e0 = c.end;
+      var du = el.querySelector('.du');
+      function mv(ev){
+        var dsSrc = (ev.clientX - x0) / Math.max(4, PPS) * c.rate;
+        if(side === 'l') c.start = Math.max(0, Math.min(c.end - 0.2, s0 + dsSrc));
+        else c.end = Math.min(c.dur, Math.max(c.start + 0.2, e0 + dsSrc));
+        recompute();
+        el.style.width = Math.max(22, Math.round(c.tlDur * PPS)) + 'px';
+        if(du) du.textContent = c.tlDur.toFixed(1) + 's';
+        render(); updateTC();
       }
+      function up(){
+        el.removeEventListener('pointermove', mv);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        renderStrip(); updatePanel();
+      }
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+      e.preventDefault();
     });
   });
 }
