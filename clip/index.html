@@ -156,7 +156,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 
   <div id="stageWrap">
     <div id="stage">
-      <canvas id="cv" width="1080" height="1920"></canvas>
+      <canvas id="cv" width="1080" height="1920" role="img" aria-label="편집 캔버스"></canvas>
       <div id="grid"><i class="v" style="left:33.33%"></i><i class="v" style="left:66.66%"></i><i class="h" style="top:33.33%"></i><i class="h" style="top:66.66%"></i></div>
       <div id="guideV"></div><div id="guideH"></div>
       <div id="selBox"><i class="hd"></i></div>
@@ -764,6 +764,7 @@ function bindStage(){
       S.sel = o.id; S.selKind = o.kind;
       updatePanel(); updateSelBox();
       if(wasSel && o.kind === 'text'){ openTextModal(o); return; }
+      if(!wasSel && o.kind === 'text' && S.tab === 'template'){ openTextModal(o); return; }
       drag = {id:o.id, x0:px, y0:py, ox:o.x, oy:o.y, moved:false};
       pushUndoSoon();
     } else {
