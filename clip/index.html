@@ -1113,6 +1113,10 @@ function updatePanel(){
   renderTplList();
   updateSelBox();
 }
+function stName(id){
+  for(var i=0;i<STICKERS.length;i++) if(STICKERS[i].id === id) return STICKERS[i].name;
+  return id;
+}
 function renderOvList(){
   var box = $('#ovList'); if(!box) return;
   box.innerHTML = '';
@@ -1120,7 +1124,7 @@ function renderOvList(){
   S.overs.forEach(function(o){
     var d = document.createElement('div');
     d.className = 'ovitem' + (S.sel===o.id ? ' sel' : '');
-    var label = o.kind === 'text' ? ('“' + String(o.text).slice(0,14) + '”') : ('스티커 · ' + o.st);
+    var label = o.kind === 'text' ? ('“' + String(o.text).slice(0,14) + '”') : ('스티커 · ' + stName(o.st));
     d.innerHTML = '<span class="t">' + label + '</span>' +
       (o.kind==='text' ? '<button class="edit">글씨</button>' : '') +
       '<button class="del">✕</button>';
@@ -1470,6 +1474,7 @@ async function exportVideo(){
     if(!vcfg) throw new Error('이 브라우저에서는 MP4 인코딩을 지원하지 않아요 (WebCodecs H.264 없음)');
     var acfg = mixed ? await pickAudioCodec() : null;
     if(mixed && !acfg) toast('이 브라우저는 소리 인코딩을 지원하지 않아 무음 MP4로 저장해요');
+    if(acfg && acfg.mux === 'opus') toast('소리를 Opus로 넣었어요 · 일부 앱에서 안 들릴 수 있어요');
     var mod = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.mjs');
     var muxer = new mod.Muxer({
       target: new mod.ArrayBufferTarget(),
