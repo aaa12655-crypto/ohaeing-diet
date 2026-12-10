@@ -763,9 +763,7 @@ function bindStage(){
       var wasSel = (S.sel === o.id);
       S.sel = o.id; S.selKind = o.kind;
       updatePanel(); updateSelBox();
-      if(wasSel && o.kind === 'text'){ openTextModal(o); return; }
-      if(!wasSel && o.kind === 'text' && S.tab === 'template'){ openTextModal(o); return; }
-      drag = {id:o.id, x0:px, y0:py, ox:o.x, oy:o.y, moved:false};
+      drag = {id:o.id, x0:px, y0:py, ox:o.x, oy:o.y, moved:false, tap:(wasSel || S.tab === 'template')};
       pushUndoSoon();
     } else {
       S.sel = null; S.selKind = null; updateSelBox(); updatePanel();
@@ -791,15 +789,20 @@ function bindStage(){
   });
   hit.addEventListener('pointerup', function(e){
     if(drag){
+      var d = drag;
       $('#guideV').style.display='none'; $('#guideH').style.display='none';
       drag = null; updateSelBox();
+      if(!d.moved && d.tap){
+        var o = S.overs.filter(function(x){ return x.id===d.id; })[0];
+        if(o && o.kind === 'text') openTextModal(o);
+      }
     }
   });
   hit.addEventListener('pointercancel', function(){ drag=null; });
 
   // pinch on stage
   var pts = {};
-  hit.addEventListener('pointerdown', function(e){ pts[e.pointerId] = {x:e.clientX, y:e.clientY}; });
+  hit.addEventListener('pointerdown', function(e){ pts[e.pointerId] = {x:e.clientX, y:e.clientY}; if(Object.keys(pts).length >= 2) drag = null; });
   hit.addEventListener('pointermove', function(e){
     if(!pts[e.pointerId]) return;
     pts[e.pointerId] = {x:e.clientX, y:e.clientY};
