@@ -33,7 +33,7 @@ header#top{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding
 #stageWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;padding:4px 0}
 #stage{position:relative;background:#141418;overflow:hidden;touch-action:none;width:0;height:0}
 #cv{width:100%;height:100%;display:block;background:#000}
-#hit{position:absolute;inset:0;touch-action:none}
+
 #selBox{position:absolute;border:1.5px solid #fff;border-radius:3px;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 #selBox .hd{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:#fff;border:1px solid #000}
 #guideV,#guideH{position:absolute;pointer-events:none;display:none;background:rgba(124,77,255,.95)}
@@ -156,12 +156,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 
   <div id="stageWrap">
     <div id="stage">
-      <canvas id="cv" width="1080" height="1920" role="img" aria-label="편집 캔버스"></canvas>
+      <canvas id="cv" width="1080" height="1920" role="img" tabindex="0" aria-label="캔버스 편집 영역"></canvas>
       <div id="grid"><i class="v" style="left:33.33%"></i><i class="v" style="left:66.66%"></i><i class="h" style="top:33.33%"></i><i class="h" style="top:66.66%"></i></div>
       <div id="guideV"></div><div id="guideH"></div>
       <div id="selBox"><i class="hd"></i></div>
       <div class="barhandle" id="trimL"></div><div class="barhandle" id="trimR"></div>
-      <div id="hit" role="application" tabindex="0" aria-label="캔버스 편집 영역"></div>
+      
       <div id="empty">
         <h2>영상을 불러와 주세요</h2>
         <p>폰에 있는 동영상 여러 개를 한 번에 골라<br>9:16 클립으로 잘라 붙일 수 있어요</p>
@@ -753,7 +753,7 @@ function hitTest(px, py){
 /* ---------------- pointer interaction ---------------- */
 var drag = null, pinch = null;
 function bindStage(){
-  var hit = $('#hit');
+  var hit = cv;
   hit.addEventListener('pointerdown', function(e){
     hit.setPointerCapture(e.pointerId);
     var st = stageRect();
