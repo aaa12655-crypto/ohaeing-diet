@@ -376,7 +376,7 @@ function applySnap(s){
   S.ph = s.ph || 0;
   if(s.bgm) { S.bgm.kind = s.bgm.kind; S.bgm.name = s.bgm.name; S.bgm.volume = s.bgm.volume; S.bgm.fadeIn = s.bgm.fadeIn; S.bgm.fadeOut = s.bgm.fadeOut; }
   S.sel = null; S.selKind = null;
-  recompute(); renderStrip(); render(); updatePanel();
+  recompute(); $('#empty').style.display = S.clips.length ? 'none' : 'flex'; renderStrip(); render(); updatePanel();
 }
 function doUndo(){ if(!S.undo.length) return toast('되돌릴 작업이 없어요'); S.redo.push(snap()); applySnap(JSON.parse(S.undo.pop())); }
 function doRedo(){ if(!S.redo.length) return toast('다시 실행할 작업이 없어요'); S.undo.push(snap()); applySnap(JSON.parse(S.redo.pop())); }
@@ -1092,8 +1092,13 @@ function tMove(dir){
 /* ---------------- UI panels ---------------- */
 function setTab(t){
   S.tab = t;
+  if(t === 'cut' && !selClip() && S.clips.length){
+    var c = clipAt(S.ph);
+    if(c){ S.sel = c.id; S.selKind = 'clip'; }
+  }
   $$('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === t); });
   $$('.pane').forEach(function(p){ p.classList.toggle('on', p.dataset.pane === t); });
+  if(t === 'cut') renderStrip();
 }
 function updatePanel(){
   var c = selClip();
