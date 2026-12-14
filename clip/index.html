@@ -958,9 +958,10 @@ function applyPreset(key){
   if(o && o.kind === 'text'){
     pushUndo();
     o.style = p.style; o.font = p.font; o.color = p.color; o.preset = key;
-    // 배경 바 계열로 바꿀 때만, 바가 화면을 덮을 정도로 큰 글씨면 기본 크기로 맞춘다
+    // 배경 바 계열로 바꿔 바가 화면을 덮을 정도로 큰 글씨면, 타이틀 계열로 바꿔 글씨가 너무 작으면 기본 크기로 맞춘다
     if((p.style === 'bgbar' || p.style === 'clear') && (o.size || 0) > 90) o.size = p.size;
     else if(p.style === 'oldfilm' && (o.size || 0) > 110) o.size = p.size;
+    else if(p.style === 'title3d' && (o.size || 0) < 70) o.size = p.size;
     render(); renderTl(); updatePanel();
     toast('“' + p.name + '” 스타일로 바꿨어요');
     return o;
@@ -1053,7 +1054,7 @@ function openTextEditor(o, selectAll){
   if(!ta) return;
   ta.value = tmCur.orig;
   var p = o.preset && PRESETS[o.preset];
-  $('#tmTitle').textContent = p ? (p.name + ' 자막') : '자막 입력';
+  $('#tmTitle').textContent = p ? p.name : '자막 입력';
   $('#txtModal').classList.add('show');
   S.editingText = o.id;
   setTimeout(function(){
@@ -1126,7 +1127,7 @@ function quickAction(q){
 }
 
 /* ---------------- pointer interaction ---------------- */
-var drag = null, pan = null, lastTap = {id:null, t:0};
+var drag = null, pan = null;
 
 /* ---------------- 미리보기 핀치 줌 (1x~4x) ---------------- */
 var ZV = {s:1, tx:0, ty:0};
@@ -1230,9 +1231,10 @@ function bindStage(){
     var px = e.clientX - st.left, py = e.clientY - st.top;
     var o = hitTest(px, py);
     if(o){
+      var wasSel = (S.sel === o.id && S.selKind === o.kind);
       S.sel = o.id; S.selKind = o.kind;
       updatePanel(); updateQuickBar(); updateSelBox();
-      drag = {id:o.id, x0:px, y0:py, ox:(o.x==null?0.5:o.x), oy:(o.y==null?0.5:o.y), moved:false};
+      drag = {id:o.id, x0:px, y0:py, ox:(o.x==null?0.5:o.x), oy:(o.y==null?0.5:o.y), moved:false, wasSel:wasSel};
       pushUndoSoon();
     } else {
       S.sel = null; S.selKind = null; updateSelBox(); updatePanel(); updateQuickBar();
@@ -1275,12 +1277,8 @@ function bindStage(){
     var o = overById(d.id);
     if(!o) return;
     if(d.moved){ rememberTextPos(o); }
-    else if(o.kind === 'text'){
-      // 한 번 탭 = 선택(빠른 메뉴), 두 번 탭 = 입력창 열기
-      var nowT = Date.now();
-      if(lastTap.id === o.id && nowT - lastTap.t < 420){ lastTap.id = null; lastTap.t = 0; openTextEditor(o, false); }
-      else { lastTap.id = o.id; lastTap.t = nowT; updateQuickBar(); }
-    }
+    // 이미 골라둔 자막을 다시 탭하면 입력창이 열린다(두 번 탭). 빠른 메뉴 ‘편집’도 같은 역할
+    else if(o.kind === 'text' && d.wasSel){ openTextEditor(o, false); }
   });
   hit.addEventListener('pointercancel', function(e){
     delete pts[e.pointerId];
