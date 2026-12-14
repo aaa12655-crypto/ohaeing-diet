@@ -65,27 +65,31 @@ header#top{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding
 #btnPlay{width:34px!important}
 
 #tl{flex:none;display:flex;background:#0a0a0c;border-top:1px solid #191a1f;border-bottom:1px solid #1a1a20}
-#tlLeft{flex:none;width:44px;padding-top:13px;display:flex;flex-direction:column;background:#0b0b0f;border-right:1px solid #1a1a20}
-#muteAll{height:33px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:8px;color:#cfcfdb;letter-spacing:-.4px}
+#tlLeft{flex:none;width:44px;padding-top:16px;display:flex;flex-direction:column;background:#0b0b0f;border-right:1px solid #1a1a20}
+#muteAll{height:31px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:8px;color:#cfcfdb;letter-spacing:-.4px;white-space:nowrap}
 #muteAll svg{width:15px;height:15px;stroke:#e6e6f0;fill:none;stroke-width:1.7}
 #muteAll.on{color:#ffb0b0}
 #muteAll.on svg{stroke:#ffb0b0}
 #tlLeft .lc{display:flex;align-items:center;justify-content:center;font-size:8px;color:#75758a;letter-spacing:-.4px}
-#tlLeft .lc.r2{height:22px}
-#tlLeft .lc.r3{height:22px}
-#tlLeft .lc.r4{height:20px}
+#tlLeft .lc.r2{height:21px}
+#tlLeft .lc.r3{height:21px}
+#tlLeft .lc.r4{height:19px}
 #tlRight{flex:1;min-width:0;position:relative;overflow:hidden;padding-bottom:3px}
-#tlRuler{position:relative;height:13px;overflow:hidden}
+#tlRuler{position:relative;height:16px;overflow:hidden}
 #tlRuler .tk{position:absolute;left:0;right:0;bottom:0;background-repeat:repeat-x}
 #tlRuler #ticks{height:5px}
 #tlRuler #ticksBig{height:9px}
 #phLine{position:absolute;top:0;bottom:2px;width:1.5px;margin-left:-.75px;background:#fff;left:50%;z-index:8;pointer-events:none;box-shadow:0 0 3px rgba(0,0,0,.9)}
 #phLine::before{content:'';position:absolute;top:0;left:-3px;width:7.5px;height:6px;background:#fff;border-radius:0 0 3px 3px}
+#app.editing #panel{max-height:15vh}
+#tlLeft .lc{cursor:pointer}
+#bgmBar{pointer-events:none}
+#bgmBar .lb{pointer-events:auto;flex:0 0 auto;max-width:82%;background:rgba(0,0,0,.16);border-radius:4px}
 .tlrow{position:relative;overflow:hidden}
-#rowVid{height:33px}
-#rowTxt{height:22px}
-#rowStk{height:22px}
-#rowBgm{height:20px}
+#rowVid{height:31px}
+#rowTxt{height:21px}
+#rowStk{height:21px}
+#rowBgm{height:19px}
 .tlrow .hint{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:8.5px;color:#5f5f6e;white-space:nowrap;pointer-events:none}
 .clip{position:absolute;top:0;height:100%;border-radius:4px;overflow:hidden;background:#222 center/cover no-repeat;border:1.5px solid transparent;min-width:14px}
 .clip.sel{border-color:#fff}
@@ -973,6 +977,7 @@ function showTextBar(o, selectAll){
 function hideTextBar(){
   S.editingText = null;
   var bar = $('#txtBar'); if(bar) bar.classList.remove('show');
+  var appEl = $('#app'); if(appEl) appEl.classList.remove('editing');
   try{ var i = $('#txtInput'); if(i && document.activeElement === i) i.blur(); }catch(e){}
 }
 function updateBarLabel(o){
@@ -1557,6 +1562,8 @@ function updatePanel(){
     } else {
       tb.classList.remove('show'); S.editingText = null;
     }
+    var appEl = $('#app');
+    if(appEl) appEl.classList.toggle('editing', tb.classList.contains('show'));
   }
   if(o && o.kind === 'text'){
     $('#sizeRange').value = o.size;
@@ -2155,6 +2162,10 @@ function bindUI(){
   if(ma) ma.addEventListener('click', toggleMuteAll);
   $$('#presetRow button').forEach(function(b){ b.addEventListener('click', function(){ addPreset(b.dataset.p); }); });
   $$('#quickBar button').forEach(function(b){ b.addEventListener('click', function(){ quickAction(b.dataset.q); }); });
+  var lc = $$('#tlLeft .lc');
+  if(lc[0]) lc[0].addEventListener('click', function(){ setTab('text'); updatePanel(); });
+  if(lc[1]) lc[1].addEventListener('click', function(){ setTab('sticker'); updatePanel(); });
+  if(lc[2]) lc[2].addEventListener('click', function(){ setTab('music'); updatePanel(); });
   var tin = $('#txtInput');
   if(tin){
     tin.addEventListener('input', function(){
