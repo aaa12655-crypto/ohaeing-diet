@@ -1062,10 +1062,17 @@ function zoomClamp(){
   ZV.ty = Math.max(-my, Math.min(my, ZV.ty));
 }
 function zoomReset(){ ZV.s = 1; ZV.tx = 0; ZV.ty = 0; zoomApply(); }
+// transform-origin(미리보기 상자의 중심)은 확대해도 움직이지 않는 고정점이다.
+// 확대된 캔버스의 getBoundingClientRect 중심을 쓰면 단계마다 기준점이 밀려 확대가 튄다.
+function stageOrigin(){
+  var wr = $('#stageWrap');
+  var r = wr ? wr.getBoundingClientRect() : {left:0, top:0, width:0, height:0};
+  return {cx: r.left + r.width/2, cy: r.top + r.height/2};
+}
 function zoomAtPoint(nx, ny, s2){
   // 화면 좌표(nx,ny)를 기준으로 확대 비율만 바꾼다
-  var st = stageRect();
-  var cx = st.left + st.width/2, cy = st.top + st.height/2;
+  var o = stageOrigin();
+  var cx = o.cx, cy = o.cy;
   var lx = (nx - cx - ZV.tx) / ZV.s, ly = (ny - cy - ZV.ty) / ZV.s;
   ZV.s = Math.max(1, Math.min(4, s2));
   ZV.tx = nx - cx - ZV.s * lx;
@@ -1079,11 +1086,10 @@ function bindZoom(){
     var ids = Object.keys(zoomPts);
     if(ids.length === 2){
       var a = zoomPts[ids[0]], b = zoomPts[ids[1]];
-      var st = stageRect();
+      var o = stageOrigin();
       var mid = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
-      var cx = st.left + st.width/2, cy = st.top + st.height/2;
       zoomG = {d: Math.hypot(a.x-b.x, a.y-b.y) || 1, s: ZV.s,
-               lx: (mid.x - cx - ZV.tx)/ZV.s, ly: (mid.y - cy - ZV.ty)/ZV.s, cx: cx, cy: cy};
+               lx: (mid.x - o.cx - ZV.tx)/ZV.s, ly: (mid.y - o.cy - ZV.ty)/ZV.s, cx: o.cx, cy: o.cy};
       drag = null; pan = null; // 두 손가락이 오면 자막 드래그 대신 확대
     }
   }, true);
