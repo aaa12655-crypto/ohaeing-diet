@@ -1328,8 +1328,9 @@ function bindClips(){
       if(e.cancelable) e.preventDefault();
       var hd = (e.target && e.target.closest) ? e.target.closest('.hd') : null;
       S.sel = id; S.selKind = 'clip';
-      var inside = S.ph >= c.cum && S.ph < c.cum + c.tlDur;
-      if(!inside) seekTo(c.cum + Math.min(0.05, c.tlDur/2));
+      var rr = el.getBoundingClientRect();
+      var local = Math.max(0, Math.min(c.tlDur - 0.01, (e.clientX - rr.left) / TL.pps));
+      if(!hd) seekTo(c.cum + local);
       updatePanel(); updateQuickBar(); render(); renderTl();
       if(!hd) return;
       var side = hd.classList.contains('l') ? 'l' : 'r';
@@ -1360,6 +1361,8 @@ function bindTlScrub(){
     if(t && t.closest && t.closest('.clip, .bar, #addClipBtn, .bgmAdd')) return;
     if(e.cancelable) e.preventDefault();
     pause();
+    var rect = zone.getBoundingClientRect();
+    var cx0 = rect.left + rect.width/2;
     var x0 = e.clientX, ph0 = S.ph, moved = false;
     function mv(ev){
       if(Math.abs(ev.clientX - x0) > 2) moved = true;
@@ -1368,7 +1371,8 @@ function bindTlScrub(){
     function up(ev){
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
-      if(!moved) seekTo(ph0 + (ev.clientX - x0) / TL.pps);
+      // 톡 치면 그 지점의 시간으로 바로 이동
+      if(!moved) seekTo(ph0 + (ev.clientX - cx0) / TL.pps);
       renderTl();
     }
     window.addEventListener('pointermove', mv);
