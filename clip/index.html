@@ -86,7 +86,6 @@ header#top{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding
 #tlRuler #ticksBig{height:9px}
 #phLine{position:absolute;top:0;bottom:2px;width:1.5px;margin-left:-.75px;background:#fff;left:50%;z-index:8;pointer-events:none;box-shadow:0 0 3px rgba(0,0,0,.9)}
 #phLine::before{content:'';position:absolute;top:0;left:-3px;width:7.5px;height:6px;background:#fff;border-radius:0 0 3px 3px}
-#app.editing #panel{max-height:15vh}
 #tlLeft .lc{cursor:pointer}
 #bgmBar{pointer-events:none}
 #bgmBar .lb{pointer-events:auto;flex:0 0 auto;max-width:82%;background:rgba(0,0,0,.16);border-radius:4px}
@@ -121,10 +120,7 @@ header#top{flex:none;height:48px;display:flex;align-items:center;gap:6px;padding
 #quickBar.show{display:flex}
 #quickBar button{flex:1;height:26px;border-radius:7px;background:#1b1b22;border:1px solid #2a2a34;font-size:10.5px;color:#e6e6f0}
 #quickBar button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-#txtBar{flex:none;display:none;gap:6px;padding:4px 8px;background:#0d0d11;border-bottom:1px solid #191a1f}
-#txtBar.show{display:flex}
-#txtInput{flex:1;min-width:0;height:30px;background:#16161c;border:1px solid #2c2c36;border-radius:8px;padding:0 10px;font-size:12.5px}
-#txtOk{width:38px;height:30px;border-radius:8px;background:var(--acc);color:#fff;font-size:15px;font-weight:700}
+/* 자막 입력은 화면 위쪽 고정 창(#txtModal)에서 한다. 하단 인라인 바는 없앴다. */
 
 #tabs{flex:none;display:flex;height:42px;border-bottom:1px solid #191a1f;background:#0c0c0f}
 #tabs button{flex:1;font-size:11px;color:#8b8b99;font-weight:600;position:relative}
@@ -185,8 +181,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 .ovitem .t{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .ovitem.sel{border-color:var(--acc)}
 .emptyhint{font-size:11px;color:#7d7d8c;text-align:center;padding:12px 6px;line-height:1.6}
-#modal,#prog{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
-#modal.show,#prog.show{display:flex}
+#modal,#prog,#codeModal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+#modal.show,#prog.show,#codeModal.show{display:flex}
 .mbox{background:#17171d;border:1px solid #2b2b36;border-radius:14px;padding:14px;width:100%;max-width:360px}
 .mbox h3{margin:0 0 10px;font-size:13px}
 .mbox input{width:100%;background:#0f0f13;border:1px solid #33333f;border-radius:9px;height:40px;padding:0 10px;font-size:13px}
@@ -198,6 +194,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 #pText{font-size:11px;color:#a8a8b8;margin:0 0 10px;line-height:1.5}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22%;background:rgba(28,28,36,.96);border:1px solid #34343f;color:#fff;font-size:11.5px;padding:8px 14px;border-radius:20px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;text-align:center}
 #toast.show{opacity:1}
+/* 키보드가 올라와도 위치가 흔들리지 않는 자막 입력 창 (화면 위쪽 고정) */
+#txtModal{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;z-index:72;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
+#txtModal.show{display:flex}
+#txtModal .tmBack{position:absolute;inset:0;background:rgba(0,0,0,.34)}
+#txtModal .tbox{position:relative;width:100%;max-width:380px;background:#17171d;border:1px solid #34343f;border-radius:14px;padding:10px 12px 12px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+#txtModal .tbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#txtModal .tbar b{font-size:12.5px;font-weight:700;color:#eaeaf3}
+#txtModal .tbar button{width:26px;height:26px;border-radius:50%;background:#23232c;color:#c9c9d4;font-size:13px;display:grid;place-items:center}
+#tmInput{display:block;width:100%;min-height:74px;max-height:38vh;resize:none;background:#0f0f13;border:1px solid #33333f;border-radius:10px;padding:9px 10px;font-size:15px;line-height:1.45;color:#fff;outline:none;font-family:inherit}
+#tmInput:focus{border-color:var(--acc)}
+#cmBig{font-size:30px;font-weight:800;letter-spacing:5px;text-align:center;margin:6px 0 10px;color:#fff;font-variant-numeric:tabular-nums}
+.cmnote{font-size:11px;color:#9a9aab;line-height:1.55;margin:0 0 10px}
+#cmInput{text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:18px;font-weight:700}
+.proj{background:#15151b;border:1px solid #26262e;border-radius:11px;padding:9px 10px 5px;margin-bottom:4px}
+.proj .lbl:first-child{margin-top:0}
+.hbtn{background:#1b1b21;border:1px solid #2a2a33;border-radius:8px;height:30px;padding:0 9px;font-size:11.5px;font-weight:600;color:#dcdce6;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -205,6 +217,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
   <header id="top">
     <a class="back" href="../" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 19l-7-7 7-7"/></svg></a>
     <div class="brand">클립 편집기</div>
+    <button class="hbtn" id="btnProj">코드</button>
     <select id="res"><option value="1080">1080p</option><option value="720">720p</option></select>
     <button id="btnExport">내보내기</button>
   </header>
@@ -223,6 +236,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
         <p>폰에 있는 동영상 여러 개를 한 번에 골라<br>9:16 클립으로 잘라 붙일 수 있어요</p>
         <button id="btnAdd">+ 영상 불러오기</button>
         <button id="btnAddAny" class="btn" style="margin-top:6px">파일 앱으로 여러 개</button>
+        <button id="btnLoadCode" class="btn" style="margin-top:2px;border-color:#3a2f66;color:#cfc2ff">코드로 이어서 편집</button>
         <p class="hint">여러 개가 한 번에 선택 안 될 땐 우측 상단 ⋮ → Chrome에서 열기</p>
       </div>
     </div>
@@ -266,11 +280,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
     <button data-q="split">분할</button>
     <button data-q="del">삭제</button>
   </div>
-  <div id="txtBar">
-    <input id="txtInput" type="text" maxlength="80" placeholder="탭하여 입력" />
-    <button id="txtOk" aria-label="확인">✓</button>
-  </div>
-
   <nav id="tabs">
     <button data-tab="cut" class="on">컷편집</button>
     <button data-tab="text">자막</button>
@@ -303,6 +312,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
     </div>
 
     <div class="pane" data-pane="text">
+      <div class="row" style="margin-bottom:7px">
+        <button class="btn primary wide" id="addTextBtn">＋ 자막 추가</button>
+      </div>
+      <div class="lbl"><span>프리셋 · 고른 자막에 스타일 적용</span></div>
       <div class="presets" id="presetRow">
         <button class="pre" data-p="simple"><span class="pv">가나</span><b>심플</b><i>타이틀</i></button>
         <button class="pre" data-p="bar"><span class="pv">가나</span><b>배경자막</b><i>회백 바</i></button>
@@ -315,9 +328,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
       <div class="chips" id="fontSub"></div>
       <div class="lbl" style="margin-top:8px"><span>스타일</span></div>
       <div class="chips" id="styleChips"></div>
-      <div class="lbl" style="margin-top:8px"><span>크기</span><span class="mini" id="sizeLbl">100</span></div>
-      <input type="range" id="sizeRange" min="30" max="240" value="100" />
-      <div class="lbl" style="margin-top:4px"><span>색</span></div>
+      <div class="mini" style="margin-top:9px;line-height:1.5">글씨 크기·회전은 캔버스에서 글씨를 고른 뒤 오른쪽 아래 동그라미로 조절해요</div>
+      <div class="lbl" style="margin-top:8px"><span>색</span></div>
       <div class="chips" id="colorChips"></div>
       <div class="numrow" style="margin-top:8px">
         <label>시작(초)<input type="number" id="t0" step="0.1" min="0" value="0" /></label>
@@ -327,7 +339,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
         <button class="btn wide" id="editTextBtn">글씨 바꾸기</button>
         <button class="btn" id="delOverlay">삭제</button>
       </div>
-      <div class="emptyhint" id="textHint">캔버스의 글씨를 탭하면 여기서 바로 고칠 수 있어요</div>
+      <div class="emptyhint" id="textHint">＋ 자막 추가로 새 자막을 넣고, 캔버스의 글씨를 두 번 탭하면 바로 고칠 수 있어요</div>
     </div>
 
     <div class="pane" data-pane="sticker">
@@ -351,6 +363,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
     </div>
 
     <div class="pane" data-pane="template">
+      <div class="proj">
+        <div class="lbl"><span>이어서 편집 · 프로젝트 코드</span></div>
+        <div class="row" style="margin-bottom:6px">
+          <button class="btn primary wide" id="projSave">프로젝트 공유 (코드 저장)</button>
+          <button class="btn wide" id="projLoad">코드로 불러오기</button>
+        </div>
+        <div class="row" style="margin-bottom:6px">
+          <button class="btn wide" id="projExport">JSON로 백업</button>
+          <button class="btn wide" id="projImport">JSON 불러오기</button>
+        </div>
+        <div class="mini" id="projCode" style="margin:0 0 5px"></div>
+        <div class="mini" style="line-height:1.5;margin-bottom:4px">자막·위치·시간·컷 정보만 저장하고 영상 파일은 저장하지 않아요. 같은 영상을 다시 넣은 뒤 코드를 불러오면 그대로 이어집니다.</div>
+      </div>
       <div class="row"><input id="tplName" placeholder="템플릿 이름 (예: 카페 오프닝)" style="flex:1;background:#1a1a20;border:1px solid #2a2a34;border-radius:9px;height:36px;padding:0 10px;font-size:12px" /><button class="btn primary" id="tplSave">저장</button></div>
       <div class="lbl"><span>내 템플릿 · 탭하면 글씨만 교체</span></div>
       <div class="tplist" id="tplList"></div>
@@ -363,6 +388,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;heigh
 <input type="file" id="fileVideo" accept="video/*" multiple hidden />
 <input type="file" id="fileAny" accept="*/*" multiple hidden />
 <input type="file" id="fileAudio" accept="audio/*" hidden />
+<input type="file" id="fileProject" accept=".json,application/json" hidden />
+
+<div id="txtModal"><div class="tmBack"></div><div class="tbox">
+  <div class="tbar"><b id="tmTitle">자막 입력</b><button id="tmClose" aria-label="닫기">✕</button></div>
+  <textarea id="tmInput" rows="3" maxlength="300" placeholder="자막을 입력하세요 (Enter로 줄바꿈)" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <div class="mrow"><button id="tmCancel">취소</button><button id="tmOk" class="primary">확인</button></div>
+</div></div>
+
+<div id="codeModal"><div class="mbox">
+  <h3 id="cmTitle">프로젝트 코드</h3>
+  <div id="cmBig">------</div>
+  <input id="cmInput" type="text" maxlength="6" placeholder="6자리 코드" style="display:none" />
+  <p class="cmnote" id="cmNote"></p>
+  <div class="mrow"><button id="cmCancel">닫기</button><button id="cmCopy">복사</button><button id="cmOk" class="primary" style="display:none">불러오기</button></div>
+</div></div>
 
 <div id="modal"><div class="mbox"><h3 id="mTitle">글씨 바꾸기</h3><input id="mInput" type="text" maxlength="80" placeholder="내용을 입력하세요" /><div class="mrow"><button id="mCancel">취소</button><button id="mOk" class="primary">적용</button></div></div></div>
 <div id="prog"><div class="mbox"><h3 id="pTitle">내보내는 중</h3><div class="pbar"><i id="pBar"></i></div><p id="pText">준비 중…</p><div class="mrow"><button id="pCancel">취소</button></div></div></div>
@@ -415,7 +455,7 @@ var S = {
   ph: 0, total: 0, playing: false, fontsReady: false,
   bgm: {kind:null, name:'', buffer:null, volume:0.7, fadeIn:0.6, fadeOut:1.0},
   res: '1080', undo: [], redo: [], tab: 'cut', _fonts: null,
-  lastTextPos: {}, editingText: null, allMuted: false
+  lastTextPos: {}, editingText: null, allMuted: false, pendingClipMeta: null
 };
 var uid = 1;
 function nid(){ return 'o' + (uid++); }
@@ -483,6 +523,7 @@ function addFiles(files){
   var jobs = list.map(function(f){ return loadClip(f); });
   Promise.all(jobs).then(function(clips){
     clips.forEach(function(c){ S.reg[c.id]=c; S.clips.push(c); });
+    if(S.pendingClipMeta) applyPendingClipMeta();
     recompute();
     if(first){ S.ph = 0; }
     S.sel = S.clips[Math.max(0,S.clips.length-clips.length)].id; S.selKind='clip';
@@ -906,8 +947,29 @@ function addPreset(key){
   var p = PRESETS[key]; if(!p) return null;
   var pos = textHome(key);
   var o = addOverlay({kind:'text', text:p.text, font:p.font, style:p.style, color:p.color, size:p.size, x:pos.x, y:pos.y, preset:key});
-  showTextBar(o, true);
+  openTextEditor(o, true);
   return o;
+}
+// 프리셋 버튼: 자막이 골라져 있으면 그 자막의 스타일·폰트만 바꾸고(새로 추가하지 않음),
+// 아무 자막도 안 골라져 있을 때만 새 자막을 만든다.
+function applyPreset(key){
+  var p = PRESETS[key]; if(!p) return null;
+  var o = selOver();
+  if(o && o.kind === 'text'){
+    pushUndo();
+    o.style = p.style; o.font = p.font; o.color = p.color; o.preset = key;
+    // 배경 바 계열로 바꿀 때만, 바가 화면을 덮을 정도로 큰 글씨면 기본 크기로 맞춘다
+    if((p.style === 'bgbar' || p.style === 'clear') && (o.size || 0) > 90) o.size = p.size;
+    else if(p.style === 'oldfilm' && (o.size || 0) > 110) o.size = p.size;
+    render(); renderTl(); updatePanel();
+    toast('“' + p.name + '” 스타일로 바꿨어요');
+    return o;
+  }
+  return addPreset(key);
+}
+// ＋ 자막 추가: 새 자막을 만들고 바로 입력창을 연다
+function addText(key){
+  return addPreset(key || 'bar');
 }
 function addTitle(){ return addPreset('simple'); }
 function addSubtitle(){ return addPreset('bar'); }
@@ -980,22 +1042,45 @@ function delSelOver(){
   render(); renderTl(); updatePanel(); updateQuickBar();
   toast('삭제했어요');
 }
-function showTextBar(o, selectAll){
+/* 자막 입력은 화면 위쪽에 고정된 창에서 한다.
+   예전엔 하단 인라인 입력바였는데, 폰 키보드가 올라올 때마다 화면(visualViewport)이 줄면서
+   패널이 접히고 포커스가 풀려 글씨가 튕기는 일이 있었다. 이제 키보드 높이와 상관없이 한 자리에 뜬다. */
+var tmCur = {o:null, orig:''};
+function openTextEditor(o, selectAll){
   if(!o || o.kind !== 'text') return;
+  tmCur.o = o; tmCur.orig = o.text || '';
+  var ta = $('#tmInput');
+  if(!ta) return;
+  ta.value = tmCur.orig;
+  var p = o.preset && PRESETS[o.preset];
+  $('#tmTitle').textContent = p ? (p.name + ' 자막') : '자막 입력';
+  $('#txtModal').classList.add('show');
   S.editingText = o.id;
-  var bar = $('#txtBar'), inp = $('#txtInput');
-  if(bar) bar.classList.add('show');
-  if(!inp) return;
-  inp.value = o.text || '';
   setTimeout(function(){
-    try{ inp.focus(); if(selectAll) inp.setSelectionRange(0, inp.value.length); }catch(e){}
-  }, 50);
+    try{ ta.focus(); if(selectAll) ta.setSelectionRange(0, ta.value.length); }catch(e){}
+  }, 40);
 }
-function hideTextBar(){
+function closeTextEditor(apply){
+  var o = tmCur.o;
+  var ta = $('#tmInput');
+  try{ if(ta) ta.blur(); }catch(e){}
+  var md = $('#txtModal'); if(md) md.classList.remove('show');
   S.editingText = null;
-  var bar = $('#txtBar'); if(bar) bar.classList.remove('show');
-  var appEl = $('#app'); if(appEl) appEl.classList.remove('editing');
-  try{ var i = $('#txtInput'); if(i && document.activeElement === i) i.blur(); }catch(e){}
+  if(o){
+    if(!apply) o.text = tmCur.orig;
+    else if(!String(o.text||'').trim()) o.text = tmCur.orig || '텍스트';
+    render();
+  }
+  tmCur.o = null;
+  renderTl(); updatePanel();
+}
+function showTextBar(o, selectAll){ openTextEditor(o, selectAll); }
+function hideTextBar(){ var md = $('#txtModal'); if(md && md.classList.contains('show')) closeTextEditor(true); }
+function syncSizeUI(o){
+  if(!o) return;
+  var lbl = $('#sizeLbl'), rng = $('#sizeRange');
+  if(lbl) lbl.textContent = Math.round(o.size);
+  if(rng) rng.value = o.size;
 }
 function updateBarLabel(o){
   if(!o) return;
@@ -1013,7 +1098,7 @@ function updateQuickBar(){
 function quickAction(q){
   var o = selOver(); if(!o) return;
   if(q === 'edit'){
-    if(o.kind === 'text') showTextBar(o, false);
+    if(o.kind === 'text') openTextEditor(o, false);
     else { setTab('sticker'); updatePanel(); }
     return;
   }
@@ -1041,7 +1126,7 @@ function quickAction(q){
 }
 
 /* ---------------- pointer interaction ---------------- */
-var drag = null, pan = null;
+var drag = null, pan = null, lastTap = {id:null, t:0};
 
 /* ---------------- 미리보기 핀치 줌 (1x~4x) ---------------- */
 var ZV = {s:1, tx:0, ty:0};
@@ -1190,7 +1275,12 @@ function bindStage(){
     var o = overById(d.id);
     if(!o) return;
     if(d.moved){ rememberTextPos(o); }
-    else if(o.kind === 'text'){ showTextBar(o, false); }
+    else if(o.kind === 'text'){
+      // 한 번 탭 = 선택(빠른 메뉴), 두 번 탭 = 입력창 열기
+      var nowT = Date.now();
+      if(lastTap.id === o.id && nowT - lastTap.t < 420){ lastTap.id = null; lastTap.t = 0; openTextEditor(o, false); }
+      else { lastTap.id = o.id; lastTap.t = nowT; updateQuickBar(); }
+    }
   });
   hit.addEventListener('pointercancel', function(e){
     delete pts[e.pointerId];
@@ -1223,7 +1313,7 @@ function bindStageHandles(){
       var a = Math.atan2(ev.clientY-cyC, ev.clientX-cxC);
       o.rot = Math.round((r0 + (a-a0)*180/Math.PI)/5)*5;
       render(); updateSelBox();
-      if(o.kind === 'text'){ $('#sizeLbl').textContent = Math.round(o.size); $('#sizeRange').value = o.size; }
+      if(o.kind === 'text'){ syncSizeUI(o); }
       else { $('#stSizeLbl').textContent = Math.round(o.size); $('#stSize').value = o.size; }
     }
     function up(){
@@ -1719,20 +1809,8 @@ function updatePanel(){
     $$('#speedSeg button').forEach(function(b){ b.classList.toggle('on', parseFloat(b.dataset.r) === c.rate); });
   }
   $('#textHint').style.display = (S.tab==='text' && !o) ? 'block' : 'none';
-  var tb = $('#txtBar'), tin = $('#txtInput');
-  if(tb && tin){
-    if(o && o.kind === 'text'){
-      tb.classList.add('show');
-      if(S.editingText !== o.id){ S.editingText = o.id; tin.value = o.text || ''; }
-    } else {
-      tb.classList.remove('show'); S.editingText = null;
-    }
-    var appEl = $('#app');
-    if(appEl) appEl.classList.toggle('editing', tb.classList.contains('show'));
-  }
   if(o && o.kind === 'text'){
-    $('#sizeRange').value = o.size;
-    $('#sizeLbl').textContent = Math.round(o.size);
+    syncSizeUI(o);
     $('#t0').value = (o.t0||0).toFixed(1);
     $('#t1').value = (o.t1==null? (S.total||0) : o.t1).toFixed(1);
     $$('#fontTitle .chip, #fontSub .chip').forEach(function(b){ b.classList.toggle('on', b.dataset.f === o.font); });
@@ -1763,7 +1841,7 @@ function renderOvList(){
     d.addEventListener('click', function(e){
       if(e.target.classList.contains('del')){ pushUndo(); S.overs = S.overs.filter(function(x){ return x.id!==o.id; }); if(S.sel===o.id){S.sel=null;S.selKind=null;} render(); updatePanel(); return; }
       S.sel = o.id; S.selKind = o.kind; updatePanel(); updateQuickBar(); render();
-      if(e.target.classList.contains('edit')) showTextBar(o, false);
+      if(e.target.classList.contains('edit')) openTextEditor(o, false);
     });
     box.appendChild(d);
   });
@@ -1840,6 +1918,210 @@ function openNameModal(cb){
   setTimeout(function(){ $('#mInput').focus(); }, 60);
 }
 function closeModal(){ $('#modal').classList.remove('show'); $('#modal')._cb = null; editing = null; }
+
+/* ---------------- 프로젝트 코드 저장·불러오기 (이어서 편집) ---------------- */
+// 다이어트 기록장·영단어장이 같이 쓰는 Firebase Realtime Database의 clip_projects 경로에 저장한다.
+// 영상/음원 blob·URL은 저장하지 않고 자막·위치·시간·컷 정보만 JSON으로 둔다.
+var FB_BASE = 'https://diet-9b0f5-default-rtdb.firebaseio.com';
+var PROJ_PATH = 'clip_projects';
+var CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // 헷갈리는 0·O·1·I·L을 뺀 6자리 코드
+var LAST_CODE_KEY = 'clipLastCode.v1';
+function r2(n){ return Math.round((n||0)*100)/100; }
+function fbUrl(code){ return FB_BASE + '/' + PROJ_PATH + '/' + code + '.json'; }
+
+function projectData(){
+  return {
+    v: 5,
+    at: Date.now(),
+    total: r2(S.total),
+    res: S.res,
+    overs: S.overs.map(function(o){ var c = Object.assign({}, o); delete c._bb; return c; }),
+    lastTextPos: S.lastTextPos || {},
+    bgm: {kind: S.bgm.kind, name: S.bgm.name || '', volume: S.bgm.volume, fadeIn: S.bgm.fadeIn, fadeOut: S.bgm.fadeOut},
+    clips: S.clips.map(function(c){ return {start:r2(c.start), end:r2(c.end), dur:r2(c.dur), rate:c.rate, volume:c.volume, muted:!!c.muted}; })
+  };
+}
+function fbReq(url, opt, ms){
+  return new Promise(function(res, rej){
+    var settled = false;
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function(){
+      if(settled) return; settled = true;
+      if(ctrl){ try{ ctrl.abort(); }catch(e){} }
+      rej(new Error('timeout'));
+    }, ms || 9000);
+    var o = Object.assign({cache:'no-store'}, opt || {});
+    if(ctrl) o.signal = ctrl.signal;
+    fetch(url, o).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function(txt){
+      if(settled) return; settled = true; clearTimeout(timer);
+      res(txt ? JSON.parse(txt) : null);
+    }).catch(function(e){
+      if(settled) return; settled = true; clearTimeout(timer);
+      rej(e);
+    });
+  });
+}
+function genCode(){
+  var s = '';
+  for(var i=0;i<6;i++) s += CODE_CHARS.charAt(Math.floor(Math.random()*CODE_CHARS.length));
+  return s;
+}
+function copyText(t){
+  if(!t) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); toast('코드를 복사했어요'); return; }
+  }catch(e){}
+  try{
+    var i = document.createElement('textarea');
+    i.value = t; i.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+    document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove();
+    toast('코드를 복사했어요');
+  }catch(e){ toast('복사가 안 되면 코드를 직접 적어 주세요'); }
+}
+function syncLastCode(c){
+  try{ if(c) localStorage.setItem(LAST_CODE_KEY, c); }catch(e){}
+  var el = $('#projCode');
+  if(el) el.textContent = c ? ('최근 코드 ' + c) : '';
+}
+function loadLastCode(){
+  var c = '';
+  try{ c = localStorage.getItem(LAST_CODE_KEY) || ''; }catch(e){}
+  syncLastCode(c);
+  return c;
+}
+
+function showCodeModal(code){
+  $('#cmTitle').textContent = '프로젝트 코드';
+  $('#cmBig').textContent = code; $('#cmBig').style.display = 'block';
+  var inp = $('#cmInput'); if(inp){ inp.style.display = 'none'; inp.value = ''; }
+  $('#cmNote').textContent = '이 6자리 코드를 넣으면 자막·위치·시간이 그대로 불러와져요. 코드를 아는 사람은 누구나 볼 수 있으니 필요한 사람에게만 알려 주세요. 영상 파일은 저장되지 않았어요.';
+  $('#cmCopy').style.display = 'block';
+  $('#cmOk').style.display = 'none';
+  $('#cmCancel').textContent = '닫기';
+  $('#codeModal').classList.add('show');
+  $('#codeModal')._mode = 'show';
+}
+function openCodeInput(){
+  $('#cmTitle').textContent = '코드로 불러오기';
+  $('#cmBig').style.display = 'none'; $('#cmBig').textContent = '';
+  var inp = $('#cmInput');
+  if(inp){ inp.style.display = 'block'; inp.value = ''; }
+  $('#cmNote').textContent = '에이전트가 알려준 6자리 코드를 넣어 주세요. 같은 영상을 먼저 불러와 두면 컷·속도·소리 설정까지 맞춰져요.';
+  $('#cmCopy').style.display = 'none';
+  $('#cmOk').style.display = 'block';
+  $('#cmCancel').textContent = '취소';
+  $('#codeModal').classList.add('show');
+  $('#codeModal')._mode = 'input';
+  setTimeout(function(){ try{ if(inp) inp.focus(); }catch(e){} }, 60);
+}
+
+async function saveProjectCode(){
+  if(!S.overs.length && !S.clips.length) return toast('저장할 자막이나 영상이 없어요');
+  toast('프로젝트 저장 중…');
+  try{
+    var code = null;
+    for(var i=0;i<6 && !code;i++){
+      var c = genCode();
+      var hit = await fbReq(fbUrl(c), {method:'GET'}, 7000);
+      if(!hit) code = c;
+    }
+    if(!code) throw new Error('code');
+    await fbReq(fbUrl(code), {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(projectData())}, 12000);
+    syncLastCode(code);
+    showCodeModal(code);
+  }catch(e){
+    console.error(e);
+    toast('저장하지 못했어요 · 인터넷 연결을 확인해 주세요');
+  }
+}
+async function loadProjectCode(code){
+  code = String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(code.length !== 6) return toast('6자리 코드를 넣어 주세요');
+  toast('코드 ' + code + ' 불러오는 중…');
+  try{
+    var data = await fbReq(fbUrl(code), {method:'GET'}, 10000);
+    if(!data || (!data.overs && !data.clips)) return toast('그 코드로 저장된 프로젝트가 없어요');
+    applyProject(data);
+    syncLastCode(code);
+    toast('코드 ' + code + ' · 자막 ' + (data.overs ? data.overs.length : 0) + '개를 불러왔어요');
+  }catch(e){
+    console.error(e);
+    toast('불러오지 못했어요 · 코드와 인터넷 연결을 확인해 주세요');
+  }
+}
+function applyPendingClipMeta(){
+  var meta = S.pendingClipMeta;
+  if(!meta || !meta.length) return 0;
+  if(!S.clips.length) return -1; // 영상이 아직 없으면 그대로 두고 영상을 불러올 때 적용
+  var n = 0;
+  S.clips.forEach(function(c, i){
+    var m = meta[i]; if(!m) return;
+    var dur = c.dur || 0;
+    c.rate = m.rate || 1;
+    c.volume = (m.volume == null ? 1 : m.volume);
+    c.muted = !!m.muted;
+    c.start = Math.max(0, Math.min(Math.max(0, dur - 0.2), m.start || 0));
+    c.end = Math.min(dur, Math.max(c.start + 0.2, (m.end == null ? dur : m.end)));
+    n++;
+  });
+  S.pendingClipMeta = null;
+  recompute();
+  return n;
+}
+function applyProject(data){
+  if(!data) return false;
+  pushUndo();
+  S.overs = (data.overs || []).map(function(o){
+    var c = Object.assign({}, o);
+    delete c._bb;
+    c.id = nid();
+    return c;
+  });
+  S.lastTextPos = data.lastTextPos || {};
+  S.pendingClipMeta = Array.isArray(data.clips) ? data.clips : null;
+  if(data.bgm){
+    S.bgm.volume = (data.bgm.volume == null ? 0.7 : data.bgm.volume);
+    S.bgm.fadeIn = (data.bgm.fadeIn == null ? 0.6 : data.bgm.fadeIn);
+    S.bgm.fadeOut = (data.bgm.fadeOut == null ? 1.0 : data.bgm.fadeOut);
+    if(typeof data.bgm.kind === 'number'){
+      var bd = BGM_DEFS[data.bgm.kind] || {};
+      setBgm(data.bgm.kind, data.bgm.name || bd.name || '음악');
+    } else {
+      S.bgm.kind = null; S.bgm.buffer = null; S.bgm.name = '';
+      if(data.bgm.name) setTimeout(function(){ toast('음악 “' + data.bgm.name + '”은 폰 음원이라 직접 다시 넣어 주세요'); }, 2100);
+    }
+  }
+  S.sel = null; S.selKind = null;
+  var applied = applyPendingClipMeta();
+  if(S.total > 0){
+    S.overs.forEach(function(o){ if(o.t1 != null && o.t1 > S.total) o.t1 = S.total; });
+  }
+  S.ph = 0;
+  renderBgmList(); renderTl(); render(); updatePanel(); updateQuickBar();
+  if(applied <= 0 && !S.clips.length) setTimeout(function(){ toast('자막은 불러왔어요 · 같은 영상을 먼저 넣으면 컷 정보도 맞춰져요'); }, 2100);
+  return true;
+}
+function exportProjectJson(){
+  if(!S.overs.length && !S.clips.length) return toast('저장할 자막이나 영상이 없어요');
+  var blob = new Blob([JSON.stringify(projectData(), null, 2)], {type:'application/json'});
+  downloadBlob(blob, 'clip_project_' + stamp() + '.json');
+  toast('JSON 파일로 저장했어요');
+}
+function importProjectJson(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      applyProject(data);
+      toast('JSON 프로젝트를 불러왔어요 · 자막 ' + ((data.overs||[]).length) + '개');
+    }catch(e){ console.error(e); toast('JSON 파일을 읽지 못했어요'); }
+  };
+  reader.onerror = function(){ toast('JSON 파일을 읽지 못했어요'); };
+  reader.readAsText(file);
+}
 
 /* ---------------- BGM ---------------- */
 function noiseBuffer(ac, dur){
@@ -2326,22 +2608,47 @@ function bindUI(){
   if(fa) fa.addEventListener('change', function(e){ if(e.target.files.length) addFiles(e.target.files); e.target.value=''; });
   var ma = $('#muteAll');
   if(ma) ma.addEventListener('click', toggleMuteAll);
-  $$('#presetRow button').forEach(function(b){ b.addEventListener('click', function(){ addPreset(b.dataset.p); }); });
+  var atb = $('#addTextBtn'); if(atb) atb.addEventListener('click', function(){ addText('bar'); });
+  $$('#presetRow button').forEach(function(b){ b.addEventListener('click', function(){ applyPreset(b.dataset.p); }); });
   $$('#quickBar button').forEach(function(b){ b.addEventListener('click', function(){ quickAction(b.dataset.q); }); });
   var lc = $$('#tlLeft .lc');
   if(lc[0]) lc[0].addEventListener('click', function(){ setTab('text'); updatePanel(); });
   if(lc[1]) lc[1].addEventListener('click', function(){ setTab('sticker'); updatePanel(); });
   if(lc[2]) lc[2].addEventListener('click', function(){ setTab('music'); updatePanel(); });
-  var tin = $('#txtInput');
-  if(tin){
-    tin.addEventListener('input', function(){
-      var o = overById(S.editingText); if(!o) return;
-      o.text = tin.value; render(); updateBarLabel(o);
+  var ta = $('#tmInput');
+  if(ta){
+    ta.addEventListener('input', function(){
+      var o = tmCur.o; if(!o) return;
+      o.text = ta.value; render(); updateBarLabel(o); updateSelBox();
     });
-    tin.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); tin.blur(); } });
   }
-  var tok = $('#txtOk');
-  if(tok) tok.addEventListener('click', function(){ try{ tin.blur(); }catch(e){} hideTextBar(); renderTl(); });
+  var tOk = $('#tmOk'), tNo = $('#tmCancel'), tX = $('#tmClose');
+  if(tOk) tOk.addEventListener('click', function(){ closeTextEditor(true); });
+  if(tNo) tNo.addEventListener('click', function(){ closeTextEditor(false); });
+  if(tX) tX.addEventListener('click', function(){ closeTextEditor(false); });
+  loadLastCode();
+  var bProj = $('#btnProj');
+  if(bProj) bProj.addEventListener('click', function(){ setTab('template'); updatePanel(); var pn = $('#panel'); if(pn) pn.scrollTop = 0; });
+  var bLC = $('#btnLoadCode'); if(bLC) bLC.addEventListener('click', openCodeInput);
+  var bPS = $('#projSave'); if(bPS) bPS.addEventListener('click', saveProjectCode);
+  var bPL = $('#projLoad'); if(bPL) bPL.addEventListener('click', openCodeInput);
+  var bPE = $('#projExport'); if(bPE) bPE.addEventListener('click', exportProjectJson);
+  var bPI = $('#projImport'); if(bPI) bPI.addEventListener('click', function(){ $('#fileProject').click(); });
+  var fPj = $('#fileProject');
+  if(fPj) fPj.addEventListener('change', function(e){ var f = e.target.files[0]; if(f) importProjectJson(f); e.target.value = ''; });
+  var cmCopy = $('#cmCopy');
+  if(cmCopy) cmCopy.addEventListener('click', function(){ copyText($('#cmBig').textContent || ''); });
+  var cmOk = $('#cmOk');
+  if(cmOk) cmOk.addEventListener('click', function(){
+    var v = ($('#cmInput').value || '').toUpperCase().replace(/[^0-9A-Z]/g,'');
+    if(v.length !== 6) return toast('6자리 코드를 넣어 주세요');
+    $('#codeModal').classList.remove('show');
+    loadProjectCode(v);
+  });
+  var cmInput = $('#cmInput');
+  if(cmInput) cmInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('#cmOk').click(); } });
+  var cmCancel = $('#cmCancel');
+  if(cmCancel) cmCancel.addEventListener('click', function(){ $('#codeModal').classList.remove('show'); });
   bindTlScrub();
   $('#fileAudio').addEventListener('change', function(e){ if(e.target.files.length) loadAudioFile(e.target.files[0]); e.target.value=''; });
   $('#bgmFile').addEventListener('click', function(){ $('#fileAudio').click(); });
@@ -2365,11 +2672,11 @@ function bindUI(){
     b.addEventListener('click', function(){ var c=selClip(); if(!c) return toast('클립을 먼저 선택해 주세요'); pushUndo(); c.rate = parseFloat(b.dataset.r); recompute(); renderStrip(); render(); updatePanel(); });
   });
   $('#volRange').addEventListener('input', function(e){ var c=selClip(); if(!c) return; c.volume = e.target.value/100; c.muted = c.volume===0; render(); renderTl(); $('#volLbl').textContent = e.target.value + '%'; });
-  $('#sizeRange').addEventListener('input', function(e){ var o=selOver(); if(!o) return; o.size = parseFloat(e.target.value); $('#sizeLbl').textContent = Math.round(o.size); render(); updateSelBox(); });
+  // 글씨 크기 슬라이더는 없앴다(실수로 눌러 크기가 확 변하는 불편) · 크기·회전은 캔버스 오른쪽 아래 동그라미로만
   $('#stSize').addEventListener('input', function(e){ var o=selOver(); if(!o) return; o.size = parseFloat(e.target.value); $('#stSizeLbl').textContent = Math.round(o.size); render(); });
   $('#t0').addEventListener('change', function(e){ var o=selOver(); if(!o) return; o.t0 = Math.max(0, parseFloat(e.target.value)||0); render(); });
   $('#t1').addEventListener('change', function(e){ var o=selOver(); if(!o) return; o.t1 = Math.max(o.t0+0.2, parseFloat(e.target.value)||0); render(); });
-  $('#editTextBtn').addEventListener('click', function(){ var o=selOver(); if(!o||o.kind!=='text') return toast('글씨를 먼저 선택해 주세요'); showTextBar(o, false); });
+  $('#editTextBtn').addEventListener('click', function(){ var o=selOver(); if(!o||o.kind!=='text') return toast('글씨를 먼저 선택해 주세요'); openTextEditor(o, false); });
   $('#delOverlay').addEventListener('click', function(){
     var o=selOver(); if(!o) return; pushUndo();
     S.overs = S.overs.filter(function(x){ return x.id!==o.id; }); S.sel=null; S.selKind=null;
@@ -2420,7 +2727,9 @@ function boot(){
   setTimeout(fitStage, 60);
   window.__clip = {
     S: S, draw: render, renderStrip: renderStrip, renderTl: renderTl, setTab: setTab, fitStage: fitStage,
-    addOverlay: addOverlay, addPreset: addPreset, tplApply: tplApply, openTextModal: openTextModal,
+    addOverlay: addOverlay, addPreset: addPreset, addText: addText, applyPreset: applyPreset, tplApply: tplApply, openTextModal: openTextModal,
+    openTextEditor: openTextEditor, closeTextEditor: closeTextEditor, applyProject: applyProject, projectData: projectData,
+    saveProjectCode: saveProjectCode, loadProjectCode: loadProjectCode, openCodeInput: openCodeInput,
     ensureFonts: ensureFonts, exportVideo: exportVideo, addFiles: addFiles,
     seekTo: seekTo, toggleMuteAll: toggleMuteAll, quickAction: quickAction, showTextBar: showTextBar,
     zoomReset: zoomReset, zoomState: function(){ return {s:ZV.s, tx:ZV.tx, ty:ZV.ty}; }, zoomAtPoint: zoomAtPoint,
